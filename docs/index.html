@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><title>Resenha</title>
 <meta name="claude:search" content="Resenha: chat em tempo real no estilo Discord para jogadores de Minecraft: canal Geral, presença online, calls de voz normal e por proximidade (MineHost), áudio, imagens e arquivos. Uma tag pixelada por usuário feita a partir dos emojis do aparelho, seletor com todos os emojis e criação de perfil em uma página só.">
-<meta name="app-version" content="5">
+<meta name="app-version" content="6">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABNUlEQVR4nO2bywnCQBRFHXGriNtsbETrMAVoNVagBcQ6tAIbECsIqAXo1swmDPM5Ie+eXULEw+W+x2QRN/HY7d9f/96YuJwX7v96SokMBQVAC9C4sc98H+YboABoARoFQAvQKABagGYW+oNVvc3hkYy2uQY9b74BCoAWoFEAtACNAqAFaILPAcvjK4dHMtoq7HnzDVAAtABN8A7Ize356Vxv1vOs/2e+AQqAFqBJvgNiZzj3zPuYb4ACoAVoku+A0jMci/kGKABagKb4u0DsOSH1u4L5BigAWoCm+A6IndnU5wzzDVAAtABN8A54VPfOdXMKm8n68Ol/qCDmG6AAaAGa7OeAoc28j/kGKABagCb5Dhj6zPuYb4ACoAVo9M0QLUCjAGgBGuffGPtO0LfDHgqAFqD5AUwPKVmkBlrrAAAAAElFTkSuQmCC">
 <!--
@@ -1858,12 +1858,16 @@ if(A){ready(()=>{
   if(c!==on){on=c;try{A.emCall(c)}catch(e){}
    if(c&&!asked){asked=true;try{if(!localStorage.getItem('bat_ok')){localStorage.setItem('bat_ok','1');A.pedirBateria()}}catch(e){}}}},2000);
 })}
-else if(/Android/i.test(navigator.userAgent)&&!/esj24122017-cyber/.test(APK_URL)&&!matchMedia('(display-mode: standalone)').matches){ready(()=>{
- try{if(localStorage.getItem('apk_no'))return}catch(e){}
- const d=mk('div','position:fixed;left:10px;right:10px;bottom:10px;z-index:99998;display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:14px;background:#1b1f2a;color:#fff;font:600 13px system-ui,sans-serif;max-width:460px;margin:auto','<span style="flex:1">Quer o app Android? Roda em segundo plano e abre o Minecraft.</span>');
- const g=mk('a','background:#3ba55d;color:#fff;border-radius:10px;padding:8px 12px;text-decoration:none;font-weight:700','Baixar APK');g.href=APK_URL;
- const x=mk('button','border:0;background:none;color:#fff;opacity:.7;font-size:18px;padding:4px 6px','✕');x.onclick=()=>{try{localStorage.setItem('apk_no','1')}catch(e){}d.remove()};
- d.append(g,x);document.body.append(d)})}
+else if(!window.ResenhaPC&&!/SEU_USUARIO/.test(APK_URL)&&!/[?&]prox=/.test(location.search)&&!matchMedia('(display-mode: standalone)').matches){
+ const android=/Android/i.test(navigator.userAgent),win=/Windows/i.test(navigator.userAgent)&&matchMedia('(pointer:fine)').matches;
+ if(android||win)ready(()=>{
+  const key=android?'apk_no':'pc_no';
+  try{if(localStorage.getItem(key))return}catch(e){}
+  const base=APK_URL.slice(0,APK_URL.lastIndexOf('/')+1);
+  const d=mk('div','position:fixed;left:10px;right:10px;bottom:10px;z-index:99998;display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:14px;background:#1b1f2a;color:#fff;font:600 13px system-ui,sans-serif;max-width:460px;margin:auto','<span style="flex:1">'+(android?'Quer o app Android? Roda em segundo plano e abre o Minecraft.':'Quer o app para Windows? Abre como programa e fica na bandeja.')+'</span>');
+  const g=mk('a','background:#3ba55d;color:#fff;border-radius:10px;padding:8px 12px;text-decoration:none;font-weight:700',android?'Baixar APK':'Baixar para Windows');g.href=android?APK_URL:base+'Resenha-Setup.exe';
+  const x=mk('button','border:0;background:none;color:#fff;opacity:.7;font-size:18px;padding:4px 6px','✕');x.onclick=()=>{try{localStorage.setItem(key,'1')}catch(e){}d.remove()};
+  d.append(g,x);document.body.append(d)})}
 })();
 </script>
 </body></html>

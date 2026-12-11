@@ -9,6 +9,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -58,17 +62,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri
       - uses: actions/setup-node@v4
         with:
           node-version: 20
 
       - name: Compilar o .exe
         working-directory: desktop
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
         run: npx --yes @tauri-apps/cli@2 build --no-bundle
 
       - name: Gerar o instalador
         working-directory: desktop
         continue-on-error: true
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
         run: npx --yes @tauri-apps/cli@2 build --bundles nsis
 
       - name: Reunir arquivos
@@ -97,12 +108,14 @@ jobs:
         with:
           name: Resenha-windows
           path: arquivos
-      - name: Publicar link fixo
+      - name: Publicar link fixo (sem janela de 404)
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           ls -la arquivos
-          gh release delete latest --cleanup-tag -y || true
-          gh release create latest arquivos/* --target "${{ github.sha }}" \
+          # Não apaga o release: só troca os arquivos, então os links nunca ficam fora do ar durante o build
+          gh release view latest >/dev/null 2>&1 || gh release create latest --target "${{ github.sha }}" \
             --title "Resenha (mais recente)" --notes "Build #${{ github.run_number }}"
+          gh release upload latest arquivos/* --clobber
+          gh release edit latest --notes "Build #${{ github.run_number }}"

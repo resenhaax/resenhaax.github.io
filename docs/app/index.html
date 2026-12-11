@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><title>Resenha</title>
 <meta name="claude:search" content="Resenha: chat em tempo real no estilo Discord para jogadores de Minecraft: canal Geral, presença online, calls de voz normal e por proximidade (MineHost), áudio, imagens e arquivos. Uma tag pixelada por usuário feita a partir dos emojis do aparelho, seletor com todos os emojis e criação de perfil em uma página só.">
-<meta name="app-version" content="7">
+<meta name="app-version" content="9">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABNUlEQVR4nO2bywnCQBRFHXGriNtsbETrMAVoNVagBcQ6tAIbECsIqAXo1swmDPM5Ie+eXULEw+W+x2QRN/HY7d9f/96YuJwX7v96SokMBQVAC9C4sc98H+YboABoARoFQAvQKABagGYW+oNVvc3hkYy2uQY9b74BCoAWoFEAtACNAqAFaILPAcvjK4dHMtoq7HnzDVAAtABN8A7Ize356Vxv1vOs/2e+AQqAFqBJvgNiZzj3zPuYb4ACoAVoku+A0jMci/kGKABagKb4u0DsOSH1u4L5BigAWoCm+A6IndnU5wzzDVAAtABN8A54VPfOdXMKm8n68Ol/qCDmG6AAaAGa7OeAoc28j/kGKABagCb5Dhj6zPuYb4ACoAVo9M0QLUCjAGgBGuffGPtO0LfDHgqAFqD5AUwPKVmkBlrrAAAAAElFTkSuQmCC">
 <!--
@@ -288,13 +288,16 @@ addEventListener('DOMContentLoaded',()=>{zap(document);document.body&&mo.observe
    (2) falhou = espera cada vez mais (0,8 s → 15 s) em vez de repetir a cada 80-400 ms;
    (3) um aviso só, com o passo a passo; (4) permissão/MineHost voltou = retoma sozinho. */
 window.LNA=(()=>{
- const NAMES=['loopback-network','local-network-access'];let pm=null,fails=0,until=0,box=null,hideUntil=0,tentou=0,base='';const subs=new Set;
+ const NAMES=['loopback-network','local-network-access'];
+ /* celular, tablet e o APK não têm MineHost: nunca tentam falar com 127.0.0.1 nem mostram aviso. Só a guia host (?prox=) é exceção. */
+ const NOPC=!/[?&]prox=/.test(location.search)&&(!!window.ResenhaApp||/Android|iPhone|iPad|iPod|Mobile|Silk/i.test(navigator.userAgent||'')||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent||'')));
+ let pm=null,fails=0,until=0,box=null,hideUntil=0,tentou=0,base='';const subs=new Set;
  const init=(async()=>{for(const n of NAMES){try{pm=await navigator.permissions.query({name:n});break}catch(e){}}
   if(pm)pm.onchange=()=>{if(pm.state=='granted'){fails=0;until=0;tentou=0}hide();subs.forEach(f=>{try{f(pm.state)}catch(e){}})}})();
  const state=()=>pm?pm.state:'unknown';
  const err=(k,m)=>{const e=new Error('LNA '+m);e.lna=k;return e};
  function hide(){if(box){box.remove();box=null}}
- function aviso(){if(Date.now()<hideUntil||!document.body)return;const st=state();
+ function aviso(){if(NOPC||Date.now()<hideUntil||!document.body)return;const st=state();
   const msg=st=='denied'?'O Chrome bloqueou o acesso ao MineHost neste PC. Clique no cadeado à esquerda do endereço → Configurações do site → “Acesso à rede local” (ou “Apps no dispositivo”) → Permitir. Depois recarregue a página.'
    :(st=='granted'||st=='unknown')?(fails>=3?'Não achei o MineHost neste PC. Abra o MineHost e deixe-o aberto: a conexão volta sozinha.':'')
    :'Para a voz por proximidade, toque em “Tentar de novo” e escolha “Permitir” no aviso do Chrome. O MineHost precisa estar aberto.';
@@ -304,16 +307,16 @@ window.LNA=(()=>{
    box.querySelector('[data-x="1"]').onclick=()=>{hideUntil=Date.now()+60000;hide()};box.querySelector('[data-x="2"]').onclick=()=>ask();document.body.append(box)}
   box.querySelector('p').textContent=msg}
  /* toque do usuário: único jeito garantido de o Chrome mostrar o pedido de permissão */
- async function ask(b){await init;if(b)base=b;if(!base)return false;fails=0;until=0;tentou=0;
+ async function ask(b){await init;if(NOPC)return false;if(b)base=b;if(!base)return false;fails=0;until=0;tentou=0;
   try{const r=await fetch(base+'/api/info',{cache:'no-store',targetAddressSpace:'loopback'});if(r.ok){hide();subs.forEach(f=>{try{f(state())}catch(e){}});return true}}catch(e){}
   fails=1;aviso();return false}
- async function lf(u,o,force){await init;const st=state();
-  if(st=='denied'){aviso();throw err('negado','permissão negada')}
-  if(!force){if(st=='prompt'&&tentou){aviso();throw err('gesto','precisa do toque do usuário')}
+ async function lf(u,o,force,silent){await init;if(NOPC)throw err('celular','sem MineHost neste aparelho');const st=state();
+  if(st=='denied'){silent||aviso();throw err('negado','permissão negada')}
+  if(!force){if(st=='prompt'&&tentou){silent||aviso();throw err('gesto','precisa do toque do usuário')}
    if(Date.now()<until)throw err('espera','em espera')}
   try{const r=await fetch(u,Object.assign({},o,{targetAddressSpace:'loopback'}));fails=0;until=0;tentou=0;if(box&&state()!='denied')hide();return r}
-  catch(e){fails++;if(state()=='prompt')tentou=1;until=Date.now()+Math.min(15000,400*2**Math.min(fails,6));if(fails>=3||state()!='granted')aviso();throw e}}
- return{fetch:lf,ask,state,aviso,hide,on:f=>subs.add(f),wait:()=>Math.max(0,until-Date.now()),
+  catch(e){fails++;if(state()=='prompt')tentou=1;until=Date.now()+Math.min(15000,400*2**Math.min(fails,6));if(!silent&&(fails>=3||state()!='granted'))aviso();throw e}}
+ return{nopc:NOPC,fetch:lf,ask,state,aviso,hide,on:f=>subs.add(f),wait:()=>Math.max(0,until-Date.now()),
   blocked:()=>{const s=state();return s=='denied'||(s=='prompt'&&!!tentou)},set base(v){base=v},get base(){return base},ready:init}})();
 </script>
 <script type="text/plain" class="app">
@@ -665,8 +668,10 @@ function paint(c){const t=CFG.tags.find(x=>x.id==c.dataset.t);if(!t)return;const
 if(fx=='shine'||fx=='both'){const ph=FR%26;if(ph<16){const pos=ph*2-6;x.globalCompositeOperation='source-atop';for(let y=0;y<10;y++){const xs=Math.round(pos-y*1.2)+P;x.fillStyle='rgba(255,255,255,.7)';x.fillRect(xs,y+P,2,1);x.fillStyle='rgba(255,255,255,.28)';x.fillRect(xs-1,y+P,1,1);x.fillRect(xs+2,y+P,1,1)}x.globalCompositeOperation='source-over'}}
 if(fx=='part'||fx=='both'){(t.pt||DEFPT).forEach(([px,py,off])=>{const ph=(FR+off)%14;if(ph<5){x.globalAlpha=[1,1,.75,.5,.25][ph];x.fillStyle=t.c.p;const yy=py-(ph>>1);x.fillRect(px,yy,1,1);if(ph==1||ph==2){x.fillRect(px-1,yy,3,1);x.fillRect(px,yy-1,1,3)}}});x.globalAlpha=1}}
 function tagCv(id){const t=CFG.tags.find(x=>x.id==id);if(!t)return null;const s=document.createElement('span'),c=document.createElement('canvas');s.className='tag';s.title=t.nome;c.className='tg';c.dataset.t=id;paint(c);s.append(c);TIO&&TIO.observe(c);return s}
-const TVIS=new Set(),TIO='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?TVIS.add(e.target):TVIS.delete(e.target))):null;
-setInterval(()=>{if(document.hidden)return;FR++;const L=TIO?TVIS:document.querySelectorAll('canvas[data-t]');L.forEach(c=>{if(!c.isConnected){TIO&&(TVIS.delete(c),TIO.unobserve(c));return}paint(c)})},100);
+const TVIS=new Set(),TIO='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){TVIS.add(e.target);try{paint(e.target)}catch(x){}}else TVIS.delete(e.target)})):null;
+/* relógio das tags = hora real, em quadros de 100 ms: brilho e partículas tocam no instante certo, iguais em todas as tags e aparelhos, sem atraso nem deriva; ao voltar do segundo plano já está no quadro certo */
+const tagTick=()=>{try{if(!document.hidden){FR=Math.floor(Date.now()/100);const L=TIO?TVIS:document.querySelectorAll('canvas[data-t]');L.forEach(c=>{if(!c.isConnected){TIO&&(TVIS.delete(c),TIO.unobserve(c));return}paint(c)})}}catch(x){}setTimeout(tagTick,100-Date.now()%100+2)};tagTick();
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;FR=Math.floor(Date.now()/100);(TIO?TVIS:document.querySelectorAll('canvas[data-t]')).forEach(c=>{try{paint(c)}catch(x){}})});
 
 /* @@JS_RULES */
 let TS=[],muted=0,LI;
@@ -700,7 +705,7 @@ function sep(t){const d=document.createElement('div');d.className='sys';d.textCo
 function note(t){if(window.CHN=='mc')return;const d=document.createElement('div');d.className='sys';d.textContent=t;const L=$('#list');if(L)L.append(d),L.scrollTop=1e9}
 function el(m,prev){const me=m.u==S.p.user,grp=prev&&prev.u==m.u&&m.t-prev.t<12e4,d=document.createElement('div'),q=m.re&&S.m.find(x=>x.id==m.re);
 d.className='row'+(me?' me':'')+(grp?' grp':'');d.dataset.id=m.id;
-const eo=emoSize(m),body=m.type=='call'?`<div class="cmsg"><span class="ci">${ic(m.cm=='p'?'radar':'phone',22)}</span><div><b>@${esc(m.u)} iniciou uma ${m.cm=='p'?'call por proximidade':'call'}</b><small>${m.cm=='p'?'Só quem estiver perto no jogo aparece':'Todos do #Geral'}</small></div><button class="btn pr" data-call="${m.cm}">Entrar</button></div>`:eo?`<span style="font-size:${eo}px;line-height:1.15">${esc(m.x)}</span>`:m.type=='img'&&m.src?`<img src="${esc(m.src)}">`:m.type=='audio'&&m.src?`<audio controls src="${esc(m.src)}"></audio>`:m.type=='file'?`${m.src?`<a href="${esc(m.src)}" download="${esc(m.fn)}">${esc(m.fn)}</a>`:esc(m.fn)} <small>${esc(m.sz||'')}</small>`:m.src===null?'<i>mídia antiga removida</i>':pk(link(esc(m.x||'')),m.x);
+const eo=emoSize(m),body=m.type=='call'?`<div class="cmsg"><span class="ci">${ic(m.cm=='p'?'radar':'phone',22)}</span><div><b>@${esc(m.u)} iniciou uma ${m.cm=='p'?'call por proximidade':'call'}</b><small>${m.cm=='p'?'Só quem estiver perto no jogo aparece':'Todos do #Geral'}</small></div><button class="btn pr${m.cm=='p'?' pxonly':''}" data-call="${m.cm}">Entrar</button></div>`:eo?`<span style="font-size:${eo}px;line-height:1.15">${esc(m.x)}</span>`:m.type=='img'&&m.src?`<img src="${esc(m.src)}">`:m.type=='audio'&&m.src?`<audio controls src="${esc(m.src)}"></audio>`:m.type=='file'?`${m.src?`<a href="${esc(m.src)}" download="${esc(m.fn)}">${esc(m.fn)}</a>`:esc(m.fn)} <small>${esc(m.sz||'')}</small>`:m.src===null?'<i>mídia antiga removida</i>':pk(link(esc(m.x||'')),m.x);
 d.innerHTML=`<img class="av" data-u="${esc(m.u)}" src="${esc(av(m.u))}"><div class="bub${eo?' emo':''}">${grp?'':`<div class="nm"><span>@${esc(m.u)}</span><span class="tgs" style="display:flex;gap:3px"></span><time class="nt">${hm(m.t)}</time></div>`}${q?`<div class="q">${esc(prev_(q)).slice(0,60)}</div>`:''}${body}${m.lp?lpHtml(m.lp):''}<div class="ft"><span class="rx"></span><time>${hm(m.t)}</time></div></div>`;
 const g=d.querySelector('.tgs');if(g)(m.tags||(U[m.u]||{}).tags||[]).slice(0,1).forEach(t=>{const x=tagCv(t);x&&g.append(x)});rx(d,m);gestures(d,m);return d}
 function draw(){if(window.CHN=='mc')return;const L=$('#list'),f=document.createDocumentFragment(),a=S.m.slice(-shown);a.forEach((m,i)=>{const p=a[i-1];if(!p||new Date(p.t).toDateString()!=new Date(m.t).toDateString())f.append(sep(m.t));f.append(el(m,p))});L.innerHTML='';L.append(f);L.scrollTop=1e9}
@@ -754,7 +759,7 @@ const wd=(pr,ms)=>{clearTimeout(openT);openT=setTimeout(()=>{if(peer===pr&&!pr.o
 const lost=pr=>{if(peer!==pr||pr.destroyed)return;if(live())return soft(pr);sig=0;upd();wd(pr,20000);try{pr.reconnect()}catch(e){retry({type:'network'})}};
 function join(){if(clFirst){clFirst=0;return cl()}host=0;cn={};cx={};tb={};sig=0;X.ok=0;const pr=peer=new Peer(HID,PO());wd(pr,15000);
 pr.on('disconnected',()=>lost(pr));
-pr.on('open',id=>{if(peer!==pr)return;clearTimeout(openT);clearTimeout(softT);X.fails=0;X.err='';sig=1;me=id;if(!host){host=1;tb={};clearInterval(hbT);hbT=setInterval(()=>Object.values(cn).forEach(c=>snd(c,{t:'hb'})),5000)}tb[me]={peer:me,presence:{...pres},isMe:true};upd();fire()});
+pr.on('open',id=>{if(peer!==pr)return;clearTimeout(openT);clearTimeout(softT);X.fails=0;X.err='';sig=1;me=id;if(!host){host=1;tb={};clearInterval(hbT);hbT=setInterval(()=>Object.values(cn).forEach(c=>snd(c,{t:'hb'})),3000)}tb[me]={peer:me,presence:{...pres},isMe:true};upd();fire()});
 pr.on('connection',c=>{if(peer!==pr)return;if(c.label=='px'){cx[c.peer]=c;const rx=()=>{if(cx[c.peer]===c)delete cx[c.peer]};c.on('close',rx);c.on('error',rx);return}const o=cn[c.peer];if(o&&o!==c){try{o.close()}catch(x){}}cn[c.peer]=c;upd();
 const bye=()=>{if(cn[c.peer]===c){delete cn[c.peer];const x=cx[c.peer];if(x){try{x.close()}catch(e){}delete cx[c.peer]}delete tb[c.peer];upd();pub()}};
 c.on('data',d=>{if(!d||cn[c.peer]!==c)return;if(d.t=='bye'){bye();try{c.close()}catch(x){}return}if(d.t=='pres'&&d.p&&typeof d.p=='object'){tb[c.peer]={peer:c.peer,presence:d.p};pub()}if(d.t=='ev'){deliver(d.topic,d.data,c.peer);Object.values(cn).forEach(o=>o!=c&&snd(o,{t:'ev',topic:d.topic,data:d.data,from:c.peer}))}});c.on('close',bye);c.on('error',bye)});
@@ -768,7 +773,7 @@ const dial=(pr,n)=>{if(peer!==pr||pr.destroyed||!pr.open)return;X.st=n?'conectan
  const ot=setTimeout(()=>{if(!c.open)miss('timeout')},n?12000:20000);
  c.on('open',()=>{clearTimeout(ot);if(peer!==pr||hc!==c)return;was=1;X.fails=0;X.err='';X.st='';clFirst=CEL;lastRx=Date.now();upd();c.send({t:'pres',p:pres});
  try{const p2=hp=pr.connect(HID,{reliable:false,label:'px'});const gone=()=>{if(hp===p2)hp=null};p2.on('data',d=>{if(hp!==p2||!d)return;lastRx=Date.now();if(d.t=='ev')deliver(d.topic,d.data,d.from)});p2.on('close',gone);p2.on('error',gone)}catch(e){hp=null}
- clearInterval(hbT);hbT=setInterval(()=>{if(Date.now()-lastRx>16000)retry({type:'close'})},5000)});
+ clearInterval(hbT);hbT=setInterval(()=>{if(document.hidden)return;if(Date.now()-lastRx>45000)retry({type:'close'})},5000)});
  c.on('error',()=>miss('close'));
  c.on('data',d=>{if(hc!==c)return;lastRx=Date.now();if(!d)return;if(d.t=='hostbye'){retry({type:'close'});return}if(d.t=='tbl'&&d.tb){tb={};Object.entries(d.tb).forEach(([k,v])=>tb[k]={...v,isMe:k==me});fire()}if(d.t=='ev')deliver(d.topic,d.data,d.from)});
  c.on('close',()=>{if(peer===pr&&hc===c)miss('close')})};
@@ -786,6 +791,8 @@ join();
 addEventListener('online',()=>{if(X.ok)return;X.fails=0;clearTimeout(rt);drop();rt=setTimeout(join,300)});
 addEventListener('pagehide',()=>{try{if(host)Object.values(cn).forEach(c=>snd(c,{t:'hostbye'}));else if(hc&&hc.open)hc.send({t:'bye'});clearTimeout(rt);peer&&peer.destroy()}catch(e){}});
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+/* voltou do segundo plano: o sistema congelou os timers, então dá um tempo para a conexão se recuperar antes de achar que o host caiu */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)lastRx=Date.now()});
 return X}
 async function net(){const c=window.claude;if(c&&c.use){const g=n=>c.use(n).catch(()=>null);[RM,DB]=await Promise.all([g('room'),g('db')]);const us=await g('user');try{uid=us?await us.id():null}catch(e){}}
 if(!RM){for(let i=0;i<3&&!RM;i++){try{await loadPeer();RM=p2p()}catch(e){console.warn('PeerJS',e);if(i<2)await new Promise(r=>setTimeout(r,1500*(i+1)))}}if(!RM)addEventListener('online',()=>location.reload(),{once:true});if(!RM)setTimeout(()=>toast('Não consegui carregar o P2P (internet ou bloqueio). Verifique a conexão e recarregue.'),1500)}}
@@ -795,8 +802,13 @@ function avRx(e){if(e.isMe||!e.data||typeof e.data!='object')return;let c=0;Obje
 function online(){if(RM&&RM.p2p){if(RM.ok===0&&RM.fails>=2&&!window._dn){window._dn=1;toast('Sem conexão com a sala. Tentando reconectar…')}else if(RM.ok&&window._dn){window._dn=0;toast('Reconectado à sala')}}const on=new Set(),cn=PEERS.filter(p=>p.presence&&p.presence.call).length;PEERS.forEach(p=>p.presence&&p.presence.u&&on.add(p.presence.u));if(S.p.teste=='1')BOTS.forEach(b=>on.add(b.u));$('#sub').textContent=(RM?(RM.ok===0?(RM.fails>=2?'sem conexão ('+(RM.err||'rede')+') · tentando de novo…':RM.fails==1?'reconectando…':(RM.st||'conectando')+'…'):on.size+' online'+(RM.p2p?' · P2P':'')):'modo local')+(cn?' · '+cn+' na ligação':'')+' · sala '+SEED.slice(0,4).toUpperCase()}
 function onPeers(c){PEERS=c.peers;PEERS.forEach(p=>{const q=p.presence;if(q&&q.u&&q.av&&avOk(q.av))U[q.u]={av:q.av,mc:q.mc,ed:q.ed,tags:q.tags}});document.querySelectorAll('img.av[data-u]').forEach(i=>{const a=av(i.dataset.u);if(i.getAttribute('src')!=a)i.src=a});const me=PEERS.find(p=>p.isMe);let nw=0;
 if(me&&me.presence&&me.presence.u&&PEERS.some(p=>!p.isMe&&p.presence&&p.presence.u==S.p.user&&(p.presence.t<me.presence.t||(p.presence.t==me.presence.t&&p.peer<me.peer))))return block('Seu @ já está conectado em outra guia ou aparelho.');
-const now={};PEERS.forEach(p=>{const u=p.presence&&p.presence.u;if(u&&!p.isMe){now[p.peer]=u;if(!KNOWN[p.peer]){nw=1;if(live)note('@'+u+' entrou')}}});if(nw&&RM.p2p){setTimeout(()=>RM.emit('hist',S.m.slice(-20).map(m=>m.src&&m.src.length>3e4?{...m,src:null}:m)),800);setTimeout(()=>RM.emit('avs',avPack()),1300)}
-Object.keys(KNOWN).forEach(k=>{if(!now[k]&&live)note('@'+KNOWN[k]+' saiu')});KNOWN=now;online();if(INCALL)callUi()}
+const now={};PEERS.forEach(p=>{const u=p.presence&&p.presence.u;if(u&&!p.isMe){now[p.peer]=u;if(!KNOWN[p.peer])nw=1}});
+/* Reconexão gera um peer novo para o mesmo @: o aviso é por @ e só sai se a pessoa sumir por mais de 25 s */
+const LEFT=(window.__LEFT=window.__LEFT||{}),antes=new Set(Object.values(KNOWN)),agora=new Set(Object.values(now));
+agora.forEach(u=>{if(antes.has(u))return;if(LEFT[u]){clearTimeout(LEFT[u]);delete LEFT[u];return}if(live)note('@'+u+' entrou')});
+antes.forEach(u=>{if(agora.has(u)||LEFT[u])return;LEFT[u]=setTimeout(()=>{delete LEFT[u];if(!Object.values(KNOWN).includes(u)&&live)note('@'+u+' saiu')},25000)});
+if(nw&&RM.p2p){setTimeout(()=>RM.emit('hist',S.m.slice(-20).map(m=>m.src&&m.src.length>3e4?{...m,src:null}:m)),800);setTimeout(()=>RM.emit('avs',avPack()),1300)}
+KNOWN=now;online();if(INCALL)callUi()}
 async function netStart(){await NET;if(DB){const d=DB.collection('users').doc(S.p.user);try{const s=await d.get();if(s.exists&&s.data().uid&&s.data().uid!==(uid||localStorage.getItem('mc_id')))return block('O @ '+S.p.user+' pertence a outra conta.')}catch(e){}
 d.set({uid:uid||localStorage.getItem('mc_id'),av:S.p.avatar,mc:S.p.mc,ed:S.p.edition,tags:S.p.tags}).catch(()=>{});
 DB.collection('users').onSnapshot(s=>{s.docs.forEach(x=>U[x.id]=x.data());document.querySelectorAll('img.av[data-u]').forEach(i=>i.src=av(i.dataset.u))},()=>{});
@@ -865,8 +877,21 @@ else if(k=='ice'){const pc=PC[p];if(!pc)return;if(pc.remoteDescription)await pc.
 function parts(){const a=[{k:'me',u:S.p.user,me:1,mute:MUTED}];PEERS.forEach(p=>{if(!p.isMe&&sameCall(p.peer)&&near(p.presence.pn))a.push({k:p.peer,pid:p.peer,u:p.presence.u||'?',mute:p.presence.mute})});if(S.p.teste=='1')BOTS.forEach(b=>a.push({k:b.u,u:b.u}));return a}
 function callUi(){const g=$('#cg');if(!g)return;const a=parts();cleanPC();
 g.className='cg n'+Math.min(a.length,4);g.innerHTML='';a.forEach(p=>{const t=document.createElement('div');t.className='ct';t.dataset.k=p.k;t.style.background=hcol(p.u);t.innerHTML=`<img class="cav" src="${esc(av(p.u))}"><span class="cn">${p.mute?ic('mute',14):''}@${esc(p.u)}${p.me?' (você)':''}</span>`;const v=VS[p.k];if(v){const e=document.createElement('video');e.autoplay=e.playsInline=true;e.muted=!!p.me;e.srcObject=v;t.prepend(e);t.classList.add('vid')}g.append(t)});pxLabels()}
-async function vid(kind){if(VID[kind])return stopVid(kind);let s;try{s=kind=='cam'?await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}}}):await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:24,max:24}},audio:false})}catch(e){return toast('Não foi possível abrir')}
-if(kind!='cam'){const t=s.getVideoTracks()[0],c=t.getSettings(),w=c.width||screen.width*devicePixelRatio,h=c.height||screen.height*devicePixelRatio;t.contentHint='detail';await t.applyConstraints({width:{max:Math.round(w*.7)},height:{max:Math.round(h*.7)},frameRate:{max:24}}).catch(()=>{})}VID[kind]=s;XS.push(s);VS.me=s;Object.values(PC).forEach(pc=>s.getTracks().forEach(t=>pc.addTrack(t,s)));s.getVideoTracks()[0].onended=()=>stopVid(kind);$('#'+kind).classList.add('on');callUi()}
+/* celular (APK): o WebView não tem getDisplayMedia, então o app captura a tela (24 quadros/s, JPEG 70%, tamanho 70%) e entrega os quadros em /__tela; aqui viram um vídeo de canvas para a call */
+async function telaNativa(){const A=window.ResenhaApp;A.iniciarTela();
+ for(let i=0;;i++){await new Promise(r=>setTimeout(r,100));const e=A.telaEstado();if(e==2)break;if(e==3||i>600)throw 0}
+ const cv=document.createElement('canvas'),x=cv.getContext('2d'),s=cv.captureStream(24),tr=s.getVideoTracks()[0],U=location.origin+'/__tela';let on=1,w=null,first,got=new Promise(r=>first=r);
+ const draw=b=>{if(!on)return;if(cv.width!=b.width||cv.height!=b.height){cv.width=b.width;cv.height=b.height}x.drawImage(b,0,0);try{b.close()}catch(e){}first()};
+ const main=async()=>{let last='';while(on){const t0=performance.now();try{const r=await fetch(U,{cache:'no-store'});if(r.ok){const n=r.headers.get('X-Quadro');if(n!==last){last=n;draw(await createImageBitmap(await r.blob()))}}}catch(e){}await new Promise(k=>setTimeout(k,Math.max(0,41-(performance.now()-t0))))}};
+ /* o loop roda num Worker: timers da página são freados quando o app fica em segundo plano (que é quando você está mostrando outro app) */
+ try{w=new Worker(URL.createObjectURL(new Blob(["const U="+JSON.stringify(U)+";let on=1,last='';onmessage=e=>{if(e.data==='stop')on=0};(async()=>{while(on){const t0=Date.now();try{const r=await fetch(U,{cache:'no-store'});if(r.ok){const n=r.headers.get('X-Quadro');if(n!==last){last=n;const b=await createImageBitmap(await r.blob());postMessage(b,[b])}}}catch(e){}await new Promise(k=>setTimeout(k,Math.max(0,41-(Date.now()-t0))))}})()"],{type:'text/javascript'})));w.onmessage=e=>draw(e.data);w.onerror=()=>{try{w.terminate()}catch(e){}w=null;main()}}catch(e){w=null;main()}
+ const fim=()=>{if(!on)return;on=0;try{w&&(w.postMessage('stop'),w.terminate())}catch(e){}try{A.pararTela()}catch(e){}clearInterval(iv)};
+ const st=tr.stop.bind(tr);tr.stop=()=>{fim();st()};
+ const iv=setInterval(()=>{if(on&&A.telaEstado()!=2){fim();st();tr.onended&&tr.onended()}},1000);
+ await Promise.race([got,new Promise(r=>setTimeout(r,4000))]);if(!cv.width||cv.width<20){fim();st();throw 0}
+ s._nat=1;return s}
+async function vid(kind){if(VID[kind])return stopVid(kind);let s;try{s=kind=='cam'?await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}}}):(!navigator.mediaDevices.getDisplayMedia?(window.ResenhaApp&&ResenhaApp.iniciarTela?await telaNativa():(toast('Compartilhar tela no celular só funciona no app Android'),null)):await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:24,max:24}},audio:false}));if(!s)return}catch(e){return toast('Não foi possível abrir')}
+if(kind!='cam'&&!s._nat){const t=s.getVideoTracks()[0],c=t.getSettings(),w=c.width||screen.width*devicePixelRatio,h=c.height||screen.height*devicePixelRatio;t.contentHint='detail';await t.applyConstraints({width:{max:Math.round(w*.7)},height:{max:Math.round(h*.7)},frameRate:{max:24}}).catch(()=>{})}VID[kind]=s;XS.push(s);VS.me=s;Object.values(PC).forEach(pc=>s.getTracks().forEach(t=>pc.addTrack(t,s)));s.getVideoTracks()[0].onended=()=>stopVid(kind);$('#'+kind).classList.add('on');callUi()}
 function stopVid(kind){const s=VID[kind];if(!s)return;Object.values(PC).forEach(pc=>pc.getSenders().forEach(se=>{if(se.track&&s.getTracks().includes(se.track))try{pc.removeTrack(se)}catch(e){}}));s.getTracks().forEach(t=>t.stop());XS=XS.filter(x=>x!=s);delete VID[kind];const o=XS[XS.length-1];o?VS.me=o:delete VS.me;const b=$('#'+kind);b&&b.classList.remove('on');callUi()}
 function loadPaper(){return new Promise(ok=>{if(MOB)return ok(0);if(window.paper)return ok(1);const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/paper.js/0.12.17/paper-core.min.js';s.onload=()=>ok(1);s.onerror=()=>ok(0);document.head.append(s)})}
 /* Paper.js: anéis que pulsam ao redor de quem está falando */
@@ -1134,7 +1159,7 @@ const row=(t,s,fn,on)=>{const b=E('button','op',`<span>${t}<small>${s}</small></
 const tg=fn=>()=>{fn();save();p.remove();config()},act=id=>()=>{p.remove();moreAct({id})};
 sec('Segurança');row('Filtro inteligente','Esconde xingamentos, racismo e bullying neste aparelho',tg(()=>{S.p.filtro=S.p.filtro=='0'?'1':'0';draw()}),S.p.filtro!='0');
 row('Filtrar mensagens','Fotos, áudios, arquivos e links',()=>{p.remove();filtrar()});sec('Aparência e envio');row('Tema escuro','Cores do aplicativo',tg(()=>{S.p.theme=S.p.theme=='dark'?'light':'dark';theme(S.p.theme)}),S.p.theme=='dark');row('Botão de enviar acima','Fica acima da caixa de texto',tg(()=>{S.p.btn=S.p.btn=='acima'?'lado':'acima';ui()}),S.p.btn=='acima');row('Mais opções','Outros ajustes do app',act('settings'));
-sec('Conta e servidor');row('Seu ID',localStorage.getItem('mc_id')||'',()=>navigator.clipboard?.writeText(localStorage.getItem('mc_id')).then(()=>toast('ID copiado')));row('Editar perfil','Foto, nome e tag',act('profile'));row('Membros','Quem faz parte',act('members'));row('Regras','Regras do servidor',act('rules'));
+if(window.ResenhaApp&&window.mcBtnSet){sec('Minecraft');row('Botão do Minecraft','Atalho flutuante e botão na notificação. Escondido por padrão',tg(()=>window.mcBtnSet(!window.mcBtnOn())),window.mcBtnOn())}sec('Conta e servidor');row('Seu ID',localStorage.getItem('mc_id')||'',()=>navigator.clipboard?.writeText(localStorage.getItem('mc_id')).then(()=>toast('ID copiado')));row('Editar perfil','Foto, nome e tag',act('profile'));row('Membros','Quem faz parte',act('members'));row('Regras','Regras do servidor',act('rules'));
 sec('Dados');row('Refazer cadastro','Começar o perfil de novo',()=>ask('Refazer o cadastro?',act('redo')));row('Limpar mensagens','Só neste aparelho',()=>{p.remove();ask('Apagar as mensagens deste aparelho?',()=>moreAct({id:'clear'}))})}
 /* GIFs (KLIPY) */
 function gifs(){const[p,box]=page('GIFs');let k=localStorage.getItem('klipy');const i=E('input','op'),g=E('div','gd');box.append(i,g);
@@ -1226,7 +1251,12 @@ const start0=start;start=()=>{ready.then(()=>{if(S.p)S.p.tags=only(ID,S.p.tags);
 const tut0=tut;tut=(...a)=>{const r=tut0(...a),box=$('#tgr');if(box){const bs=[...box.querySelectorAll('.tgb')],by={};CFG.tags.forEach((t,i)=>by[t.id]=bs[i]);box.innerHTML='';
 const tabs=document.createElement('div'),g=document.createElement('div');tabs.className='tabs';g.className='grd';
 const cats=[['Liberadas',CFG.tags.map(t=>t.id).filter(i=>has(ID,i))],...GR.slice(1)];
-cats.forEach(([n,ids],k)=>{const c=document.createElement('button');c.type='button';c.textContent=n;c.onclick=()=>{[...tabs.children].forEach(x=>x.classList.toggle('on',x==c));g.replaceChildren(...ids.map(id=>by[id]).filter(Boolean))};tabs.append(c);ids.forEach(id=>{const b=by[id];if(b&&!has(ID,id)&&!b.disabled){b.disabled=true;b.insertAdjacentHTML('beforeend','<svg class="lk" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-label="bloqueada"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>')}});if(!k)setTimeout(c.onclick)});box.append(tabs,g)
+cats.forEach(([n,ids],k)=>{const c=document.createElement('button');c.type='button';c.textContent=n;c.onclick=()=>{[...tabs.children].forEach(x=>x.classList.toggle('on',x==c));g.replaceChildren(...ids.map(id=>by[id]).filter(Boolean))};tabs.append(c);ids.forEach(id=>{const b=by[id];if(b&&!has(ID,id)&&!b.disabled){b.disabled=true;b.insertAdjacentHTML('beforeend','<svg class="lk" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-label="bloqueada"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>')}});if(!k)setTimeout(c.onclick)});box.append(tabs,g);
+/* tag liberada (admin, jogo) ou tirada enquanto o seletor está aberto: o botão acompanha na hora, sem precisar reabrir */
+{const LK='<svg class="lk" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-label="bloqueada"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';let sg='';
+const live=()=>{const ids=CFG.tags.map(t=>t.id),sn=ids.map(i=>has(ID,i)?1:0).join('');if(sn===sg)return;sg=sn;ids.forEach(i=>{const b=by[i];if(!b)return;const ok=has(ID,i),lk=b.querySelector('.lk');if(ok){b.disabled=false;lk&&lk.remove()}else{b.disabled=true;if(!lk)b.insertAdjacentHTML('beforeend',LK)}});
+const on=tabs.firstChild&&tabs.firstChild.classList.contains('on');if(on)g.replaceChildren(...ids.filter(i=>has(ID,i)).map(i=>by[i]).filter(Boolean))};
+live();const iv=setInterval(()=>{if(!box.isConnected)return clearInterval(iv);live()},800)}
 for(const id of['fb','fj']){const i=$('#'+id);if(!i)continue;const h=new Image(32,32);h.alt='';h.className='head';const w=document.createElement('div');w.className='hw';i.before(w);w.append(h,i);let t;const up=()=>{const n=i.value.trim();h.src='https://mc-heads.net/avatar/'+encodeURIComponent((id=='fb'&&n?'.':'')+(n||'MHF_Steve'))+'/32';h.onerror=()=>h.style.visibility='hidden';h.onload=()=>h.style.visibility=''};i.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(up,500)});up()}}return r};
 })();
 </script>
@@ -1283,7 +1313,9 @@ m.style.left=Math.max(8,Math.min(at.left,innerWidth-w-8))+'px';m.style.top=Math.
 <script type="text/plain" class="app">
 (()=>{
 const SND=window.__SND||{},A={};let ready=0,boot=Date.now();
-const play=k=>{if(S.p?.sons=='0'||!SND[k])return;const a=A[k]||(A[k]=new Audio(SND[k]));a.currentTime=0;a.play().catch(()=>{})};
+/* cada som é carregado UMA vez e reaproveitado; se tocar de novo enquanto ainda soa, usa uma cópia (até 3) em vez de cortar o anterior; repetição em menos de 120 ms é ignorada */
+const POOL={},LASTP={};for(const k in SND){const a=new Audio(SND[k]);a.preload='auto';POOL[k]=[a]}
+const play=k=>{if(S.p?.sons=='0'||!SND[k])return null;const t=Date.now();if(t-(LASTP[k]||0)<120)return null;LASTP[k]=t;const p=POOL[k]||(POOL[k]=[]);let a=p.find(x=>x.paused||x.ended);if(!a){if(p.length<3){a=new Audio(SND[k]);a.preload='auto';p.push(a)}else a=p[0]}try{a.currentTime=0}catch(e){}a.play().catch(()=>{});return a};window.__play=play;
 LM.mb=Math.max(LM.mb,4e6);
 const notif=m=>{try{if(S.p?.notif=='0'||m.u==S.p?.user)return;if(!document.hidden&&document.hasFocus())return;const t=String(m.u||'Resenha'),x=m.type=='call'?'Chamando você':m.type=='img'?'Enviou uma imagem':String(m.x||'').replace(/^\u2063\S*/,'').slice(0,140);if(window.ResenhaApp&&typeof ResenhaApp.notificar=='function')ResenhaApp.notificar(t,x);else if(window.Notification&&Notification.permission=='granted'){const n=new Notification(t,{body:x,tag:'resenha-msg',silent:true});n.onclick=()=>{try{window.focus()}catch(e){}n.close()}}}catch(e){}};
 if(window.Notification&&!window.ResenhaApp&&Notification.permission=='default')addEventListener('pointerdown',()=>{try{Notification.requestPermission()}catch(e){}},{once:true});
@@ -1313,11 +1345,11 @@ function stop(){clearTimeout(rt);if(ring){ring.pause();ring=null}box&&box.remove
 function incomingInvite(d){if(!d||d.to!=myPeer()||!ok(d.u)||!['n','p'].includes(d.cm))return;stop();
 box=document.createElement('div');box.id='inc';box.innerHTML=`<img class="av" src="${esc(av(d.u))}"><div><b>@${esc(d.u)}</b><small>${d.cm=='p'?'chamando por proximidade':'está te ligando'}</small></div><button class="btn red">Recusar</button><button class="btn pr">Atender</button>`;document.body.append(box);
 const[n,y]=box.querySelectorAll('button');n.onclick=()=>{RM&&RM.emit('invite_no',{to:d.from,u:S.p.user});stop()};y.onclick=()=>{stop();callPick(d.cm)};
-if(sons()&&S_('ring_classic')){ring=new Audio(S_('ring_classic'));ring.loop=true;ring.play().catch(()=>{})}rt=setTimeout(stop,30000)}
+if(sons()&&S_('ring_classic')){ring=window.__ringEl||(window.__ringEl=new Audio(S_('ring_classic')));ring.loop=true;try{ring.currentTime=0}catch(e){}ring.play().catch(()=>{})}rt=setTimeout(stop,30000)}
 window.invitePick=function(){const w=document.createElement('div');w.className='cpk',seen=new Set();
 PEERS.forEach(p=>{const u=p.presence&&p.presence.u;if(p.isMe||!u||u==S.p.user||seen.has(u)||sameCall(p.peer))return;seen.add(u);
 const b=document.createElement('button');b.className='btn';b.innerHTML=`<img class="av" style="width:30px;height:30px" src="${esc(av(u))}"><span>@${esc(u)}</span>`;
-b.onclick=()=>{RM&&RM.emit('invite',{to:p.peer,from:myPeer(),u:S.p.user,cm:CM});toast('Chamando @'+u+'…');b.querySelector('span').textContent='@'+u+' · chamar de novo';if(sons()&&S_('peerin'))new Audio(S_('peerin')).play().catch(()=>{})};w.append(b)});
+b.onclick=()=>{RM&&RM.emit('invite',{to:p.peer,from:myPeer(),u:S.p.user,cm:CM});toast('Chamando @'+u+'…');b.querySelector('span').textContent='@'+u+' · chamar de novo';if(sons()&&window.__play)window.__play('peerin')};w.append(b)});
 if(!seen.size){const t=document.createElement('p');t.className='mu';t.textContent='Ninguém online fora da call agora.';w.append(t)}sheet('Adicionar pessoas',w)};
 Promise.resolve(NET).then(()=>{if(!RM)return;RM.on('invite',e=>{if(!e.isMe)incomingInvite(e.data)});RM.on('invite_no',e=>{const d=e.data||{};if(!e.isMe&&d.to==myPeer()&&ok(d.u))toast('@'+d.u+' recusou')})});
 const h0=hang;hang=(...a)=>{stop();return h0(...a)}})();
@@ -1463,7 +1495,7 @@ if(d<lim+3){pc._px3far=0;if(pc._px3g){pc._px3g=0;px3Snd(pc,true)}}else if(d>lim+
 const srvOff=why=>{window.SRV_ON=0;PX=null;lastT=0;px3Reset();window._pxz='';if(typeof INCALL!='undefined'&&INCALL&&CM=='p'){try{hang()}catch(e){}toast(why||'Servidor desligado: call encerrada')}};
 const AK='srv_ann_'+(q.get('k')||''),announce=()=>{if(hasOpen())return;const s=cfg();send({type:'text',x:MK+JSON.stringify({n:s.n||'Servidor',j:s.j||'',b:s.b||''})})};
 let offT=0;const srvOffMark=on=>{if(!HOST)return;clearTimeout(offT);if(on)return;offT=setTimeout(()=>{if(window.SRVST&&!SRVST.on&&hasOpen())send({type:'text',x:MKO+JSON.stringify({n:cfg().n||'Servidor'})})},20000)};
-const setSrv=(on,emit)=>{const was=window.SRVST&&SRVST.on;if(!!was!==!!on)rlog(on?'servidor ligado':'servidor desligado');window.SRVST={on,since:(was===on&&SRVST.since)||Date.now(),at:Date.now()};if(on&&HOST&&!was){if(!window._annDone){window._annDone=1;if(!sessionStorage.getItem(AK))setTimeout(announce,1500);sessionStorage.setItem(AK,1)}else setTimeout(announce,1500)}if(emit&&RM)RM.emit('srv',{on,since:SRVST.since,pk:HOST?PK:''});if(was&&!on)srvOff();if(was!==on)srvRefresh();srvOffMark(on)};
+const setSrv=(on,emit)=>{const was=window.SRVST&&SRVST.on;if(!!was!==!!on)rlog(on?'servidor ligado':'servidor desligado');window.SRVST={on,since:(was===on&&SRVST.since)||Date.now(),at:Date.now()};try{document.body.classList.toggle('srv-on',!!on)}catch(e){}if(on&&HOST&&!was){if(!window._annDone){window._annDone=1;if(!sessionStorage.getItem(AK))setTimeout(announce,1500);sessionStorage.setItem(AK,1)}else setTimeout(announce,1500)}if(emit&&RM)RM.emit('srv',{on,since:SRVST.since,pk:HOST?PK:''});if(was&&!on)srvOff();if(was!==on)srvRefresh();srvOffMark(on)};
 const st2=start;start=(...a)=>{const r=st2(...a);Promise.resolve(NET).then(async()=>{
 RM&&RM.on('srv',e=>{if(HOST||!e||!e.data)return;try{const k=String(e.data.pk||'').trim();if(/^[\w-]{80,100}$/.test(k)&&k!==PK&&(PEERS||[]).some(p=>p.peer==e.peer&&p.presence&&p.presence.srvh)&&(!PK||badSig>=8)){PK=k;VK=null;badSig=0;lastT=0;localStorage.setItem('mc_pk',k)}}catch(x){}setSrv(!!e.data.on,0);SRVST.since=e.data.since||SRVST.since});
 RM&&RM.on('px',e=>{rxPx(e)});RM&&RM.presence({px3:PX3.on?1:0});RM&&RM.on('px3',e=>{rx3(e)});RM&&RM.on('pxr',e=>{rxr(e)});
@@ -1523,7 +1555,7 @@ html,body{overscroll-behavior:none}`;document.head.insertAdjacentHTML('beforeend
 const el3=el;el=(m,p)=>{const d=el3(m,p);if(m.type=='call')d.dataset.call=1;return d};try{S.p&&draw()}catch(e){}
 const bar=document.createElement('div');bar.id='cbar';const tp=$('#app>.top');tp&&tp.after(bar);let t0=0,mode='n';
 const setB=html=>{if(bar._h!==html){bar._h=html;bar.innerHTML=html}};const fmt=s=>{const m=Math.floor(s/60),x=s%60;return m+' min '+String(x).padStart(2,'0')+' s'};
-setInterval(()=>{const ps=(typeof PEERS!='undefined'&&PEERS||[]).filter(p=>p.presence&&(p.presence.call=='n'||p.presence.call=='p'));const n=ps.length+(INCALL&&!ps.some(p=>p.isMe)?1:0);
+setInterval(()=>{const ps=(typeof PEERS!='undefined'&&PEERS||[]).filter(p=>p.presence&&(p.presence.call=='n'||(p.presence.call=='p'&&window.SRVST&&SRVST.on)));const n=ps.length+(INCALL&&!ps.some(p=>p.isMe)?1:0);
 const sv=window.SRVST&&SRVST.on;if(!n){t0=0;if(sv){mode='p';setB(ic('radar',18)+`<span>Call por proximidade aberta · servidor ligado há ${fmt(Math.floor((Date.now()-SRVST.since)/1000))} · toque para entrar</span><b>Entrar</b>`);bar.classList.add('on')}else bar.classList.remove('on');return}mode=INCALL?CM:(ps[0].presence.call);
 if(!t0){const c=[...S.m].reverse().find(m=>m.type=='call'&&m.cm==mode);t0=c&&Date.now()-c.t<6*3600e3?c.t:Date.now()}
 const s=Math.max(0,Math.floor((Date.now()-t0)/1000));setB(ic(mode=='p'?'radar':'phone',18)+`<span>${INCALL?'Você está em call':'Call ativa'}${mode=='p'?' por proximidade':''} · ${n} ${n==1?'pessoa':'pessoas'} · ${fmt(s)}</span><b>${INCALL?'Voltar':'Entrar'}</b>`);bar.classList.add('on')},1000);
@@ -1782,7 +1814,7 @@ function render(force){if(!aside)return;
   aside.innerHTML=`<div class="br">${logo(26)}<b>Resenha</b></div><small>CANAIS</small>
 <button class="ch${CHN=='g'?' on':''}" data-a="g"${n(0,unG)}>${ic('hash',18)} ${esc(G)}</button>
 <button class="ch${CHN=='mc'&&!to?' on':''}" data-a="mc"${n(0,un)}>${ic('cube',18)} Servidor</button>
-<small>VOZ</small><button class="ch" data-a="call" data-c="n">${ic('phone',18)} Call</button><button class="ch" data-a="call" data-c="p">${ic('radar',18)} Proximidade</button>
+<small>VOZ</small><button class="ch" data-a="call" data-c="n">${ic('phone',18)} Call</button><button class="ch pxonly" data-a="call" data-c="p">${ic('radar',18)} Proximidade</button>
 <small>ONLINE — ${on.length}</small>${on.map(u=>`<div class="ou"><img class="av" src="${esc(av(u))}"><span>@${esc(u)}</span></div>`).join('')}
 <small>NO JOGO — ${online.length}</small>${online.map(u=>`<button class="ch${CHN=='mc'&&to==u?' on':''}" data-a="pm" data-v="${esc(u)}"><img class="av" style="width:24px;height:24px" src="https://mc-heads.net/avatar/${encodeURIComponent(u)}/32" onerror="this.style.visibility='hidden'"> ${esc(u)}</button>`).join('')||'<div class="ou mu">Ninguém no jogo</div>'}`}
 function montar(){if(montado)return true;const top=document.querySelector('#app .top');if(!top)return false;montado=1;
@@ -1824,10 +1856,14 @@ function cartao(j){if(aberto)return;aberto=1;const d=document.createElement('div
    const sala=(location.hash||'').replace(/^#/,'').split('~~~~')[0];
    const u=location.origin+location.pathname+'?prox='+r.port+'&k='+encodeURIComponent(r.k)+'&v='+(r.v||48)+'&c='+(r.c||24)+'&n='+encodeURIComponent(r.n||'Servidor')+'&j='+encodeURIComponent(r.j||'')+'&b='+encodeURIComponent(r.b||'')+'#'+sala+(r.pk?'~~~~'+r.pk:'');
    location.replace(u)}catch(e){b.textContent='Não deu: tente de novo';b.disabled=false}}}
-async function olhar(){if(aberto||no||document.hidden)return;try{await LNA.ready;const st=LNA.state();if(st!='unknown'?st!='granted':!localStorage.getItem('mc_mh'))return;const j=await(await LNA.fetch(B+'/api/hello',{cache:'no-store'})).json();if(j&&j.ok&&j.match&&j.offer){const a=document.getElementById('app');if(a&&!a.hidden)cartao(j)}}catch(e){}}
-setInterval(olhar,2500);setTimeout(olhar,1200)})();
+async function olhar(){if(LNA.nopc||aberto||no||document.hidden)return;try{await LNA.ready;const st=LNA.state();if(st!='unknown'?st!='granted':!localStorage.getItem('mc_mh'))return;const j=await(await LNA.fetch(B+'/api/hello',{cache:'no-store'},false,true)).json();if(j&&j.ok&&j.match&&j.offer){const a=document.getElementById('app');if(a&&!a.hidden)cartao(j)}}catch(e){}}
+if(!LNA.nopc){setInterval(olhar,5000);setTimeout(olhar,1200)}})();
 </script>
 
+<script type="text/plain" class="app">
+/* @@JS_FIX13 — tags: imagens pré-carregadas (aparecem já no primeiro quadro, sem esperar o download) */
+(()=>{try{CFG.tags.forEach(t=>{if(t.img&&!TI[t.id]){const im=TI[t.id]=new Image();im.onload=()=>document.querySelectorAll('canvas[data-t="'+t.id+'"]').forEach(paint);im.src=t.img}})}catch(e){}})();
+</script>
 <script>
 /* @@JS_ANDROID — dentro do APK: botão Minecraft, salvar arquivos, segundo plano. No navegador Android: oferece baixar o APK. */
 (()=>{
@@ -1837,8 +1873,10 @@ const mk=(t,css,h)=>{const e=document.createElement(t);if(css)e.style.cssText=cs
 const ready=f=>document.body?f():addEventListener('DOMContentLoaded',f);
 function toast(t){const d=mk('div','position:fixed;left:50%;bottom:90px;transform:translateX(-50%);max-width:86vw;padding:10px 14px;border-radius:12px;background:#1b1f2a;color:#fff;font:600 13px system-ui,sans-serif;z-index:100000;text-align:center',null);d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2600)}
 if(A){ready(()=>{
- const b=mk('button','position:fixed;right:10px;top:58%;z-index:9998;width:46px;height:46px;border-radius:14px;border:0;background:#3ba55d;color:#fff;font:800 13px/1 system-ui,sans-serif;opacity:.85;touch-action:none;padding:0','MC');
- b.setAttribute('aria-label','Abrir Minecraft');document.body.append(b);
+ const ICON='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAMAAADVRocKAAAAwFBMVEXT++OT6LVl05FZyIU/oW4umGUtlmMvkWEzclAnRzUqLCsrKysqKyohKyUqKiopKikmKigpKSkoKSklKScoKCgnKCcnJycmKCcmJyYlJyYlJiUjJiQjJSQjJCMgJSIhJCIhIyIeIyAXJR0VJBwVIxsgIiEeIiAdIR8dIB4aIR4ZIh0aIB0aHxwYIhwWIhsYIBsWIBoTIhoSIRkTIBkRIBgaHhwYHRoXHRkUHhgUHBgRHRcWGxgTGhYRGhUSGBQQFRNGOsh6AAAHaUlEQVR42rWXDVPiOhSGKy02YW9Xd2f3uixabQC3oHwotIAt8P//1T35ak/aBLy76zsOM0ryPJ6TNAGv98HxPlnzWywrySH4e/H++eB4n235PZYV5V19/tBceV++fLn6sACcC5r5I2Az3tcPjvcN8lFwzhYCI3/ONOJ9P5nrd+Q0wfsX8v2DwtlCUOdvYet4Pxy5+Z9xcZyC96nOz/Z+ovT7/R9/HID0EdMQ1B5X+K458bYFZhM4PTdf0yxLv968i6wFtzrnPVfjglxckGJ8dZ5cYWvBac3Pn9eDgnY8SIcWt9fucQ2gd3drSXvazU3RDzyVoF/c3JxFi9x5dzLttwYo/essIxdelQuSZdd9PMLGFtECh0VqrsclRXihoOX42sXGTENgl/QHh17Ha6XTOwz6p+FC8AC5s0bz03HgWRM8pH0HVoazheDBbbkbpM3u4D6lgzs3+8EU8Nzft0b2MycfDFm/NeH+3kCaAuHAieNBekqQDuLYnNHkeWMetyO+PRK3gBS3sZsu0FKg01LEaUSTT44aLnpPNBrHbTxGmgKkUfye3/HJkVgUF+RAw26oDW20W6A0MGuQk47f6fi0aPWJ5FHY7V52ScoFD06M91il/eZ9nIcd3wdFEN35GO9/GxKOl4L2zJqKBJUlqRIXIa+Ah6DTAs4J2hUBQRbX4022FKSP7YyxABpEuMSnailk87vdkPImYYEFlXop5BfE/DsWkGMahbyIgBZwaARZRPj/TqI0J1hgEjiTs4VAKkxLLQiyNMlpwBUhiwcrju+SKEvSFAtMtsJXgkrxyzDINQho/vgro7BhO34Uh9D4kKaPSUpJvQZN+i/NrQRthRbwTdQr4uyRb1lKAUqTNBaNutQCF94Q1Aql0RXwJ4HEWVxAm0AATBDQS47nAsnHcxHfFBgGiFqDHhGKLPOlIExTKh6yrhI0phlIU9A0qF0E7eB9CnSLCJF4JTjFTz34JOU2JKKCNEuKHt9FvhRciua7BAYuy0CQPTsNidpFxdOkgI2qBbw/Kl2SJ07+cyYFoBB5EmkJfPGIJdkzqSoIw65DIBmSJ9BSYBgmOlrg8yM7KhK1iwAaR0oQSkE1pcXXAqVoGCYJfFoUBq7Inny9TbNIF9ClWT3cwm8InhuCiTwjfHlkq10Egpx2JZ4Y/EmbXwsyq2CSHI6wRWURepFDfkZwfkiLPLELsvcK8h4ca0T1SQm6YhPBefoU0Sg7J8h5XAboEO9+HgV6KahsDu9O9AzHRRg116DmC7RbMBUNIh2xwAcqOiQE4WUougPHBd9FxVQNbhWABLlNAJOSkqg7mZZiKaQA8Lk8TPk2ncqxLUHeFGSVQIyfwqsQyFs5jKchPNQxgwUmk0RcavCpRQimfCy8VoKsJcgbAhUugE8U/JSAPhURjReTGBaWyluHVwGCKoYgNwVcUfWomsFgDeA0XUyJuM7ocZOw50Lhp9OCPxQFMwSqQxW2FkAWC5sgiAtWRKEvrv3FVF/5OcsZsQkWC8xsCERMgdini2kh+xRF/N8H/HS2oGINDIEEGILNpiVYzGYzJJCn6XRRqNM0DOliNs0p6cptqgQwSc+viZsNCESaAhFdAfyEUcEO+k7eMLFLw0sl0OMNgQJ7xaZO3hDM5BpE4sAjjOmziDHxkF0qwawhyBGy8ApssArIcbbAdzJAFd4hwPyGYGkR+EG0Yztx7es10Hi7YNkUIMOyYdC7aLFhZXUnh+hONgRzyV9ifkOgDXMsELtoN5vtaHUWEWIRtPlaYJQgDPM5FshvIKXeRbBNZ1FbMLcWIAW1oinYUr+6k/Uu6pLlLBKLEPLvaEtDsESCAgmwATKvDfVd4wdasFmKleBfPxB/LucaeC3YQRqCyiBXt3Unh3wp6AbxDcEWiLgC+HW73RoC5WCsnOtrv1pkWAfoDp1tGNN0LACU5psCyNIwjEYjMLADP0trAQ+cp2wHb81gyAjzl5JTC8qy3LUNtWA0HA7ZfK8+HikBP0+3cwZv1fx5m78DOBeUOxFLCUowZGy7VQ9aJO/k5ZJx/tBdAKQ0BTssWBoCrigZLEXAGIFFZluJR4IlFuwaAlsJDQO0e7iP6Hw0HEUcrwR2PipACUpLCctmCYzNV/x1OWLvEpRYUKISVqtVZTAFOEaH5HiY2OKX3qEsa4cWSIdZgi26AElHggpqE0jDy8uLLmF0ii8KgMEGvxYcvMNhby/hRWR+TjCX4+wF7A9ccNjvbSUow4vbIAp4QYJGAXvgK8HeXcKLs0kt/qrJ1wJu2CsDLmF10oD4K7NBbwrP+VJQGd7e3pDg9RUZRha84r++IgEgMB8JtEE4tOEVGUbn+WK65mNBZXjTMQ1GGRjO8Zqvpxr8g3dEhj0yrNfKUClseVX89Xpd8/eIf/SOkNqw39eCNXecNki+GKrnaY6gQ4TAbVifNAj+2srfK74SHJGgYVi/ytjgkLXJf2vyteBoKUEbtMKWs/xK8FuG9Xl+LTjVJbti3eTvLXwksBpqBdYYf3w7yccCw7C3Gixp4U3+8T9p/65eQzUjUAAAAABJRU5ErkJggg==';
+ /* escondido por padrão: liga em Configurações → Minecraft */
+ const mcOn=()=>{try{return localStorage.getItem('mc_btn')=='1'}catch(e){return false}};
+ let b=null;
  const abrir=()=>{let ok=false;try{ok=A.abrirMinecraft()}catch(e){}if(!ok)toast('Minecraft não encontrado. Segure o botão para escolher o app.')};
  const escolher=()=>{let l=[];try{l=JSON.parse(A.pacotes())}catch(e){}
   if(!l.length){toast('Nenhum Minecraft/launcher instalado');return}
@@ -1846,11 +1884,17 @@ if(A){ready(()=>{
   const c=mk('div','background:#1b1f2a;color:#fff;border-radius:16px;padding:16px;min-width:240px;display:flex;flex-direction:column;gap:8px;font:600 14px system-ui,sans-serif','<div style="opacity:.7;font-size:12px">Abrir com:</div>');
   l.forEach(x=>{const k=mk('button','border:0;border-radius:10px;padding:12px;background:'+(x.s?'#3ba55d':'#2d3242')+';color:#fff;font:inherit;text-align:left',null);k.textContent=x.n;k.onclick=()=>{try{A.escolherPacote(x.p)}catch(e){}o.remove();toast('Ok: '+x.n)};c.append(k)});
   o.append(c);o.onclick=e=>{if(e.target===o)o.remove()};document.body.append(o)};
- let sx=null,sy,ox,oy,drag=0,lp=0;
- b.onpointerdown=e=>{sx=e.clientX;sy=e.clientY;const r=b.getBoundingClientRect();ox=r.left;oy=r.top;drag=0;lp=setTimeout(()=>{lp=0;drag=2;escolher()},650);try{b.setPointerCapture(e.pointerId)}catch(x){}};
- b.onpointermove=e=>{if(sx==null||drag==2)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(!drag&&Math.hypot(dx,dy)<8)return;drag=1;clearTimeout(lp);lp=0;b.style.right='auto';b.style.left=Math.max(0,Math.min(innerWidth-46,ox+dx))+'px';b.style.top=Math.max(0,Math.min(innerHeight-46,oy+dy))+'px'};
- b.onpointerup=()=>{clearTimeout(lp);if(sx!=null&&!drag)abrir();sx=null};
- b.onpointercancel=()=>{clearTimeout(lp);sx=null};
+ const criar=()=>{if(b)return;const bt=b=mk('button','position:fixed;right:10px;top:58%;z-index:9998;width:46px;height:46px;border-radius:14px;border:0;background:#1b1f2a url('+ICON+') center/cover no-repeat;box-shadow:0 2px 8px #0006;opacity:.92;touch-action:none;padding:0');
+  bt.setAttribute('aria-label','Abrir Minecraft');document.body.append(bt);
+  let sx=null,sy,ox,oy,drag=0,lp=0;
+  bt.onpointerdown=e=>{sx=e.clientX;sy=e.clientY;const r=bt.getBoundingClientRect();ox=r.left;oy=r.top;drag=0;lp=setTimeout(()=>{lp=0;drag=2;escolher()},650);try{bt.setPointerCapture(e.pointerId)}catch(x){}};
+  bt.onpointermove=e=>{if(sx==null||drag==2)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(!drag&&Math.hypot(dx,dy)<8)return;drag=1;clearTimeout(lp);lp=0;bt.style.right='auto';bt.style.left=Math.max(0,Math.min(innerWidth-46,ox+dx))+'px';bt.style.top=Math.max(0,Math.min(innerHeight-46,oy+dy))+'px'};
+  bt.onpointerup=()=>{clearTimeout(lp);if(sx!=null&&!drag)abrir();sx=null};
+  bt.onpointercancel=()=>{clearTimeout(lp);sx=null}};
+ const tirar=()=>{if(b){b.remove();b=null}};
+ window.mcBtnOn=mcOn;
+ window.mcBtnSet=v=>{try{localStorage.setItem('mc_btn',v?'1':'0')}catch(e){}try{A.definirBotaoMinecraft&&A.definirBotaoMinecraft(!!v)}catch(e){}v?criar():tirar()};
+ if(mcOn())criar();try{A.definirBotaoMinecraft&&A.definirBotaoMinecraft(mcOn())}catch(e){}
  /* arquivos e fotos recebidos: salva em Downloads/Resenha */
  document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[download]');if(!a||!a.href)return;e.preventDefault();e.stopPropagation();
   (async()=>{try{const bl=await(await fetch(a.href)).blob();const fr=new FileReader();fr.onload=()=>{const d=String(fr.result);A.salvar(a.getAttribute('download')||'arquivo',bl.type||'',d.slice(d.indexOf(',')+1))};fr.readAsDataURL(bl)}catch(x){toast('Não consegui salvar o arquivo')}})()},true);

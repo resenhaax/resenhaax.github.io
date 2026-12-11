@@ -21,6 +21,7 @@ import android.os.PowerManager;
 public class KeepAliveService extends Service {
     static final String CANAL = "resenha_bg";
     static final String ACAO_SAIR = "app.resenha.SAIR";
+    static final String ACAO_TELA = "app.resenha.TELA";
     private static final int ID = 1;
 
     private static volatile KeepAliveService inst;
@@ -33,6 +34,15 @@ public class KeepAliveService extends Service {
     static void definirCall(boolean on) {
         KeepAliveService s = inst;
         if (s != null) s.aplicarCall(on);
+    }
+
+    /** Refaz a notificação (ex.: o botão do Minecraft foi ligado/desligado nas configurações). */
+    static void atualizar() {
+        KeepAliveService s = inst;
+        if (s == null) return;
+        try {
+            ((NotificationManager) s.getSystemService(NOTIFICATION_SERVICE)).notify(ID, s.notificacao());
+        } catch (Exception ignored) {}
     }
 
     @Override
@@ -51,6 +61,20 @@ public class KeepAliveService extends Service {
         }
         inst = this;
         criarCanal();
+        if (intent != null && ACAO_TELA.equals(intent.getAction())) {
+            // o tipo mediaProjection só pode subir DEPOIS de o usuário aceitar o pedido de captura
+            int t = ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK | ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION;
+            if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                t |= ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE;
+            }
+            try {
+                startForeground(ID, notificacao(), t);
+                Tela.iniciar(this, intent.getIntExtra("code", 0), (Intent) intent.getParcelableExtra("dados"));
+            } catch (Exception e) {
+                Tela.negada();
+            }
+            return START_NOT_STICKY;
+        }
         int tipo = ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK;
         if (Build.VERSION.SDK_INT >= 30
                 && checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
@@ -112,7 +136,7 @@ public class KeepAliveService extends Service {
                 .setOnlyAlertOnce(true)
                 .setCategory(Notification.CATEGORY_SERVICE);
         if (Build.VERSION.SDK_INT >= 31) b.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE);
-        if (Mc.achar(this) != null) {
+        if (Mc.botaoVisivel(this) && Mc.achar(this) != null) {
             PendingIntent mc = PendingIntent.getActivity(this, 1, new Intent(this, McLauncherActivity.class), f);
             b.addAction(R.drawable.ic_stat, "Abrir Minecraft", mc);
         }

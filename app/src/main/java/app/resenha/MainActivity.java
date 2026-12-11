@@ -43,7 +43,7 @@ import java.util.Locale;
 public class MainActivity extends Activity {
     static final String HOST = "appassets.androidplatform.net";
     static final String HOME = "https://" + HOST + "/app/index.html";
-    private static final int RQ_MIC = 1, RQ_NOTIF = 2, RQ_ARQ = 3;
+    private static final int RQ_MIC = 1, RQ_NOTIF = 2, RQ_ARQ = 3, RQ_TELA = 4;
 
     private WebView web;
     private PermissionRequest micPendente;
@@ -132,6 +132,16 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onActivityResult(int rq, int res, Intent data) {
+        if (rq == RQ_TELA) {
+            if (res == RESULT_OK && data != null) {
+                Intent s = new Intent(this, KeepAliveService.class).setAction(KeepAliveService.ACAO_TELA)
+                        .putExtra("code", res).putExtra("dados", data);
+                startForegroundService(s);
+            } else {
+                Tela.negada();
+            }
+            return;
+        }
         if (rq == RQ_ARQ && seletorArq != null) {
             seletorArq.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, data));
             seletorArq = null;
@@ -145,6 +155,7 @@ public class MainActivity extends Activity {
         public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
             Uri u = r.getUrl();
             if (!HOST.equals(u.getHost())) return null; // resto da internet (PeerJS, GIFs, previews)
+            if ("/__tela".equals(u.getPath())) return quadroTela();
             return servir(u.getPath());
         }
 
@@ -155,6 +166,16 @@ public class MainActivity extends Activity {
             try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception ignored) {}
             return true;
         }
+    }
+
+    /** Último quadro da tela compartilhada (JPEG). 404 se não há captura. */
+    private WebResourceResponse quadroTela() {
+        byte[] q = Tela.quadro();
+        HashMap<String, String> h = new HashMap<>();
+        h.put("Cache-Control", "no-store");
+        if (q == null) return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", h, new ByteArrayInputStream(new byte[0]));
+        h.put("X-Quadro", String.valueOf(Tela.numero()));
+        return new WebResourceResponse("image/jpeg", null, 200, "OK", h, new ByteArrayInputStream(q));
     }
 
     private WebResourceResponse servir(String caminho) {
@@ -232,6 +253,42 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public boolean minecraftInstalado() {
             return Mc.achar(MainActivity.this) != null;
+        }
+
+        @JavascriptInterface
+        public boolean botaoMinecraft() {
+            return Mc.botaoVisivel(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void definirBotaoMinecraft(boolean on) {
+            Mc.botaoDefinir(MainActivity.this, on);
+        }
+
+        /** Compartilhar tela (celular): pede permissão ao sistema e começa a capturar. */
+        @JavascriptInterface
+        public void iniciarTela() {
+            Tela.pedindo();
+            runOnUiThread(() -> {
+                try {
+                    android.media.projection.MediaProjectionManager m =
+                            (android.media.projection.MediaProjectionManager) getSystemService(MEDIA_PROJECTION_SERVICE);
+                    startActivityForResult(m.createScreenCaptureIntent(), RQ_TELA);
+                } catch (Exception e) {
+                    Tela.negada();
+                }
+            });
+        }
+
+        /** 0 parada, 1 pedindo permissão, 2 ativa, 3 negada. */
+        @JavascriptInterface
+        public int telaEstado() {
+            return Tela.estado();
+        }
+
+        @JavascriptInterface
+        public void pararTela() {
+            Tela.parar();
         }
 
         @JavascriptInterface

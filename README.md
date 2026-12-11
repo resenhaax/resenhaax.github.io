@@ -43,3 +43,19 @@ Sem git instalado: no GitHub, **Add file → Upload files**, arraste o conteúdo
 ## Logos
 
 `branding/<nome>/`: família de ícones (todos feitos do mesmo bloco 3D de Minecraft): Resenha = bloco com balão (azul/ciano), MineHost = blocos empilhados como servidor (grafite + verde), Ecoa = bloco de voz com ecos (laranja/magenta/violeta). Arquivos: `icon-1024.png`, `icon-rounded-1024.png`, `play-store-512.png`, `android-background/foreground/monochrome-432.png`, `windows.ico`, `glyph-branco.svg` (vetor).
+
+## Correções (v8)
+
+- **Celular/APK nunca procuram o MineHost**: o aviso "Não achei o MineHost neste PC" só pode aparecer na guia host (`?prox=`) do PC; o detector de pareamento ficou silencioso e não roda em celular.
+- **Entra e sai**: o aviso "@fulano entrou/saiu" agora é por @ (reconexão gera peer novo) e só diz "saiu" depois de 25 s sem a pessoa; o cliente só desiste do host após 45 s sem sinal (antes 16 s) e ganha tempo ao voltar do segundo plano; batimento do host a cada 3 s.
+- **Sons**: cada som é pré-carregado uma vez e reaproveitado (até 3 cópias se tocar em cima de si mesmo); toque de chamada e "chamar de novo" passaram a usar o mesmo elemento em vez de criar um novo.
+
+## Correções (v9)
+
+- **Botão do Minecraft escondido por padrão**: o atalho flutuante e o botão "Abrir Minecraft" da notificação só aparecem se você ligar em Configurações → Minecraft → Botão do Minecraft. Agora ele usa a logo do MineHost em vez do texto "MC". Segurar o botão continua escolhendo qual app abrir.
+- **Tags no tempo certo**: o brilho e as partículas agora seguem a hora real (quadros de 100 ms), então tocam no instante exato e iguais em todas as tags e aparelhos, inclusive ao voltar do segundo plano. As imagens das tags são pré-carregadas e pintadas assim que aparecem na tela.
+- **Seletor de tags**: tag liberada (ou tirada) com o seletor aberto atualiza o botão na hora; antes ela ficava travada até reabrir. Tags bloqueadas nunca podem ser escolhidas.
+- **Proximidade só com servidor ligado**: o item "Proximidade" do menu lateral, o botão "Entrar" das mensagens de call por proximidade e a barra de call por proximidade agora somem enquanto nenhum servidor estiver ligado (antes só o ícone do topo e a lista de calls sumiam).
+- **Compartilhar tela no celular (APK)**: o botão de tela da call agora funciona no Android. A captura é nativa (MediaProjection) a 24 quadros por segundo, JPEG com qualidade 70 e tamanho de 70% da tela. O Android pede permissão na primeira vez de cada compartilhamento. No navegador do celular não existe essa função (só no app).
+- O arquivo `.github/workflows/apk.yml` **não mudou** nesta versão.
+

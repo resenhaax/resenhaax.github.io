@@ -55,6 +55,17 @@ final class Mc {
         }
     }
 
+    /** Botão do Minecraft (flutuante no app + ação na notificação): escondido por padrão. */
+    static boolean botaoVisivel(Context c) {
+        return prefs(c).getBoolean("mcbtn", false);
+    }
+
+    static void botaoDefinir(Context c, boolean on) {
+        if (botaoVisivel(c) == on) return;
+        prefs(c).edit().putBoolean("mcbtn", on).apply();
+        KeepAliveService.atualizar();
+    }
+
     static void escolher(Context c, String pkg) {
         prefs(c).edit().putString("mc", pkg).apply();
     }

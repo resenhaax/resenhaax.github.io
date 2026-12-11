@@ -8,13 +8,32 @@ use tauri::{
 };
 
 /// O app é uma moldura nativa do site: sempre a versão mais nova, mesma sala, mesma lógica.
-const SITE: &str = "https://esj24122017-cyber.github.io/Resenha-call/";
+const SITE: &str = "https://esj24122017-cyber.github.io/Resenha-call/app/";
 
 /// Chromium (WebView2) sem "economia" de fundo: a call e os timers continuam com a janela escondida.
 #[cfg(windows)]
-const ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection \
---disable-background-timer-throttling --disable-renderer-backgrounding \
+const ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,CalculateNativeWinOcclusion \
+--enable-gpu-rasterization --enable-zero-copy --disable-background-timer-throttling --disable-renderer-backgrounding \
 --disable-backgrounding-occluded-windows --autoplay-policy=no-user-gesture-required";
+
+/// Número do build (vem do GitHub Actions). 0 = compilação local: sem aviso de atualização.
+const BUILD: &str = match option_env!("BUILD_NUMBER") {
+    Some(b) => b,
+    None => "0",
+};
+
+/// Roda dentro do site: confere a última versão no GitHub e mostra uma faixa "Atualizar".
+const AVISO_UPDATE: &str = r#"
+window.ResenhaPC=true;
+(()=>{const B=+"__BUILD__"||0,R="esj24122017-cyber/Resenha-call";if(!B)return;
+async function c(){try{const r=await fetch("https://api.github.com/repos/"+R+"/releases/latest");if(!r.ok)return;
+const m=/Build #(\d+)/.exec((await r.json()).body||"");if(!m||+m[1]<=B||document.getElementById("rs-upd"))return;
+const a=document.createElement("a");a.id="rs-upd";a.href="https://github.com/"+R+"/releases/latest/download/Resenha-Setup.exe";
+a.textContent="Nova versão do Resenha disponível — clique para atualizar";
+a.style.cssText="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;background:#5865f2;color:#fff;font:600 14px system-ui;padding:10px 16px;border-radius:12px;text-decoration:none;box-shadow:0 6px 24px #0008";
+document.body.appendChild(a);setTimeout(()=>a.remove(),20000)}catch(e){}}
+setTimeout(c,8000);setInterval(c,3*3600*1000)})();
+"#;
 
 fn mostrar(app: &AppHandle) {
     if let Some(w) = app.get_webview_window("main") {
@@ -38,7 +57,7 @@ fn main() {
                 .title("Resenha")
                 .inner_size(1100.0, 760.0)
                 .min_inner_size(380.0, 520.0)
-                .initialization_script("window.ResenhaPC=true;");
+                .initialization_script(&AVISO_UPDATE.replace("__BUILD__", BUILD));
             #[cfg(windows)]
             {
                 b = b.additional_browser_args(ARGS);

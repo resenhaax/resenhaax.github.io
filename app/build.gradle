@@ -40,8 +40,14 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 
-    // O app embute a pasta web/ (index.html + assets.zip): uma única fonte para o site e para o APK
-    sourceSets { main { assets.srcDirs = ['../docs'] } }
+    // O APK embute só docs/app (o app web); a landing page (docs/index.html) fica de fora e não pesa no APK
+    sourceSets { main { assets.srcDirs = ["$buildDir/web"] } }
     androidResources { noCompress 'zip' }
     lint { abortOnError false; checkReleaseBuilds false }
 }
+
+tasks.register('copiarWeb', Copy) {
+    from('../docs/app') { into 'app' }
+    into "$buildDir/web"
+}
+tasks.matching { it.name == 'preBuild' }.configureEach { dependsOn 'copiarWeb' }

@@ -2,6 +2,10 @@ package app.resenha;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.content.ContentValues;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -38,7 +42,7 @@ import java.util.Locale;
  */
 public class MainActivity extends Activity {
     static final String HOST = "appassets.androidplatform.net";
-    static final String HOME = "https://" + HOST + "/index.html";
+    static final String HOME = "https://" + HOST + "/app/index.html";
     private static final int RQ_MIC = 1, RQ_NOTIF = 2, RQ_ARQ = 3;
 
     private WebView web;
@@ -61,6 +65,10 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(false);
         s.setSupportZoom(false);
         s.setTextZoom(100);
+        s.setCacheMode(WebSettings.LOAD_DEFAULT);
+        s.setLoadsImagesAutomatically(true);
+        s.setMediaPlaybackRequiresUserGesture(false);
+        WebView.setWebContentsDebuggingEnabled(false);
 
         web.addJavascriptInterface(new Bridge(), "ResenhaApp");
         web.setWebViewClient(new Cliente());
@@ -85,6 +93,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         iniciarServico(); // só pode ser iniciado com o app visível
+        Atualizador.verificar(this, false);
     }
 
     private void iniciarServico() {
@@ -156,7 +165,9 @@ public class MainActivity extends Activity {
             String mime = mime(p);
             boolean texto = mime.startsWith("text/") || mime.contains("json");
             HashMap<String, String> h = new HashMap<>();
-            h.put("Cache-Control", "no-cache");
+            // html/json/zip mudam a cada versão; sons e imagens nunca mudam entre builds
+            boolean estatico = p.endsWith(".mp3") || p.endsWith(".png") || p.endsWith(".svg") || p.endsWith(".webp");
+            h.put("Cache-Control", estatico ? "max-age=2592000, immutable" : "no-cache");
             return new WebResourceResponse(mime, texto ? "utf-8" : null, 200, "OK", h, in);
         } catch (IOException e) {
             return resposta404();
@@ -236,6 +247,33 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void escolherPacote(String pkg) {
             Mc.escolher(MainActivity.this, pkg);
+        }
+
+        /** Notificação de mensagem/chamada quando o app está em segundo plano. */
+        @JavascriptInterface
+        public void notificar(String titulo, String texto) {
+            try {
+                if (Build.VERSION.SDK_INT >= 33
+                        && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return;
+                NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+                nm.createNotificationChannel(new NotificationChannel("resenha_msg", "Mensagens e chamadas", NotificationManager.IMPORTANCE_HIGH));
+                Intent i = new Intent(MainActivity.this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                PendingIntent pi = PendingIntent.getActivity(MainActivity.this, 5, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+                Notification n = new Notification.Builder(MainActivity.this, "resenha_msg")
+                        .setSmallIcon(R.drawable.ic_stat)
+                        .setContentTitle(titulo)
+                        .setContentText(texto)
+                        .setContentIntent(pi)
+                        .setAutoCancel(true)
+                        .setOnlyAlertOnce(true)
+                        .build();
+                nm.notify(30, n); // mesma id: mensagens novas substituem a anterior em vez de empilhar
+            } catch (Exception ignored) {}
+        }
+
+        @JavascriptInterface
+        public void verificarAtualizacao() {
+            Atualizador.verificar(MainActivity.this, true);
         }
 
         @JavascriptInterface

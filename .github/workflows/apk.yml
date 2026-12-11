@@ -1,4 +1,4 @@
-name: Gerar APK
+name: Gerar APK e app de Windows
 
 on:
   push:
@@ -14,12 +14,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
@@ -55,10 +53,56 @@ jobs:
           name: Resenha-apk
           path: Resenha.apk
 
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Compilar o .exe
+        working-directory: desktop
+        run: npx --yes @tauri-apps/cli@2 build --no-bundle
+
+      - name: Gerar o instalador
+        working-directory: desktop
+        continue-on-error: true
+        run: npx --yes @tauri-apps/cli@2 build --bundles nsis
+
+      - name: Reunir arquivos
+        shell: bash
+        run: |
+          mkdir out
+          cp desktop/src-tauri/target/release/resenha.exe out/Resenha-PC.exe
+          cp desktop/src-tauri/target/release/bundle/nsis/*-setup.exe out/Resenha-Setup.exe || echo "sem instalador"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Resenha-windows
+          path: out/*
+
+  release:
+    needs: [apk, windows]
+    if: ${{ !cancelled() && needs.apk.result == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Resenha-apk
+          path: arquivos
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: Resenha-windows
+          path: arquivos
       - name: Publicar link fixo
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
+          ls -la arquivos
           gh release delete latest --cleanup-tag -y || true
-          gh release create latest Resenha.apk --target "${{ github.sha }}" \
-            --title "Resenha (APK mais recente)" --notes "Build #${{ github.run_number }}"
+          gh release create latest arquivos/* --target "${{ github.sha }}" \
+            --title "Resenha (mais recente)" --notes "Build #${{ github.run_number }}"

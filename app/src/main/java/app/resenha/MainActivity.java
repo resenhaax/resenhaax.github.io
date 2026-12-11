@@ -1,0 +1,283 @@
+package app.resenha;
+
+import android.Manifest;
+import android.app.Activity;
+import android.content.ContentValues;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Environment;
+import android.os.PowerManager;
+import android.provider.MediaStore;
+import android.provider.Settings;
+import android.util.Base64;
+import android.view.View;
+import android.webkit.JavascriptInterface;
+import android.webkit.PermissionRequest;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.Toast;
+
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.util.HashMap;
+import java.util.Locale;
+
+/**
+ * Resenha: uma WebView em tela cheia que serve o site embutido (assets) em https://appassets.androidplatform.net.
+ * Contexto seguro (https) = microfone e WebRTC funcionam; nada é baixado para abrir o app.
+ */
+public class MainActivity extends Activity {
+    static final String HOST = "appassets.androidplatform.net";
+    static final String HOME = "https://" + HOST + "/index.html";
+    private static final int RQ_MIC = 1, RQ_NOTIF = 2, RQ_ARQ = 3;
+
+    private WebView web;
+    private PermissionRequest micPendente;
+    private ValueCallback<Uri[]> seletorArq;
+
+    @Override
+    protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        web = new WebView(this);
+        web.setBackgroundColor(0xFF1A1A1A);
+        web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        setContentView(web);
+
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setMediaPlaybackRequiresUserGesture(false);
+        s.setAllowFileAccess(false);
+        s.setAllowContentAccess(false);
+        s.setSupportZoom(false);
+        s.setTextZoom(100);
+
+        web.addJavascriptInterface(new Bridge(), "ResenhaApp");
+        web.setWebViewClient(new Cliente());
+        web.setWebChromeClient(new Chrome());
+        // Mantém o processo de renderização com prioridade mesmo com a tela apagada ou com o Minecraft por cima
+        web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
+        web.setDownloadListener((url, ua, cd, mime, len) -> {
+            if (url.startsWith("http")) {
+                try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) {}
+            }
+        });
+
+        web.loadUrl(HOME);
+
+        if (Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, RQ_NOTIF);
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        iniciarServico(); // só pode ser iniciado com o app visível
+    }
+
+    private void iniciarServico() {
+        try { startForegroundService(new Intent(this, KeepAliveService.class)); } catch (Exception ignored) {}
+    }
+
+    @Override
+    public void onBackPressed() {
+        moveTaskToBack(true); // voltar = segundo plano, não fecha a call
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (isFinishing()) stopService(new Intent(this, KeepAliveService.class));
+        if (web != null) {
+            web.stopLoading();
+            web.destroy();
+        }
+        super.onDestroy();
+    }
+
+    // ---------- permissões ----------
+
+    @Override
+    public void onRequestPermissionsResult(int rq, String[] perms, int[] res) {
+        boolean ok = res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED;
+        if (rq == RQ_MIC) {
+            if (micPendente != null) {
+                if (ok) micPendente.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+                else micPendente.deny();
+                micPendente = null;
+            }
+            if (ok) iniciarServico(); // reinicia o serviço já com o tipo "microfone"
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int rq, int res, Intent data) {
+        if (rq == RQ_ARQ && seletorArq != null) {
+            seletorArq.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, data));
+            seletorArq = null;
+        }
+    }
+
+    // ---------- WebView ----------
+
+    private final class Cliente extends WebViewClient {
+        @Override
+        public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+            Uri u = r.getUrl();
+            if (!HOST.equals(u.getHost())) return null; // resto da internet (PeerJS, GIFs, previews)
+            return servir(u.getPath());
+        }
+
+        @Override
+        public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+            Uri u = r.getUrl();
+            if (HOST.equals(u.getHost())) return false;
+            try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception ignored) {}
+            return true;
+        }
+    }
+
+    private WebResourceResponse servir(String caminho) {
+        String p = (caminho == null || caminho.equals("/")) ? "index.html" : caminho.substring(1);
+        if (p.contains("..")) return resposta404();
+        try {
+            InputStream in = getAssets().open(p);
+            String mime = mime(p);
+            boolean texto = mime.startsWith("text/") || mime.contains("json");
+            HashMap<String, String> h = new HashMap<>();
+            h.put("Cache-Control", "no-cache");
+            return new WebResourceResponse(mime, texto ? "utf-8" : null, 200, "OK", h, in);
+        } catch (IOException e) {
+            return resposta404();
+        }
+    }
+
+    private WebResourceResponse resposta404() {
+        return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", new HashMap<String, String>(),
+                new ByteArrayInputStream(new byte[0]));
+    }
+
+    private static String mime(String p) {
+        String x = p.toLowerCase(Locale.ROOT);
+        if (x.endsWith(".html")) return "text/html";
+        if (x.endsWith(".js")) return "text/javascript";
+        if (x.endsWith(".css")) return "text/css";
+        if (x.endsWith(".json") || x.endsWith(".webmanifest")) return "application/json";
+        if (x.endsWith(".zip")) return "application/zip";
+        if (x.endsWith(".mp3")) return "audio/mpeg";
+        if (x.endsWith(".png")) return "image/png";
+        if (x.endsWith(".svg")) return "image/svg+xml";
+        if (x.endsWith(".jpg") || x.endsWith(".jpeg")) return "image/jpeg";
+        if (x.endsWith(".webp")) return "image/webp";
+        return "application/octet-stream";
+    }
+
+    private final class Chrome extends WebChromeClient {
+        @Override
+        public void onPermissionRequest(final PermissionRequest r) {
+            runOnUiThread(() -> {
+                boolean audio = false;
+                for (String x : r.getResources()) if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(x)) audio = true;
+                // só o nosso site, só microfone (sem câmera)
+                if (!audio || !HOST.equals(r.getOrigin().getHost())) { r.deny(); return; }
+                if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                    r.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+                } else {
+                    if (micPendente != null) micPendente.deny();
+                    micPendente = r;
+                    requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, RQ_MIC);
+                }
+            });
+        }
+
+        @Override
+        public boolean onShowFileChooser(WebView w, ValueCallback<Uri[]> cb, FileChooserParams p) {
+            if (seletorArq != null) seletorArq.onReceiveValue(null);
+            seletorArq = cb;
+            try {
+                startActivityForResult(p.createIntent(), RQ_ARQ);
+            } catch (Exception e) {
+                seletorArq = null;
+                return false;
+            }
+            return true;
+        }
+    }
+
+    // ---------- ponte JS: window.ResenhaApp ----------
+
+    private final class Bridge {
+        @JavascriptInterface
+        public boolean minecraftInstalado() {
+            return Mc.achar(MainActivity.this) != null;
+        }
+
+        @JavascriptInterface
+        public boolean abrirMinecraft() {
+            return Mc.abrir(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public String pacotes() {
+            return Mc.json(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void escolherPacote(String pkg) {
+            Mc.escolher(MainActivity.this, pkg);
+        }
+
+        @JavascriptInterface
+        public void emCall(boolean on) {
+            KeepAliveService.definirCall(on);
+        }
+
+        @JavascriptInterface
+        public void pedirBateria() {
+            runOnUiThread(() -> {
+                try {
+                    PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+                    if (pm.isIgnoringBatteryOptimizations(getPackageName())) return;
+                    startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                            Uri.parse("package:" + getPackageName())));
+                } catch (Exception ignored) {}
+            });
+        }
+
+        /** Salva em Downloads/Resenha. Recebe o conteúdo em base64 (sem o prefixo data:). */
+        @JavascriptInterface
+        public void salvar(final String nome, final String mime, final String b64) {
+            new Thread(() -> {
+                try {
+                    byte[] d = Base64.decode(b64, Base64.DEFAULT);
+                    ContentValues v = new ContentValues();
+                    v.put(MediaStore.Downloads.DISPLAY_NAME, nome.replaceAll("[\\\\/:*?\"<>|]", "_"));
+                    v.put(MediaStore.Downloads.MIME_TYPE, (mime == null || mime.isEmpty()) ? "application/octet-stream" : mime);
+                    v.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Resenha");
+                    Uri u = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                    try (OutputStream o = getContentResolver().openOutputStream(u)) {
+                        o.write(d);
+                    }
+                    aviso("Salvo em Downloads/Resenha");
+                } catch (Exception e) {
+                    aviso("Não foi possível salvar o arquivo");
+                }
+            }).start();
+        }
+
+        private void aviso(final String t) {
+            runOnUiThread(() -> Toast.makeText(MainActivity.this, t, Toast.LENGTH_SHORT).show());
+        }
+    }
+}

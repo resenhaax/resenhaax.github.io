@@ -18,6 +18,7 @@ rem apaga arquivos antigos que nao existem mais nesta versao (evita erro de recu
 del /q "app\src\main\res\drawable\ic_bg.xml" 2>nul
 del /q "docs\logo.svg" 2>nul
 
+where node >nul 2>nul && node stamp.js
 git add -A
 git commit -m "Atualiza Resenha: logos novas, notificacoes, atualizacao automatica e mais velocidade"
 git pull --rebase --autostash

@@ -59,3 +59,19 @@ Sem git instalado: no GitHub, **Add file → Upload files**, arraste o conteúdo
 - **Compartilhar tela no celular (APK)**: o botão de tela da call agora funciona no Android. A captura é nativa (MediaProjection) a 24 quadros por segundo, JPEG com qualidade 70 e tamanho de 70% da tela. O Android pede permissão na primeira vez de cada compartilhamento. No navegador do celular não existe essa função (só no app).
 - O arquivo `.github/workflows/apk.yml` **não mudou** nesta versão.
 
+
+## v10
+
+- **Atualização automática**: confere a cada 60 s (só ~3 KB) e ao voltar para o app. Se der, atualiza e reinicia sozinho com a tela "Atualizando…"; se você está em call/digitando, mostra o aviso "Atualizar agora". Também em Configurações → Aplicativo → Atualizar agora. Se um amigo já está em versão mais nova, o aviso aparece na hora.
+- **Chave de segurança**: `node stamp.js` (ou o workflow `stamp.yml`, automático) grava no `index.html` uma chave aleatória nova + a assinatura SHA-256 do código. O app lê o próprio código, recalcula e manda na presença; quem tem versão antiga, chave diferente ou código alterado some da sala (não aparece, não entra na call, mensagens são ignoradas).
+- **Splash** de 1,5 s com logo animada; **call no PC é página** (tocar em Geral/Servidor troca na hora, bolinha verde no menu); **volume** Mínimo/Médio/Máximo + limitador; **som ao ser marcado com @**; tela compartilhada em até 1080p/30 fps sem cortar; foto de perfil mais robusta.
+
+## Correções (v12)
+
+- **Câmera na call**: botão de câmera ao lado do de tela. No APK foi adicionada a permissão `CAMERA` e o WebView libera câmera e microfone (pede ao Android só o que faltar). A câmera funciona com o app aberto.
+- **Ligar e conectar na hora**: o painel do MineHost checa a cada 1 s e abre o host na primeira checagem (antes: 3 s e 2 checagens). O host usa a cópia local do Resenha na hora e atualiza em segundo plano (baixa `index.html` e `assets.zip` ao mesmo tempo; se saiu versão nova, recarrega a janela escondida uma vez). O card do servidor sai 0,1 s depois do servidor ficar "on" (antes 1,5 s).
+
+## Correções (v13)
+
+- **Login real (Firebase)**, opcional: veja `FIREBASE.md` e `firebase/firestore.rules`. Sem configurar, nada muda.
+- **Atualização sem perda**: grava tudo (aparelho e nuvem) antes de reiniciar; perfil antigo é migrado; vigia de inicialização limpa só o cache se o app não abrir 3 vezes.

@@ -1,8 +1,23 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><title>Resenha</title>
 <meta name="claude:search" content="Resenha: chat em tempo real no estilo Discord para jogadores de Minecraft: canal Geral, presença online, calls de voz normal e por proximidade (MineHost), áudio, imagens e arquivos. Uma tag pixelada por usuário feita a partir dos emojis do aparelho, seletor com todos os emojis e criação de perfil em uma página só.">
-<meta name="app-version" content="9">
+<meta name="app-version" content="13">
+<meta name="app-key" content="18c62e7445143c2cb2cef52f">
+<meta name="app-hash" content="c168e7b54339feb2415ab276128f3d0c5a8048a5310aa9569dd091a374764d9c">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<!-- @@FIREBASE — para ligar o login real: cole aqui os dados do seu projeto (Firebase Console → Configurações do projeto → Seus apps → Web). Vazio = app local, como sempre foi. Passo a passo: FIREBASE.md -->
+<script type="application/json" id="fb-config">{"apiKey":"","authDomain":"","projectId":"","storageBucket":"","messagingSenderId":"","appId":"","salvarChat":false}</script>
+<script>
+/* @@VIGIA — se o app não abrir 3 vezes seguidas, limpa só o CACHE do navegador (nunca os dados da conta) e recarrega uma vez */
+(function(){try{var L=localStorage,k='mc_boot',now=Date.now(),b;try{b=JSON.parse(L.getItem(k)||'null')}catch(e){b=null}
+if(!b||now-b.t>6e5)b={n:0,t:now};b.n++;L.setItem(k,JSON.stringify(b));
+window.__bootOk=function(){try{L.removeItem(k)}catch(e){}};
+if(b.n>=3&&!sessionStorage.getItem('mc_wd')){sessionStorage.setItem('mc_wd','1');L.removeItem(k);
+ var go=function(){try{var u=new URL(location.href);u.searchParams.set('_u',now);location.replace(u.href)}catch(e){location.reload()}};
+ Promise.all([window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(x){return caches.delete(x)}))}):0,
+  navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}):0]).then(go,go)}
+else setTimeout(function(){var a=document.getElementById('app'),t=document.getElementById('tut');if((a&&!a.hidden)||(t&&!t.hidden))window.__bootOk()},12000)}catch(e){}})();
+</script>
 <link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABNUlEQVR4nO2bywnCQBRFHXGriNtsbETrMAVoNVagBcQ6tAIbECsIqAXo1swmDPM5Ie+eXULEw+W+x2QRN/HY7d9f/96YuJwX7v96SokMBQVAC9C4sc98H+YboABoARoFQAvQKABagGYW+oNVvc3hkYy2uQY9b74BCoAWoFEAtACNAqAFaILPAcvjK4dHMtoq7HnzDVAAtABN8A7Ize356Vxv1vOs/2e+AQqAFqBJvgNiZzj3zPuYb4ACoAVoku+A0jMci/kGKABagKb4u0DsOSH1u4L5BigAWoCm+A6IndnU5wzzDVAAtABN8A54VPfOdXMKm8n68Ol/qCDmG6AAaAGa7OeAoc28j/kGKABagCb5Dhj6zPuYb4ACoAVo9M0QLUCjAGgBGuffGPtO0LfDHgqAFqD5AUwPKVmkBlrrAAAAAElFTkSuQmCC">
 <!--
 ÍNDICE  (linha · seção) — procure por "@@NOME" para pular direto
@@ -880,18 +895,18 @@ g.className='cg n'+Math.min(a.length,4);g.innerHTML='';a.forEach(p=>{const t=doc
 /* celular (APK): o WebView não tem getDisplayMedia, então o app captura a tela (24 quadros/s, JPEG 70%, tamanho 70%) e entrega os quadros em /__tela; aqui viram um vídeo de canvas para a call */
 async function telaNativa(){const A=window.ResenhaApp;A.iniciarTela();
  for(let i=0;;i++){await new Promise(r=>setTimeout(r,100));const e=A.telaEstado();if(e==2)break;if(e==3||i>600)throw 0}
- const cv=document.createElement('canvas'),x=cv.getContext('2d'),s=cv.captureStream(24),tr=s.getVideoTracks()[0],U=location.origin+'/__tela';let on=1,w=null,first,got=new Promise(r=>first=r);
+ const cv=document.createElement('canvas'),x=cv.getContext('2d'),s=cv.captureStream(30),tr=s.getVideoTracks()[0],U=location.origin+'/__tela';let on=1,w=null,first,got=new Promise(r=>first=r);
  const draw=b=>{if(!on)return;if(cv.width!=b.width||cv.height!=b.height){cv.width=b.width;cv.height=b.height}x.drawImage(b,0,0);try{b.close()}catch(e){}first()};
- const main=async()=>{let last='';while(on){const t0=performance.now();try{const r=await fetch(U,{cache:'no-store'});if(r.ok){const n=r.headers.get('X-Quadro');if(n!==last){last=n;draw(await createImageBitmap(await r.blob()))}}}catch(e){}await new Promise(k=>setTimeout(k,Math.max(0,41-(performance.now()-t0))))}};
+ const main=async()=>{let last='';while(on){const t0=performance.now();try{const r=await fetch(U,{cache:'no-store'});if(r.ok){const n=r.headers.get('X-Quadro');if(n!==last){last=n;draw(await createImageBitmap(await r.blob()))}}}catch(e){}await new Promise(k=>setTimeout(k,Math.max(0,33-(performance.now()-t0))))}};
  /* o loop roda num Worker: timers da página são freados quando o app fica em segundo plano (que é quando você está mostrando outro app) */
- try{w=new Worker(URL.createObjectURL(new Blob(["const U="+JSON.stringify(U)+";let on=1,last='';onmessage=e=>{if(e.data==='stop')on=0};(async()=>{while(on){const t0=Date.now();try{const r=await fetch(U,{cache:'no-store'});if(r.ok){const n=r.headers.get('X-Quadro');if(n!==last){last=n;const b=await createImageBitmap(await r.blob());postMessage(b,[b])}}}catch(e){}await new Promise(k=>setTimeout(k,Math.max(0,41-(Date.now()-t0))))}})()"],{type:'text/javascript'})));w.onmessage=e=>draw(e.data);w.onerror=()=>{try{w.terminate()}catch(e){}w=null;main()}}catch(e){w=null;main()}
+ try{w=new Worker(URL.createObjectURL(new Blob(["const U="+JSON.stringify(U)+";let on=1,last='';onmessage=e=>{if(e.data==='stop')on=0};(async()=>{while(on){const t0=Date.now();try{const r=await fetch(U,{cache:'no-store'});if(r.ok){const n=r.headers.get('X-Quadro');if(n!==last){last=n;const b=await createImageBitmap(await r.blob());postMessage(b,[b])}}}catch(e){}await new Promise(k=>setTimeout(k,Math.max(0,33-(Date.now()-t0))))}})()"],{type:'text/javascript'})));w.onmessage=e=>draw(e.data);w.onerror=()=>{try{w.terminate()}catch(e){}w=null;main()}}catch(e){w=null;main()}
  const fim=()=>{if(!on)return;on=0;try{w&&(w.postMessage('stop'),w.terminate())}catch(e){}try{A.pararTela()}catch(e){}clearInterval(iv)};
  const st=tr.stop.bind(tr);tr.stop=()=>{fim();st()};
  const iv=setInterval(()=>{if(on&&A.telaEstado()!=2){fim();st();tr.onended&&tr.onended()}},1000);
  await Promise.race([got,new Promise(r=>setTimeout(r,4000))]);if(!cv.width||cv.width<20){fim();st();throw 0}
  s._nat=1;return s}
-async function vid(kind){if(VID[kind])return stopVid(kind);let s;try{s=kind=='cam'?await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}}}):(!navigator.mediaDevices.getDisplayMedia?(window.ResenhaApp&&ResenhaApp.iniciarTela?await telaNativa():(toast('Compartilhar tela no celular só funciona no app Android'),null)):await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:24,max:24}},audio:false}));if(!s)return}catch(e){return toast('Não foi possível abrir')}
-if(kind!='cam'&&!s._nat){const t=s.getVideoTracks()[0],c=t.getSettings(),w=c.width||screen.width*devicePixelRatio,h=c.height||screen.height*devicePixelRatio;t.contentHint='detail';await t.applyConstraints({width:{max:Math.round(w*.7)},height:{max:Math.round(h*.7)},frameRate:{max:24}}).catch(()=>{})}VID[kind]=s;XS.push(s);VS.me=s;Object.values(PC).forEach(pc=>s.getTracks().forEach(t=>pc.addTrack(t,s)));s.getVideoTracks()[0].onended=()=>stopVid(kind);$('#'+kind).classList.add('on');callUi()}
+async function vid(kind){if(VID[kind])return stopVid(kind);let s;try{s=kind=='cam'?await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}}}):(!navigator.mediaDevices.getDisplayMedia?(window.ResenhaApp&&ResenhaApp.iniciarTela?await telaNativa():(toast('Compartilhar tela no celular só funciona no app Android'),null)):await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:30,max:30},width:{ideal:1920},height:{ideal:1080}},audio:false}));if(!s)return}catch(e){return toast('Não foi possível abrir')}
+if(kind!='cam'&&!s._nat){const t=s.getVideoTracks()[0],c=t.getSettings(),w=c.width||screen.width*devicePixelRatio,h=c.height||screen.height*devicePixelRatio;t.contentHint='detail';{const k=Math.min(1,1920/w,1080/h);await t.applyConstraints({width:{max:Math.round(w*k)},height:{max:Math.round(h*k)},frameRate:{max:30}}).catch(()=>{})}}VID[kind]=s;XS.push(s);VS.me=s;Object.values(PC).forEach(pc=>s.getTracks().forEach(t=>pc.addTrack(t,s)));s.getVideoTracks()[0].onended=()=>stopVid(kind);$('#'+kind).classList.add('on');callUi()}
 function stopVid(kind){const s=VID[kind];if(!s)return;Object.values(PC).forEach(pc=>pc.getSenders().forEach(se=>{if(se.track&&s.getTracks().includes(se.track))try{pc.removeTrack(se)}catch(e){}}));s.getTracks().forEach(t=>t.stop());XS=XS.filter(x=>x!=s);delete VID[kind];const o=XS[XS.length-1];o?VS.me=o:delete VS.me;const b=$('#'+kind);b&&b.classList.remove('on');callUi()}
 function loadPaper(){return new Promise(ok=>{if(MOB)return ok(0);if(window.paper)return ok(1);const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/paper.js/0.12.17/paper-core.min.js';s.onload=()=>ok(1);s.onerror=()=>ok(0);document.head.append(s)})}
 /* Paper.js: anéis que pulsam ao redor de quem está falando */
@@ -901,13 +916,13 @@ async function startCall(){if(INCALL||window._starting)return;window._starting=1
 async function startCall0(){if(!RM&&S.p.teste!='1')return toast('Ligação: precisa do modo online ou do modo teste');
 try{AC=AC||novoAC();try{AC.resume()}catch(x){}if(CM=='p')proxSaida(AC);MIC=await criarMicrofone(AC);LS=MIC.stream}catch(e){if(S.p.teste!='1')return toast(micErro(e));LS=new MediaStream();toast('Sem microfone: ligação simulada')}
 INCALL=1;MUTED=0;if(CM=='p')proxSaida(AC);/* cria a saída de áudio ainda no toque do usuário (o celular só deixa tocar assim) */const o=$('#call');o.hidden=false;let t=0;
-o.innerHTML=`<div class="ch2"><span>${CM=='p'?ic('radar',16)+' Proximidade<small id="pxs" class="pxs">Aguardando o servidor…</small>':'# Geral · voz'}</span><span><span id="ct">00:00</span><button class="cbtn" id="cmin" title="Minimizar">${ic('min',18)}</button></span></div><div id="cg" class="cg"></div><canvas id="pcv"></canvas><div class="cb"><button class="cbtn" id="mu">${ic('mic',24)}</button>${CM=='p'?'<button class="cbtn" id="d3" style="font-weight:700;font-size:15px">3D</button>':''}<button class="cbtn" id="add" title="Adicionar pessoas">${ic('plus',24)}</button><button class="cbtn" id="scr">${ic('screen',24)}</button><button class="cbtn red" id="hg">${ic('phone',24)}</button></div>`;
+o.innerHTML=`<div class="ch2"><span>${CM=='p'?ic('radar',16)+' Proximidade<small id="pxs" class="pxs">Aguardando o servidor…</small>':'# Geral · voz'}</span><span><span id="ct">00:00</span><button class="cbtn" id="cmin" title="Minimizar">${ic('min',18)}</button></span></div><div id="cg" class="cg"></div><canvas id="pcv"></canvas><div class="cb"><button class="cbtn" id="mu">${ic('mic',24)}</button>${CM=='p'?'<button class="cbtn" id="d3" style="font-weight:700;font-size:15px">3D</button>':''}<button class="cbtn" id="add" title="Adicionar pessoas">${ic('plus',24)}</button><button class="cbtn" id="cam" title="Câmera">${ic('video',24)}</button><button class="cbtn" id="scr">${ic('screen',24)}</button><button class="cbtn red" id="hg">${ic('phone',24)}</button></div>`;
 CI=setInterval(()=>{t++;$('#ct').textContent=String(t/60|0).padStart(2,'0')+':'+String(t%60).padStart(2,'0')},1e3);
 const base=LS.getAudioTracks().length?level(LS):()=>0;LV.me=()=>MUTED?0:base();if(S.p.teste=='1')BOTS.forEach((b,i)=>LV[b.u]=()=>((Date.now()/1000+i*3)%8<3)?.25+Math.random()*.5:0);
 $('#mu').onclick=e=>{MUTED=MUTED?0:1;MIC?MIC.mudo(MUTED):LS.getAudioTracks().forEach(a=>a.enabled=!MUTED);e.currentTarget.classList.toggle('on',!!MUTED);e.currentTarget.innerHTML=ic(MUTED?'mute':'mic',24);RM&&RM.presence({mute:MUTED});callUi()};
 $('#add').onclick=()=>invitePick();
 {const b=$('#d3');if(b){const cur=()=>D3.M.find(x=>x[0]==D3.mode)||D3.M[1];D3.ui=()=>{const c=cur();b.textContent=c[2];b.classList.toggle('on',D3.mode!='2d');b.title='Áudio: '+c[1]};D3.ui();
-b.onclick=()=>{const w=document.createElement('div');w.className='cpk';D3.M.forEach(([k,t,l,d])=>{const x=document.createElement('button');x.className='btn'+(k==D3.mode?' pr':'');x.innerHTML=`<span class="ci" style="font-weight:800;font-size:14px;min-width:34px">${l}</span><span><b>${t}</b><small>${d}</small></span>`;x.onclick=()=>{D3.mode=k;try{localStorage.setItem('rs_3d',k)}catch(e){}D3.ui();$('#sheet').hidden=true;toast('Áudio: '+t);try{proxTick()}catch(e){}};w.append(x)});sheet('Áudio espacial',w)}}}$('#scr').onclick=()=>vid('scr');$('#hg').onclick=()=>hang();
+b.onclick=()=>{const w=document.createElement('div');w.className='cpk';D3.M.forEach(([k,t,l,d])=>{const x=document.createElement('button');x.className='btn'+(k==D3.mode?' pr':'');x.innerHTML=`<span class="ci" style="font-weight:800;font-size:14px;min-width:34px">${l}</span><span><b>${t}</b><small>${d}</small></span>`;x.onclick=()=>{D3.mode=k;try{localStorage.setItem('rs_3d',k)}catch(e){}D3.ui();$('#sheet').hidden=true;toast('Áudio: '+t);try{proxTick()}catch(e){}};w.append(x)});sheet('Áudio espacial',w)}}}$('#scr').onclick=()=>vid('scr');$('#cam').onclick=()=>vid('cam');$('#hg').onclick=()=>hang();
 SPI=setInterval(()=>document.querySelectorAll('#cg .ct').forEach(x=>x.classList.toggle('sp',(LV[x.dataset.k]?LV[x.dataset.k]():0)>.12)),MOB?350:150);
 WD=setInterval(watch,2000);AC.onstatechange=()=>{if(INCALL&&AC.state!='running')AC.resume().catch(()=>{})};window._pxNick=0;
 callUi();if(RM){try{await RM.presence({call:CM,mute:0,pn:CM=='p'?PN:null});for(const p of PEERS)if(!p.isMe&&sameCall(p.peer))await mkpc(p.peer,true)}catch(e){console.warn('call',e)}}
@@ -944,7 +959,7 @@ try{if(location.protocol=='file:')throw 0;const u=URL.createObjectURL(new Blob([
 function start(){if(!lock||BLK)return;$('#app').hidden=false;wire();shown=Math.min(CFG.ui.inicial,S.m.length);draw();if(S.p.teste=='1')bots(1);if(!window.NS){NS=1;netStart()}}
 (async()=>{iconSetup();
 NET=net();const t0=Date.now();try{const v=localStorage.getItem('mc2');if(v){S=await unzip(v);U=S.U||{}}}catch(e){}if(S.seed!==SEED){S.m=[];S.seed=SEED}else S.m=(S.m||[]).filter(m=>m&&m.t>=GL.start());
-await new Promise(r=>setTimeout(r,Math.max(0,600-(Date.now()-t0))));$('#splash').hidden=true;
+await new Promise(r=>setTimeout(r,Math.max(0,1500-(Date.now()-t0))));$('#splash').hidden=true;
 lock();if(BLK)return;if(S.p){theme(S.p.theme);start()}else tut()})();
 
 /* @@JS_CALLS — call normal e por proximidade */
@@ -1157,7 +1172,7 @@ rings=()=>{};
 function config(){const[p,box]=page('Configurações');const sec=t=>box.append(E('h4',0,t));
 const row=(t,s,fn,on)=>{const b=E('button','op',`<span>${t}<small>${s}</small></span>${on==null?'<span>›</span>':`<span class="sw${on?' on':''}"></span>`}`);b.onclick=fn;box.append(b)};
 const tg=fn=>()=>{fn();save();p.remove();config()},act=id=>()=>{p.remove();moreAct({id})};
-sec('Segurança');row('Filtro inteligente','Esconde xingamentos, racismo e bullying neste aparelho',tg(()=>{S.p.filtro=S.p.filtro=='0'?'1':'0';draw()}),S.p.filtro!='0');
+sec('Aplicativo');row('Atualizar agora','Versão '+(window.V10?V10.ver:'')+' · busca e reinicia já novo',()=>{p.remove();window.V10&&V10.update(true)});row('Volume do som','Agora: '+(window.V10?V10.volName():'Médio')+' · toque para trocar (mínimo, médio, máximo)',tg(()=>{window.V10&&V10.volNext()}));sec('Segurança');row('Filtro inteligente','Esconde xingamentos, racismo e bullying neste aparelho',tg(()=>{S.p.filtro=S.p.filtro=='0'?'1':'0';draw()}),S.p.filtro!='0');
 row('Filtrar mensagens','Fotos, áudios, arquivos e links',()=>{p.remove();filtrar()});sec('Aparência e envio');row('Tema escuro','Cores do aplicativo',tg(()=>{S.p.theme=S.p.theme=='dark'?'light':'dark';theme(S.p.theme)}),S.p.theme=='dark');row('Botão de enviar acima','Fica acima da caixa de texto',tg(()=>{S.p.btn=S.p.btn=='acima'?'lado':'acima';ui()}),S.p.btn=='acima');row('Mais opções','Outros ajustes do app',act('settings'));
 if(window.ResenhaApp&&window.mcBtnSet){sec('Minecraft');row('Botão do Minecraft','Atalho flutuante e botão na notificação. Escondido por padrão',tg(()=>window.mcBtnSet(!window.mcBtnOn())),window.mcBtnOn())}sec('Conta e servidor');row('Seu ID',localStorage.getItem('mc_id')||'',()=>navigator.clipboard?.writeText(localStorage.getItem('mc_id')).then(()=>toast('ID copiado')));row('Editar perfil','Foto, nome e tag',act('profile'));row('Membros','Quem faz parte',act('members'));row('Regras','Regras do servidor',act('rules'));
 sec('Dados');row('Refazer cadastro','Começar o perfil de novo',()=>ask('Refazer o cadastro?',act('redo')));row('Limpar mensagens','Só neste aparelho',()=>{p.remove();ask('Apagar as mensagens deste aparelho?',()=>moreAct({id:'clear'}))})}
@@ -1392,7 +1407,7 @@ const t0=tut;tut=(...a)=>{if(!S.p)Promise.resolve(NET).then(async()=>{if(!DB||!u
 </script>
 <script type="text/plain" class="app">
 (()=>{/* atualização automática: se o servidor tem versão maior, recarrega sozinho */
-const mine=+document.querySelector('meta[name=app-version]').content;let busy=0,pend=0;
+const mine=1e9;let busy=0,pend=0;
 const safe=()=>!INCALL&&!R&&!($('#inp')&&$('#inp').value.trim());
 async function check(){if(busy||location.protocol=='file:'||window.ResenhaApp)return;busy=1;try{const r=await fetch(location.origin+location.pathname+'?_='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-1023'}});if(!r.ok&&r.status!=206)return;const m=/name="app-version" content="(\d+)"/.exec(await r.text());
 if(m&&+m[1]>mine){if(safe()){try{save()}catch(e){}location.reload()}else if(!pend){pend=1;toast('Nova versão disponível: atualiza quando você terminar a call ou a mensagem')}}}catch(e){}finally{busy=0}}
@@ -1495,7 +1510,7 @@ if(d<lim+3){pc._px3far=0;if(pc._px3g){pc._px3g=0;px3Snd(pc,true)}}else if(d>lim+
 const srvOff=why=>{window.SRV_ON=0;PX=null;lastT=0;px3Reset();window._pxz='';if(typeof INCALL!='undefined'&&INCALL&&CM=='p'){try{hang()}catch(e){}toast(why||'Servidor desligado: call encerrada')}};
 const AK='srv_ann_'+(q.get('k')||''),announce=()=>{if(hasOpen())return;const s=cfg();send({type:'text',x:MK+JSON.stringify({n:s.n||'Servidor',j:s.j||'',b:s.b||''})})};
 let offT=0;const srvOffMark=on=>{if(!HOST)return;clearTimeout(offT);if(on)return;offT=setTimeout(()=>{if(window.SRVST&&!SRVST.on&&hasOpen())send({type:'text',x:MKO+JSON.stringify({n:cfg().n||'Servidor'})})},20000)};
-const setSrv=(on,emit)=>{const was=window.SRVST&&SRVST.on;if(!!was!==!!on)rlog(on?'servidor ligado':'servidor desligado');window.SRVST={on,since:(was===on&&SRVST.since)||Date.now(),at:Date.now()};try{document.body.classList.toggle('srv-on',!!on)}catch(e){}if(on&&HOST&&!was){if(!window._annDone){window._annDone=1;if(!sessionStorage.getItem(AK))setTimeout(announce,1500);sessionStorage.setItem(AK,1)}else setTimeout(announce,1500)}if(emit&&RM)RM.emit('srv',{on,since:SRVST.since,pk:HOST?PK:''});if(was&&!on)srvOff();if(was!==on)srvRefresh();srvOffMark(on)};
+const setSrv=(on,emit)=>{const was=window.SRVST&&SRVST.on;if(!!was!==!!on)rlog(on?'servidor ligado':'servidor desligado');window.SRVST={on,since:(was===on&&SRVST.since)||Date.now(),at:Date.now()};try{document.body.classList.toggle('srv-on',!!on)}catch(e){}if(on&&HOST&&!was){if(!window._annDone){window._annDone=1;if(!sessionStorage.getItem(AK))setTimeout(announce,100);sessionStorage.setItem(AK,1)}else setTimeout(announce,100)}if(emit&&RM)RM.emit('srv',{on,since:SRVST.since,pk:HOST?PK:''});if(was&&!on)srvOff();if(was!==on)srvRefresh();srvOffMark(on)};
 const st2=start;start=(...a)=>{const r=st2(...a);Promise.resolve(NET).then(async()=>{
 RM&&RM.on('srv',e=>{if(HOST||!e||!e.data)return;try{const k=String(e.data.pk||'').trim();if(/^[\w-]{80,100}$/.test(k)&&k!==PK&&(PEERS||[]).some(p=>p.peer==e.peer&&p.presence&&p.presence.srvh)&&(!PK||badSig>=8)){PK=k;VK=null;badSig=0;lastT=0;localStorage.setItem('mc_pk',k)}}catch(x){}setSrv(!!e.data.on,0);SRVST.since=e.data.since||SRVST.since});
 RM&&RM.on('px',e=>{rxPx(e)});RM&&RM.presence({px3:PX3.on?1:0});RM&&RM.on('px3',e=>{rx3(e)});RM&&RM.on('pxr',e=>{rxr(e)});
@@ -1841,7 +1856,7 @@ setInterval(async()=>{if(busy||typeof S=='undefined'||!S.p||!montar())return;rev
 if(RM&&!hooked){hooked=1;RM.on('mc',e=>{if(!host&&!e.isMe&&(PEERS||[]).some(p=>p.peer==e.peer&&p.presence&&p.presence.srvh))data(e.data)});
 RM.on('say',e=>{if(!host||e.isMe||!e.data||typeof e.data.x!='string')return;const p=(PEERS||[]).find(p=>p.peer==e.peer);if(p&&p.presence&&p.presence.u)say(p.presence.u,e.data.x.slice(0,200),String(e.data.to||'').slice(0,40))})}
 if(!host)return;abrirSSE();if(sse&&Date.now()-sseT<25000)return;busy=1;try{const j=await api('/api/chat',{});if(j.l){const novo=j.l.filter(m=>!seen.has(m.id)),on=j.on||[],n=(PEERS||[]).length;data(j);
-if(RM){if(n!=peers){peers=n;RM.emit('mc',{l:j.l,on})}else if(novo.length||on.join()!=last)RM.emit('mc',{l:novo,on})}last=on.join()}}catch(e){}busy=0},400)})();
+if(RM){if(n!=peers){peers=n;RM.emit('mc',{l:j.l,on})}else if(novo.length||on.join()!=last)RM.emit('mc',{l:novo,on})}last=on.join()}}catch(e){}busy=0},host?400:1500)})();
 </script>
 <script type="text/plain" class="app">/* @@JS_PAREAR — o MineHost encontra ESTA guia já aberta: mostra um aviso sobre a tela e, ao aceitar, conecta na hora (sem abrir outra guia) */
 (()=>{const q=new URLSearchParams(location.search);if(q.get('prox')&&q.get('k'))return;
@@ -1914,6 +1929,535 @@ else if(!window.ResenhaPC&&!/SEU_USUARIO/.test(APK_URL)&&!/[?&]prox=/.test(locat
   const g=mk('a','background:#3ba55d;color:#fff;border-radius:10px;padding:8px 12px;text-decoration:none;font-weight:700',android?'Baixar APK':'Baixar para Windows');g.href=android?APK_URL:base+'Resenha-Setup.exe';
   const x=mk('button','border:0;background:none;color:#fff;opacity:.7;font-size:18px;padding:4px 6px','✕');x.onclick=()=>{try{localStorage.setItem(key,'1')}catch(e){}d.remove()};
   d.append(g,x);document.body.append(d)})}
+})();
+</script>
+<style>
+/* @@CSS_V10 */
+@keyframes v10logo{0%{opacity:0;transform:scale(.55) rotate(-10deg)}55%{opacity:1;transform:scale(1.14) rotate(3deg)}100%{opacity:1;transform:none}}
+@keyframes v10txt{0%,35%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}
+@keyframes v10bar{from{width:0}to{width:120px}}
+html #splash svg{animation:v10logo .9s cubic-bezier(.2,.9,.3,1.2) both!important}
+html #splash b{animation:v10txt 1.1s ease-out both!important}
+html #splash::after{content:"";height:3px;width:0;border-radius:3px;background:var(--tx);opacity:.45;animation:v10bar 1.5s linear both!important}
+/* call = página do PC */
+body.v-call #pcs .ch:not([data-a=call]).on{background:none;color:var(--mu)}
+body.v-call[data-cm=n] #pcs .ch[data-a=call][data-c=n],body.v-call[data-cm=p] #pcs .ch[data-a=call][data-c=p]{background:var(--sf2);color:var(--tx)}
+body.v-incall[data-cm=n] #pcs .ch[data-a=call][data-c=n]::after,body.v-incall[data-cm=p] #pcs .ch[data-a=call][data-c=p]::after{content:"";width:8px;height:8px;border-radius:50%;background:#3ba55d;margin-left:auto;flex:none}
+/* tela compartilhada: não corta, não estica */
+#cg .ct video{object-fit:contain!important;background:#000}
+/* aviso de atualização + tela "Atualizando" */
+#v10bar{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:9999;display:flex;gap:10px;align-items:center;background:var(--sf);color:var(--tx);border:1px solid var(--bd);border-radius:14px;padding:10px 12px;width:min(460px,calc(100% - 20px));font:600 14px system-ui,sans-serif}
+#v10bar span{flex:1;min-width:0}
+#v10bar button{border:0;border-radius:10px;padding:9px 14px;font:700 13px system-ui,sans-serif;background:var(--tx);color:var(--bg);cursor:pointer;flex:none}
+#v10up{position:fixed;inset:0;z-index:10000;background:var(--bg);color:var(--tx);display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;font-family:system-ui,sans-serif;text-align:center}
+#v10up b{font-size:20px}#v10up small{color:var(--mu)}
+</style>
+<script type="text/plain" class="app">
+/* @@JS_V10 — v10: atualização automática + chave/integridade, call como página (PC), volume, som de @, tela compartilhada, foto de perfil */
+(()=>{
+const D=document,q=s=>D.querySelector(s),isPC=()=>matchMedia('(min-width:900px)').matches;
+const meta=n=>(q('meta[name="'+n+'"]')||{}).content||'';
+const VER=+meta('app-version')||0,KEY=meta('app-key');
+const SITE='https://esj24122017-cyber.github.io/Resenha-call/app/',APK='https://github.com/esj24122017-cyber/Resenha-call/releases/latest/download/Resenha.apk';
+const V10=window.V10={ver:VER,hash:'',bk:'',bad:0,newer:0,latest:null};
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const sha=async t=>hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)));
+const norm=t=>t.replace(/\r\n/g,'\n').replace(/(<meta name="app-hash" content=")[0-9a-f]*(")/,'$1$2');
+const T=(m)=>{try{toast(m)}catch(e){}};
+const inApp=()=>!!window.ResenhaApp;
+const base=()=>inApp()?SITE:location.origin+location.pathname;
+
+/* limpa o ?_u= que o reinício deixa na barra (mantém o resto: ?prox=, #sala) */
+try{const u=new URL(location.href);if(u.searchParams.has('_u')){u.searchParams.delete('_u');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}
+
+/* ---------- 1) lê o PRÓPRIO código e gera a assinatura desta cópia ---------- */
+async function measure(){
+ if(location.protocol=='file:'||!(window.crypto&&crypto.subtle))return;
+ try{
+  const t=await(await fetch(location.origin+location.pathname,{cache:'force-cache'})).text();
+  const fv=+((/name="app-version" content="(\d+)"/.exec(t)||[])[1]||0),fk=(/name="app-key" content="([\w-]*)"/.exec(t)||[])[1]||'',st=(/name="app-hash" content="([0-9a-f]*)"/.exec(t)||[])[1]||'';
+  V10.hash=await sha(norm(t));
+  /* mesma versão e mesma chave, mas código diferente do carimbado = alguém mexeu no arquivo */
+  V10.bad=(fv==VER&&fk==KEY&&st&&st!==V10.hash)?1:0;
+  V10.bk=await sha(KEY+':'+V10.hash);
+  announce();
+  if(V10.bad)bar('Esta cópia do app foi alterada. Baixe a versão oficial.',()=>update(true));
+ }catch(e){}
+}
+/* ---------- 2) versão + assinatura na presença; compara com os outros ---------- */
+const state=p=>{if(!p||!p.v)return'old';if(p.v>VER)return'newer';if(p.v<VER)return'old';return(V10.bk&&p.bk&&p.bk!==V10.bk)?'bad':'ok'};
+V10.rejects=pid=>{try{const p=RM.peers().find(x=>x.peer==pid);return !!p&&!p.isMe&&p.presence&&(s=>s=='old'||s=='bad')(state(p.presence))}catch(e){return false}};
+function announce(){try{RM&&RM.presence(V10.bk?{v:VER,bk:V10.bk}:{v:VER})}catch(e){}}
+let hooked=0;
+setInterval(()=>{
+ if(typeof RM=='undefined'||!RM||!RM.onPeers)return;
+ if(!hooked){hooked=1;announce();
+  RM.onPeers(()=>{try{
+   let mx=0;(RM.peers()||[]).forEach(p=>{if(!p.isMe&&p.presence&&p.presence.v>mx)mx=p.presence.v});
+   /* esconde quem está em versão antiga/alterada: não aparece online, não entra na call, não manda mensagem */
+   PEERS=PEERS.filter(p=>p.isMe||(s=>s=='ok'||s=='newer')(state(p.presence)));
+   if(mx>VER&&mx>V10.newer){V10.newer=mx;check(1)}
+  }catch(e){}})}
+},700);
+setInterval(announce,30000);
+
+/* ---------- 3) atualizar: busca, avisa e reinicia já na versão nova ---------- */
+async function latest(){
+ const r=await fetch(base()+'?_='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-3071'}});
+ if(!r.ok&&r.status!=206)throw 0;const t=await r.text();
+ return{v:+((/name="app-version" content="(\d+)"/.exec(t)||[])[1]||0),k:(/name="app-key" content="([\w-]*)"/.exec(t)||[])[1]||''};
+}
+const isNew=L=>L&&(L.v>VER||(L.v==VER&&L.k&&KEY&&L.k!==KEY));
+const safe=()=>{try{return !INCALL&&!R&&!(q('#inp')&&q('#inp').value.trim())}catch(e){return true}};
+function bar(txt,fn){
+ let b=q('#v10bar');if(!b){b=D.createElement('div');b.id='v10bar';b.innerHTML='<span></span><button>Atualizar agora</button>';D.body.append(b)}
+ b.firstChild.textContent=txt;b.lastChild.onclick=fn;
+}
+function overlay(){
+ if(q('#v10up'))return;const o=D.createElement('div');o.id='v10up';
+ let lg='';try{lg=logo(64)}catch(e){}o.innerHTML=lg+'<b>Atualizando…</b><small>O app reinicia já na versão nova</small>';D.body.append(o);
+}
+async function apply(L){
+ if(inApp()){T('Baixando a nova versão do app…');try{window.open(APK,'_blank')}catch(e){location.href=APK}return}
+ overlay();try{save()}catch(e){}
+ try{await Promise.race([window.flushAll?window.flushAll():0,new Promise(r=>setTimeout(r,3500))])}catch(e){}
+ try{sessionStorage.setItem('v10t',JSON.stringify({v:L?L.v:0,k:L?L.k:'',t:Date.now()}))}catch(e){}
+ try{if('caches' in window)await Promise.all((await caches.keys()).map(k=>caches.delete(k)))}catch(e){}
+ try{if(navigator.serviceWorker)await Promise.all((await navigator.serviceWorker.getRegistrations()).map(r=>r.unregister()))}catch(e){}
+ setTimeout(()=>{try{const u=new URL(location.href);u.searchParams.set('_u',Date.now());location.replace(u.href)}catch(e){location.reload()}},500);
+}
+let busy=0;
+async function check(auto,manual){
+ if(busy||location.protocol=='file:')return;busy=1;
+ try{
+  const L=V10.latest=await latest();
+  if(isNew(L)){
+   let tried=null;try{tried=JSON.parse(sessionStorage.getItem('v10t')||'null')}catch(e){}
+   const loop=tried&&tried.v==L.v&&tried.k==L.k&&Date.now()-tried.t<90000; /* já tentou há pouco: não entra em loop se o cache da hospedagem atrasar */
+   if(manual||(auto&&safe()&&!loop)){await apply(L)}
+   else bar(inApp()?'Nova versão do Resenha: baixe e instale por cima.':'Nova versão disponível. Atualize para continuar na mesma versão dos amigos.',()=>apply(L));
+  }else if(manual)T('Você já está na versão mais recente (v'+VER+').');
+ }catch(e){if(manual)T('Não consegui verificar agora. Tente de novo.')}
+ finally{busy=0}
+}
+function update(manual){return check(1,!!manual)}
+V10.update=update;V10.check=check;
+setTimeout(()=>check(1),2000);setTimeout(measure,2500);
+setInterval(()=>{if(!D.hidden)check(1)},60000);
+D.addEventListener('visibilitychange',()=>{if(!D.hidden)check(1)});addEventListener('online',()=>check(1));
+
+/* ---------- 4) PC: a call é uma PÁGINA (não uma camada por cima). Tocar em canal/menu troca na hora ---------- */
+const tog=()=>{const c=q('#call');D.body.classList.toggle('v-call',!!c&&!c.hidden&&isPC());let on=0;try{on=INCALL?1:0}catch(e){}D.body.classList.toggle('v-incall',!!on);try{D.body.dataset.cm=on?CM:''}catch(e){}};
+if(q('#call'))new MutationObserver(tog).observe(q('#call'),{attributes:true,attributeFilter:['hidden']});
+setInterval(tog,1500);
+const _min=minCall,_open=openCall;
+minCall=function(){if(!isPC())return _min();const c=q('#call');c.hidden=true;c.classList.remove('out');const m=q('#mini');m&&m.remove();tog()};
+openCall=function(){if(!isPC())return _open();const m=q('#mini');m&&m.remove();q('#call').hidden=false;tog()};
+/* clicou em Geral/Servidor/jogador no menu: a call sai da frente NA HORA (continua ativa, com bolinha verde no menu) */
+D.addEventListener('click',e=>{
+ if(!isPC())return;const b=e.target.closest&&e.target.closest('#pcs [data-a]');if(!b)return;
+ const c=q('#call');if(b.dataset.a!='call'&&c&&!c.hidden)minCall();
+},true);
+
+/* ---------- 5) volume: Mínimo / Médio / Máximo + limitador contra estouro ---------- */
+const LVL={min:.35,med:.7,max:1},NAME={min:'Mínimo',med:'Médio',max:'Máximo'};
+const vol=()=>{try{return LVL[localStorage.getItem('rs_vol')]?localStorage.getItem('rs_vol'):'med'}catch(e){return'med'}};
+const F=()=>LVL[vol()];
+V10.vol=vol;V10.volName=()=>NAME[vol()];
+const ACS=new Set;
+const mpl=HTMLMediaElement.prototype.play;
+HTMLMediaElement.prototype.play=function(...a){try{if(!this.muted)this.volume=F()}catch(e){}return mpl.apply(this,a)};
+/* tudo que vai para a caixa de som passa por: ganho do volume -> limitador (nada passa de -3 dB) */
+const oc=AudioNode.prototype.connect,od=AudioNode.prototype.disconnect;
+const master=ac=>{if(ac._v10)return ac._v10;const g=new GainNode(ac,{gain:F()}),l=new DynamicsCompressorNode(ac,{threshold:-8,knee:4,ratio:20,attack:.003,release:.12});oc.call(g,l);oc.call(l,ac.destination);ACS.add(ac);return ac._v10=g};
+AudioNode.prototype.connect=function(d,...r){try{if(window.AudioDestinationNode&&d instanceof AudioDestinationNode&&this.context===d.context){oc.call(this,master(this.context),...r);return d}}catch(e){}return oc.call(this,d,...r)};
+AudioNode.prototype.disconnect=function(d,...r){try{if(window.AudioDestinationNode&&d instanceof AudioDestinationNode&&d.context._v10){return od.call(this,d.context._v10,...r)}}catch(e){}return od.call(this,d,...r)};
+function setVol(k){
+ try{localStorage.setItem('rs_vol',k)}catch(e){}
+ ACS.forEach(ac=>{try{ac._v10.gain.value=F()}catch(e){}});
+ D.querySelectorAll('audio,video').forEach(m=>{try{if(!m.muted)m.volume=F()}catch(e){}});
+ try{S.p.vol=k;save()}catch(e){}
+}
+V10.volNext=()=>{const o=['min','med','max'],k=o[(o.indexOf(vol())+1)%3];setVol(k);ping();return k};
+
+/* ---------- 6) som quando alguém te marca com @ ---------- */
+let pingUrl='';
+function mkWav(){
+ const sr=22050,n=Math.floor(sr*.55),b=new DataView(new ArrayBuffer(44+n*2)),w=(o,s)=>[...s].forEach((c,i)=>b.setUint8(o+i,c.charCodeAt(0)));
+ w(0,'RIFF');b.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,sr,true);b.setUint32(28,sr*2,true);b.setUint16(32,2,true);b.setUint16(34,16,true);w(36,'data');b.setUint32(40,n*2,true);
+ for(let i=0;i<n;i++){const t=i/sr,f=t<.17?1318.5:1760,tt=t<.17?t:t-.17,env=Math.exp(-tt*(t<.17?12:8))*Math.min(1,t*500),s=(Math.sin(2*Math.PI*f*t)+.25*Math.sin(4*Math.PI*f*t))*env*.45;b.setInt16(44+i*2,Math.max(-1,Math.min(1,s))*32767,true)}
+ return URL.createObjectURL(new Blob([b.buffer],{type:'audio/wav'}));
+}
+function ping(){try{if(!pingUrl)pingUrl=mkWav();const a=new Audio(pingUrl);a.play().catch(()=>{})}catch(e){}}
+V10.ping=ping;
+const mentions=m=>{try{if(!S.p||!m||m.u===S.p.user||typeof m.x!='string')return false;const u=S.p.user.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');return new RegExp('(^|[^\\w.])@'+u+'(?![\\w.])','i').test(m.x)}catch(e){return false}};
+const _inc=incoming;
+incoming=m=>{
+ try{if(m&&m.pid&&V10.rejects(m.pid))return}catch(e){}
+ const novo=!!m&&!S.m.some(x=>x.id==m.id)&&Date.now()-m.t<15000&&mentions(m);
+ _inc(m);if(novo&&S.p&&S.p.sons!='0')setTimeout(ping,160);
+};
+
+/* ---------- 7) tela compartilhada: nítida, sem esticar, taxa de bits alta ---------- */
+function tune(){
+ try{
+  if(typeof XS=='undefined'||!XS.length||typeof PC=='undefined')return;
+  const mobile=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+  Object.values(PC).forEach(pc=>{try{pc.getSenders().forEach(se=>{
+   const tr=se.track;if(!tr||tr.kind!='video'||!XS.some(s=>s.getTracks().includes(tr)))return;
+   try{tr.contentHint='detail'}catch(e){}
+   const p=se.getParameters();if(!p.encodings||!p.encodings.length)p.encodings=[{}];
+   const e=p.encodings[0];if(e.maxBitrate==(mobile?3e6:6e6)&&p.degradationPreference=='maintain-resolution')return;
+   e.maxBitrate=mobile?3e6:6e6;e.maxFramerate=30;e.scaleResolutionDownBy=1;p.degradationPreference='maintain-resolution';
+   se.setParameters(p).catch(()=>{});
+  })}catch(e){}});
+ }catch(e){}
+}
+setInterval(tune,2000);
+
+/* ---------- 8) foto de perfil: funciona em celular fraco, foto grande, HEIC/EXIF e navegadores sem WebP ---------- */
+avMake=function(src,cb){
+ const N=128;let fin=0;
+ const done=c=>{if(fin)return;fin=1;try{
+  let ty='image/jpeg';try{if(c.toDataURL('image/webp',.8).startsWith('data:image/webp'))ty='image/webp'}catch(e){}
+  let qv=.84,o=c.toDataURL(ty,qv);while(o.length>9000&&qv>.3){qv-=.08;o=c.toDataURL(ty,qv)}
+  if(o.length>14000)o=c.toDataURL('image/jpeg',.6);
+  cb(o)}catch(e){T('Não consegui usar essa foto. Tente outra.')}};
+ const draw=(im,w,h)=>{const m=Math.min(w,h),c=D.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,N,N);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(im,(w-m)/2,(h-m)/2,m,m,0,0,N,N);done(c)};
+ const viaImg=(url,rev,next)=>{const i=new Image();i.onload=()=>{try{draw(i,i.naturalWidth||i.width,i.naturalHeight||i.height)}catch(e){next&&next()}finally{rev&&URL.revokeObjectURL(url)}};i.onerror=()=>{rev&&URL.revokeObjectURL(url);next&&next()};i.src=url};
+ const fail=()=>{if(!fin){fin=1;T('Esse formato de foto não é aceito. Use JPG ou PNG.')}};
+ if(typeof src=='string')return viaImg(src,0,fail);
+ const rd=()=>{const r=new FileReader();r.onload=()=>viaImg(r.result,0,fail);r.onerror=fail;try{r.readAsDataURL(src)}catch(e){fail()}};
+ const img=()=>{let u;try{u=URL.createObjectURL(src)}catch(e){return rd()}viaImg(u,1,rd)};
+ if(window.createImageBitmap){
+  /* decodifica já reduzida (não estoura a memória com foto de 50 MP) e respeita a rotação da câmera */
+  const t2=()=>createImageBitmap(src,{resizeWidth:512,resizeQuality:'high'}).then(b=>{draw(b,b.width,b.height);b.close&&b.close()}).catch(img);
+  createImageBitmap(src,{imageOrientation:'from-image'}).then(b=>{if(Math.max(b.width,b.height)>4096){b.close&&b.close();return t2()}draw(b,b.width,b.height);b.close&&b.close()}).catch(t2);
+ }else img();
+};
+})();
+</script>
+<script type="text/plain" class="app">
+/* @@JS_V12 — v11: conta que não se perde, online verdadeiro, aviso de tag na hora, barra verde na call normal */
+(()=>{
+const LSg=k=>{try{return localStorage.getItem(k)}catch(e){return null}},LSs=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}};
+const qs=new URLSearchParams(location.search),HOSTQ=!!(qs.get('prox')&&qs.get('k'));
+/* guia host embutida no MineHost (http://127.0.0.1:PORTA/resenha/): ninguém digita nada nela */
+const EMB=HOSTQ&&(location.hostname=='127.0.0.1'||location.hostname=='localhost');
+
+/* ===== 1. CONTA QUE NÃO SE PERDE =====
+   O perfil agora é guardado em 3 lugares (localStorage, IndexedDB e cookie) e é pedido ao navegador
+   armazenamento permanente. Ao abrir, se um deles falhar, os outros restauram a conta sem pedir cadastro. */
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+const IDBN='resenha-conta';
+const idb=(mode,val)=>new Promise(ok=>{try{const q=indexedDB.open(IDBN,1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onerror=()=>ok(null);
+ q.onsuccess=()=>{try{const db=q.result,s=db.transaction('p',mode=='set'?'readwrite':'readonly').objectStore('p'),r=mode=='set'?s.put(val,'perfil'):s.get('perfil');
+  r.onsuccess=()=>{ok(r.result||null);try{db.close()}catch(e){}};r.onerror=()=>{ok(null);try{db.close()}catch(e){}}}catch(e){ok(null)}}}catch(e){ok(null)}});
+const ckGet=()=>{const m=document.cookie.match(/(?:^|; )mc_pc=([^;]*)/);if(!m)return null;try{return JSON.parse(decodeURIComponent(m[1]))}catch(e){return null}};
+const ckSet=p=>{try{const o={user:p.user,nome:p.nome,mc:p.mc,mcB:p.mcB,mcJ:p.mcJ,edition:p.edition,tags:p.tags,theme:p.theme};
+ document.cookie='mc_pc='+encodeURIComponent(JSON.stringify(o))+'; max-age=31536000; path=/; SameSite=Lax'}catch(e){}};
+const ckDel=()=>{try{document.cookie='mc_pc=; max-age=0; path=/'}catch(e){}};
+const okP=p=>!!p&&typeof p=='object'&&typeof p.user=='string'&&p.user.length>=2;
+let lastJ='';
+window.mirrorNow=()=>{lastJ='';mirror()};
+function mirror(){if(typeof S=='undefined'||!S||!okP(S.p))return;let j;try{j=JSON.stringify(S.p)}catch(e){return}if(j===lastJ)return;lastJ=j;LSs('mc_p',j);idb('set',j);ckSet(S.p)}
+/* todo save() também espelha o perfil na hora (antes só o mc2 era salvo, 600 ms depois) */
+const save0=save;save=function(){const r=save0.apply(this,arguments);try{mirror()}catch(e){}return r};
+addEventListener('pagehide',()=>{try{mirror()}catch(e){}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){try{mirror()}catch(e){}}});
+setInterval(()=>{try{mirror()}catch(e){}},5000);
+
+/* perfil automático da guia host embutida: sem tela de cadastro, entra na hora */
+function autoHost(){const n=String(qs.get('n')||'Servidor').slice(0,24),u=((typeof slug=='function'?slug(n):n.toLowerCase().replace(/[^a-z0-9]/g,''))||'servidor').slice(0,14)+'_host';
+ S.p={nome:n,user:u,mc:'',mcB:'',mcJ:'',edition:'Java',tags:['player'],theme:'dark',btn:'lado',teste:'0',avatar:(typeof defAv=='function'?defAv(u):''),auto:1};
+ try{theme('dark')}catch(e){}save();start()}
+
+/* quem pediria cadastro primeiro tenta restaurar de qualquer um dos 3 lugares */
+const tut1=tut;let restoring=0;
+tut=function(...a){
+ if(S.p)return tut1.apply(this,a);
+ if(restoring)return;restoring=1;
+ (async()=>{let p=null;
+  try{const j=LSg('mc_p');if(j){const o=JSON.parse(j);if(okP(o))p=o}}catch(e){}
+  if(!p){try{const j=await idb('get');if(j){const o=JSON.parse(j);if(okP(o))p=o}}catch(e){}}
+  if(!p){const c=ckGet();if(okP(c))p={...c,avatar:(typeof defAv=='function'?defAv(c.user):'')}}
+  restoring=0;
+  if(S.p)return;
+  if(p){S.p=window.migrateProfile?migrateProfile(p):p;try{theme(p.theme)}catch(e){}save();return start()}
+  if(EMB)return autoHost();
+  tut1.apply(this,a)})()};
+/* "Refazer cadastro" precisa apagar os 3 lugares, senão a conta voltaria sozinha */
+const more1=moreAct;moreAct=async function(i){if(i&&i.id=='redo'){lastJ='';ckDel();await idb('set',null)}return more1.apply(this,arguments)};
+
+/* ===== 2. ONLINE VERDADEIRO =====
+   - cada aparelho manda um "estou aqui" (hb) a cada 10 s; quem some por mais de 150 s sai da lista (antes ficava para sempre
+     quando o aparelho dormia/desligava sem avisar a sala)
+   - a guia host embutida (fantasma) não aparece como pessoa online */
+const HBMS=150000;
+const alive=p=>{if(!p)return false;if(p.isMe)return true;const q=p.presence||{};if(q.call||q.srvh)return true;const h=q.hb;return !h||Date.now()-h<HBMS};
+let RAW=null;const onP1=onPeers;
+onPeers=function(c){RAW=c;return onP1.call(this,{...c,peers:(c.peers||[]).filter(alive)})};
+setInterval(()=>{try{if(RAW&&typeof PEERS!='undefined'&&PEERS.length!==(RAW.peers||[]).filter(alive).length)onPeers(RAW)}catch(e){}},15000);
+setInterval(()=>{try{if(RM&&RM.presence&&S&&S.p)RM.presence({hb:Date.now()})}catch(e){}},10000);
+Promise.resolve(NET).then(()=>{try{if(!RM||RM._v12)return;RM._v12=1;
+ if(S.p&&S.p.auto&&EMB){const p0=RM.presence.bind(RM);RM.presence=function(p){if(p&&typeof p=='object'&&'u' in p)p={...p,u:null};return p0(p)};RM.presence({u:null,ghost:1})}
+ RM.presence({hb:Date.now()})}catch(e){}});
+
+/* ===== 3. AVISO DE TAG NA HORA =====
+   Quando o admin dá (ou tira) uma tag, aparece no chat de todos, no mesmo instante: "@fulano recebeu a tag X de @admin" */
+const MKG='\u2063GRT:',done=new Set();
+const el2=el;el=function(m,p){
+ if(m&&m.type=='text'&&typeof m.x=='string'&&m.x.startsWith(MKG)){
+  const [tg,on,who]=m.x.slice(MKG.length).split('|'),t=CFG.tags.find(x=>x.id==tg);
+  const d=document.createElement('div');d.className='sysmsg';d.dataset.id=m.id;
+  d.style.cssText='display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px auto;padding:8px 14px;border-radius:14px;background:var(--bg2,rgba(88,101,242,.12));font-size:14px;max-width:90%;text-align:center';
+  const a=new Image(28,28);a.src=av(who||m.u);a.style.cssText='border-radius:50%;object-fit:cover';
+  const s=document.createElement('span');s.innerHTML=on=='1'?`<b>@${esc(who||'?')}</b> recebeu a tag `:`<b>@${esc(who||'?')}</b> perdeu a tag `;d.append(a,s);
+  if(t){d.append(tagCv(t.id),Object.assign(document.createElement('b'),{textContent:t.nome}))}
+  const f=document.createElement('span');f.innerHTML=on=='1'?` de <b>@${esc(m.u||'?')}</b>`:` (removida por <b>@${esc(m.u||'?')}</b>)`;d.append(f);
+  return d}
+ return el2(m,p)};
+function announce(list){
+ (Array.isArray(list)?list:[]).forEach(g=>{try{
+  if(!g||!g.ts||Date.now()-g.ts>8000||!CFG.tags.some(x=>x.id==g.tag))return;
+  const k=g.to+'|'+g.tag+'|'+g.ts;if(done.has(k))return;done.add(k);
+  const me=window._ID;if(g.to==me)return;const who=(((PEERS||[]).find(p=>p.presence&&p.presence.pid==g.to)||{}).presence||{}).u;
+  if(!who)return;
+  send({type:'text',x:MKG+g.tag+'|'+(g.on?1:0)+'|'+who})}catch(e){}})}
+Promise.resolve(NET).then(()=>{try{if(!RM||RM._g12)return;RM._g12=1;const e0=RM.emit.bind(RM);
+ RM.emit=function(t,d){const r=e0(t,d);if(t=='grant'&&window.dono&&window.dono())announce(d);return r}}catch(e){}});
+
+/* ===== 4. BARRA VERDE NA CALL NORMAL (azul fica só para o servidor / proximidade) ===== */
+document.head.insertAdjacentHTML('beforeend','<style>#cbar.g{background:#3ba55d}</style>');
+setInterval(()=>{const b=document.getElementById('cbar');if(b)b.classList.toggle('g',!/proximidade/i.test(b.textContent||''))},400);
+/* ===== 5. MEMES — sons do MyInstants (API myinstants-api) =====
+   Botão de alto-falante na barra de digitar: abre a lista (em alta no Brasil ou busca), toca ao tocar no som e
+   tem o botão 📢 para tocar o mesmo som para todo mundo da sala. Só aceita mp3 do próprio myinstants.com. */
+const MBASE=()=>[LSg('mc_memeapi'),'https://myinstants-api.page.gd','https://myinstants-api.vercel.app'].filter(Boolean);
+const okMp3=u=>typeof u=='string'&&/^https:\/\/(www\.)?myinstants\.com\/media\/sounds\/[\w%.\-()+ ]{1,160}\.mp3$/i.test(u);
+async function memeApi(path){let err;for(const b of MBASE()){try{const r=await fetch(b.replace(/\/+$/,'')+path,{cache:'no-store'});if(!r.ok)throw new Error('http '+r.status);const j=await r.json();if(j&&Array.isArray(j.data))return j}catch(e){err=e}}throw err||new Error('sem API')}
+let MA=null;
+function playMeme(url,vol){try{if(MA){MA.pause();MA.src=''}MA=new Audio(url);MA.volume=vol==null?.9:vol;const pr=MA.play();pr&&pr.catch&&pr.catch(()=>toast('Não consegui tocar esse som'));return true}catch(e){return false}}
+const MEMEOFF=()=>LSg('mc_memeoff')=='1',lastMeme={};
+function memePanel(){
+ const w=document.createElement('div');
+ w.innerHTML=`<div style="display:flex;gap:8px;margin-bottom:10px"><input class="in" id="mq" placeholder="Buscar som (ex: vine boom)" style="flex:1" maxlength="40"><button class="btn pr" id="mgo">Buscar</button></div>
+ <div id="ml" style="display:flex;flex-direction:column;gap:6px;min-height:60px"></div>
+ <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" id="mmore" hidden>Mais sons</button><button class="btn" id="mrx"></button><button class="btn" id="mapi">API</button></div>
+ <div id="mapirow" hidden style="display:none;gap:8px;margin-top:8px"><input class="in" id="mapiu" placeholder="https://sua-api.vercel.app" style="flex:1"><button class="btn pr" id="mapis">Salvar</button></div>`;
+ sheet('Memes',w);
+ const L=w.querySelector('#ml'),q=w.querySelector('#mq'),more=w.querySelector('#mmore'),rx=w.querySelector('#mrx');
+ let page=1,mode='trending',term='',busy=0;
+ const rxT=()=>rx.textContent=MEMEOFF()?'Sons da sala: desligados':'Sons da sala: ligados';rxT();
+ rx.onclick=()=>{LSs('mc_memeoff',MEMEOFF()?'0':'1');rxT()};
+ w.querySelector('#mapi').onclick=()=>{const r=w.querySelector('#mapirow');r.style.display=r.style.display=='none'?'flex':'none';w.querySelector('#mapiu').value=LSg('mc_memeapi')||''};
+ w.querySelector('#mapis').onclick=()=>{const v=w.querySelector('#mapiu').value.trim();if(v&&!/^https:\/\/[\w.\-]+(:\d+)?(\/.*)?$/.test(v))return toast('Endereço inválido');try{v?localStorage.setItem('mc_memeapi',v):localStorage.removeItem('mc_memeapi')}catch(e){}toast('API salva');load(1)};
+ const row=d=>{const r=document.createElement('div');r.style.cssText='display:flex;gap:6px;align-items:stretch';
+  const b=document.createElement('button');b.className='btn';b.style.cssText='flex:1;justify-content:flex-start;text-align:left;min-width:0;overflow:hidden';b.innerHTML='<span>▶</span> ';const s=document.createElement('span');s.style.cssText='overflow:hidden;text-overflow:ellipsis;white-space:nowrap';s.textContent=String(d.title||'Som').slice(0,70);b.append(s);b.onclick=()=>playMeme(d.mp3);
+  const x=document.createElement('button');x.className='btn';x.title='Tocar para a sala';x.textContent='📢';x.onclick=()=>{
+   if(!RM||!RM.emit)return toast('Sem conexão com a sala');const n=Date.now();if(n-(lastMeme.me||0)<3000)return toast('Espera um pouco');lastMeme.me=n;
+   playMeme(d.mp3);RM.emit('meme',{t:String(d.title||'').slice(0,60),u:d.mp3});toast('Som enviado para a sala')};
+  r.append(b,x);return r};
+ async function load(first){if(busy)return;busy=1;if(first){page=1;L.innerHTML='<span class="mu">Carregando…</span>'}more.hidden=true;
+  try{const path=mode=='search'?'/search?q='+encodeURIComponent(term)+'&page='+page:'/trending?q=br&page='+page,j=await memeApi(path);
+   if(first)L.innerHTML='';const items=(j.data||[]).filter(d=>d&&okMp3(d.mp3));
+   if(!items.length&&first)L.innerHTML='<span class="mu">Nenhum som encontrado.</span>';
+   items.forEach(d=>L.append(row(d)));more.hidden=!j.has_next}
+  catch(e){if(first)L.innerHTML='';const m=document.createElement('p');m.className='mu';m.style.cssText='font-size:13px;line-height:1.4';m.textContent='Não consegui falar com a API de memes. Toque em "API" para colocar o endereço da sua (suba a pasta myinstants-api na Vercel) e tente de novo.';L.append(m)}
+  busy=0}
+ more.onclick=()=>{page++;load(0)};
+ const go=()=>{term=q.value.trim();mode=term?'search':'trending';load(1)};
+ w.querySelector('#mgo').onclick=go;q.onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();go()}};
+ load(1)}
+window.memePanel=memePanel;
+function memeBtn(){const bar=document.getElementById('bar'),app=document.getElementById('app');if(!bar||!app||app.hidden||document.getElementById('memeb'))return;
+ const b=document.createElement('button');b.className='ib';b.id='memeb';b.title='Memes (sons)';
+ b.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>';
+ b.onclick=memePanel;const emo=document.getElementById('emo');emo?emo.after(b):bar.prepend(b)}
+setInterval(memeBtn,1000);memeBtn();
+Promise.resolve(NET).then(()=>{try{RM&&RM.on&&RM.on('meme',e=>{if(e.isMe||MEMEOFF())return;const d=e.data;if(!d||!okMp3(d.u))return;const n=Date.now();if(n-(lastMeme[e.peer]||0)<3000)return;lastMeme[e.peer]=n;
+ const who=(((PEERS||[]).find(p=>p.peer==e.peer)||{}).presence||{}).u;playMeme(d.u,.8);toast((who?'@'+who+' tocou: ':'Som: ')+String(d.t||'meme').slice(0,40))})}catch(e){}});
+})();
+</script>
+<script type="text/plain" class="app">
+/* @@JS_V13 — v13: login real (Firebase), conta na nuvem, perfil que não quebra ao atualizar
+   - Sem configuração do Firebase (bloco #fb-config vazio) NADA muda: o app roda 100% local como antes.
+   - Com configuração: login por e-mail/senha; o app liga a camada de nuvem que já existia (DB + uid):
+     @ único por conta, restauração do perfil em outro aparelho, banimentos. O histórico do chat só vai
+     para a nuvem se "salvarChat" for true no #fb-config.
+   - Além da nuvem: migração do perfil (campos novos recebem valor padrão) e gravação de tudo ANTES de reiniciar
+     para atualizar. */
+(()=>{
+const LSg=k=>{try{return localStorage.getItem(k)}catch(e){return null}},LSs=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms)),tmo=(p,ms)=>Promise.race([Promise.resolve(p),sleep(ms).then(()=>null)]);
+const qs=new URLSearchParams(location.search),HOSTQ=!!(qs.get('prox')&&qs.get('k'));
+const SV=13;
+const CFGJ=(()=>{try{return JSON.parse(document.getElementById('fb-config').textContent)||{}}catch(e){return {}}})();
+const ON=!!(CFGJ.apiKey&&CFGJ.projectId)&&!HOSTQ&&location.protocol!='file:';
+const bootOk=()=>{try{window.__bootOk&&window.__bootOk()}catch(e){}};
+
+/* ===== 1. MIGRAÇÃO: perfil de versões antigas ganha os campos novos sem perder nada ===== */
+function migrateProfile(p){
+ if(!p||typeof p!='object')return p;
+ const d={theme:document.documentElement.dataset.theme||'light',edition:'Java',btn:'lado',teste:'0',mc:'',mcB:'',mcJ:'',nome:p.user||''};
+ for(const k in d)if(p[k]==null)p[k]=d[k];
+ if(!Array.isArray(p.tags)||!p.tags.length)p.tags=['player'];
+ p.sv=SV;return p}
+window.migrateProfile=migrateProfile;
+
+/* ===== 2. FIREBASE (só carrega se configurado) ===== */
+const SDK='https://www.gstatic.com/firebasejs/10.12.5/';
+const loadJs=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error('sdk '+u));document.head.append(s)});
+let FS=null,AU=null,lastP='',lastM='',lastOk=0,busyP=0;
+const CHAT=!!CFGJ.salvarChat;
+const STUB={doc:()=>({set:()=>Promise.resolve(),update:()=>Promise.resolve(),get:()=>Promise.resolve({exists:false})}),orderBy(){return this},limit(){return this},onSnapshot(){return()=>{}}};
+function attach(u){uid=u.uid;DB={collection:n=>(n=='chat'&&!CHAT)?STUB:FS.collection(n)}}
+const FBREADY=!ON?Promise.resolve(0):Promise.race([
+ (async()=>{try{
+   await loadJs(SDK+'firebase-app-compat.js');
+   await Promise.all([loadJs(SDK+'firebase-auth-compat.js'),loadJs(SDK+'firebase-firestore-compat.js')]);
+   const cfg={...CFGJ};delete cfg.salvarChat;
+   if(!firebase.apps.length)firebase.initializeApp(cfg);
+   AU=firebase.auth();FS=firebase.firestore();
+   const u=await new Promise(ok=>{const off=AU.onAuthStateChanged(x=>{off();ok(x)},()=>ok(null))});
+   if(u)attach(u);return 1}catch(e){console.warn('Firebase indisponível: o app segue em modo local',e);return 0}})(),
+ sleep(4000).then(()=>0)]);
+const ref=p=>FS.doc('data/users/'+uid+'/'+p);
+const PREFK=['rs_vol','mc_memeapi','mc_memeoff','tag_last'];
+
+/* manda para a nuvem o perfil (sem foto: ela vai em users/@) e o "pacote da conta": id do aparelho, tags dadas pelo admin e preferências */
+async function cloudPush(force){
+ if(!FS||!uid||typeof S=='undefined'||!S||!S.p||busyP)return;busyP=1;
+ try{
+  const q={...S.p};delete q.avatar;q.sv=SV;const pj=JSON.stringify(q);
+  const meta={pid:LSg('mc_id')||'',g:LSg('mc_g')||'[]',sv:SV,prefs:JSON.stringify(Object.fromEntries(PREFK.map(k=>[k,LSg(k)]).filter(x=>x[1]!=null)))};
+  const mj=JSON.stringify(meta),w=[];
+  if(force||pj!==lastP)w.push(ref('profile').set({p:pj}));
+  if(force||mj!==lastM)w.push(ref('meta').set({...meta,at:firebase.firestore.FieldValue.serverTimestamp()}));
+  await Promise.all(w);lastP=pj;lastM=mj;lastOk=Date.now()
+ }catch(e){console.warn('nuvem',e)}finally{busyP=0}}
+setInterval(()=>{if(!document.hidden)cloudPush()},8000);
+
+/* aparelho novo: traz o id do aparelho (as tags seguem a conta), as tags assinadas e as preferências. true = recarregou */
+async function restoreMeta(){
+ const m=await ref('meta').get();if(!m.exists)return false;const d=m.data();let ch=0;
+ if(d.pid&&d.pid!==LSg('mc_id')){LSs('mc_id',d.pid);ch=1}
+ if(d.g&&d.g!=='[]'&&d.g!==LSg('mc_g')){LSs('mc_g',d.g);ch=1}
+ try{const pr=JSON.parse(d.prefs||'{}');for(const k in pr)if(LSg(k)==null)LSs(k,pr[k])}catch(e){}
+ if(ch){location.reload();return true}return false}
+
+/* ===== 3. gravar tudo antes de reiniciar (usado pela atualização automática) ===== */
+window.flushAll=async()=>{
+ try{save()}catch(e){}
+ try{window.mirrorNow&&window.mirrorNow()}catch(e){}
+ await Promise.all([tmo(cloudPush(true),3000),sleep(900)])};
+addEventListener('pagehide',()=>{try{window.mirrorNow&&window.mirrorNow()}catch(e){}});
+
+/* ===== 4. perfil local: checar / apagar ===== */
+const idbOpen=()=>new Promise(ok=>{try{const q=indexedDB.open('resenha-conta',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onerror=()=>ok(null);q.onsuccess=()=>ok(q.result)}catch(e){ok(null)}});
+const idbHas=async()=>{const db=await idbOpen();if(!db)return false;return new Promise(ok=>{try{const r=db.transaction('p','readonly').objectStore('p').get('perfil');r.onsuccess=()=>{ok(!!r.result);db.close()};r.onerror=()=>ok(false)}catch(e){ok(false)}})};
+const idbDel=async()=>{const db=await idbOpen();if(!db)return;return new Promise(ok=>{try{const r=db.transaction('p','readwrite').objectStore('p').delete('perfil');r.onsuccess=r.onerror=()=>{ok();db.close()}}catch(e){ok()}})};
+const hasLocal=async()=>!!LSg('mc_p')||/(?:^|; )mc_pc=/.test(document.cookie)||await idbHas();
+async function wipeLocal(){
+ S.p=null;try{save()}catch(e){}
+ try{localStorage.removeItem('mc_p');localStorage.removeItem('mc_u')}catch(e){}
+ try{document.cookie='mc_pc=; max-age=0; path=/'}catch(e){}
+ await idbDel();await sleep(1300)}
+
+/* ===== 5. telas de login ===== */
+const ERR={'auth/invalid-email':'E-mail inválido.','auth/user-not-found':'Não existe conta com esse e-mail.','auth/wrong-password':'Senha incorreta.','auth/invalid-credential':'E-mail ou senha incorretos.',
+ 'auth/email-already-in-use':'Esse e-mail já tem conta. Use "Entrar".','auth/weak-password':'Senha fraca: use pelo menos 6 caracteres.','auth/network-request-failed':'Sem internet. Tente de novo.',
+ 'auth/too-many-requests':'Muitas tentativas. Espere um pouco e tente de novo.','auth/operation-not-allowed':'Login por e-mail/senha não está ligado no Firebase (Authentication → Sign-in method).',
+ 'auth/invalid-api-key':'A chave do Firebase (apiKey) está errada.','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'A chave do Firebase (apiKey) está errada.','auth/missing-password':'Digite a senha.','auth/missing-email':'Digite o e-mail.'};
+const errMsg=e=>ERR[e&&e.code]||('Não deu certo ('+((e&&e.code)||'erro')+').');
+function authForm(onOk){
+ const w=document.createElement('div');w.style.cssText='display:flex;flex-direction:column;gap:10px;width:100%';
+ w.innerHTML='<small class="mu">Entre para guardar seu perfil, suas tags e suas preferências na nuvem. Se o app atualizar ou você trocar de aparelho, nada se perde.</small>'+
+ '<input class="in" data-k="e" type="email" placeholder="E-mail" autocomplete="email" autocapitalize="none">'+
+ '<input class="in" data-k="p" type="password" placeholder="Senha (mínimo 6)" autocomplete="current-password">'+
+ '<div data-k="m" style="color:#e55050;font-size:13px;min-height:16px"></div>'+
+ '<div class="opts"><button class="btn pr" data-k="i">Entrar</button><button class="btn" data-k="c">Criar conta</button></div>'+
+ '<button class="btn" data-k="r">Esqueci a senha</button>';
+ const g=k=>w.querySelector('[data-k="'+k+'"]'),bs=['i','c','r'].map(g);let busy=0;
+ const run=async(fn)=>{if(busy)return;const e=g('e').value.trim(),p=g('p').value;g('m').textContent='';busy=1;bs.forEach(b=>b.disabled=true);
+  try{await FBREADY;if(!AU)throw {code:'auth/network-request-failed'};await fn(e,p)}catch(x){g('m').textContent=errMsg(x);busy=0;bs.forEach(b=>b.disabled=false);return}
+  busy=0;bs.forEach(b=>b.disabled=false)};
+ g('i').onclick=()=>run(async(e,p)=>{const r=await AU.signInWithEmailAndPassword(e,p);attach(r.user);await onOk(r.user,0)});
+ g('c').onclick=()=>run(async(e,p)=>{const r=await AU.createUserWithEmailAndPassword(e,p);attach(r.user);await onOk(r.user,1)});
+ g('r').onclick=()=>run(async(e)=>{if(!e)throw {code:'auth/missing-email'};await AU.sendPasswordResetEmail(e);toast('Enviei um e-mail para redefinir a senha.')});
+ return w}
+
+/* tela de entrada: aparece só em aparelho SEM perfil salvo e SEM conta */
+function gate(done){
+ if(document.getElementById('fbgate'))return;
+ const o=document.createElement('div');o.id='fbgate';
+ o.style.cssText='position:fixed;inset:0;z-index:60;background:var(--bg);color:var(--tx);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;overflow:auto';
+ let lg='';try{lg=logo(56)}catch(e){}
+ const box=document.createElement('div');box.style.cssText='max-width:380px;width:100%;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center';
+ box.innerHTML=lg+'<b style="font-size:20px">Entrar no Resenha</b>';
+ box.append(authForm(async()=>{await sleep(200);location.reload()}));
+ const sk=document.createElement('button');sk.className='btn';sk.style.width='100%';sk.textContent='Continuar sem conta';
+ sk.onclick=()=>{try{sessionStorage.setItem('mc_skiplogin','1')}catch(e){}o.remove();done()};
+ box.append(sk);o.append(box);document.body.append(o)}
+
+/* depois de entrar pelo menu (já existe um perfil neste aparelho): decide entre nuvem e aparelho, sem perder nada */
+async function afterLoginMenu(){
+ const pr=await ref('profile').get();let cp=null;
+ if(pr.exists){try{cp=JSON.parse(pr.data().p)}catch(e){}}
+ const go=async()=>{await sleep(300);location.reload()};
+ if(!cp){await cloudPush(true);toast('Conta conectada. Seu perfil foi salvo na nuvem.');return go()}
+ if(S.p&&cp.user===S.p.user){if(!await restoreMeta()){await cloudPush(true);toast('Conta conectada.');go()}return}
+ if(!S.p){if(!await restoreMeta())go();return}
+ const w=document.createElement('div');w.style.cssText='display:flex;flex-direction:column;gap:10px';
+ w.innerHTML='<p>Essa conta já tem um perfil salvo: <b>@'+esc(cp.user)+'</b>. Neste aparelho você está como <b>@'+esc(S.p.user)+'</b>. Qual manter?</p>';
+ const a=document.createElement('button');a.className='btn pr';a.textContent='Usar @'+cp.user+' (da nuvem)';
+ a.onclick=async()=>{a.disabled=true;await wipeLocal();if(!await restoreMeta())go()};
+ const b=document.createElement('button');b.className='btn';b.textContent='Manter @'+S.p.user+' (substitui a nuvem)';
+ b.onclick=async()=>{b.disabled=true;try{await ref('profile').delete()}catch(e){}await cloudPush(true);go()};
+ w.append(a,b);sheet('Qual perfil manter?',w)}
+
+/* menu: Conta (login) */
+function conta(){
+ const w=document.createElement('div');w.style.cssText='display:flex;flex-direction:column;gap:12px';
+ const u=AU&&AU.currentUser;
+ if(u){
+  const st=document.createElement('div');st.innerHTML='<b>'+esc(u.email||'conta')+'</b><br><small class="mu">'+(lastOk?'Salvo na nuvem às '+new Date(lastOk).toLocaleTimeString():'Conectado. Seus dados são salvos sozinhos.')+'</small>';
+  const s=document.createElement('button');s.className='btn pr';s.textContent='Salvar na nuvem agora';
+  s.onclick=async()=>{s.disabled=true;await cloudPush(true);s.disabled=false;toast(lastOk?'Salvo na nuvem':'Não consegui salvar agora')};
+  const x=document.createElement('button');x.className='btn red';x.textContent='Sair da conta';
+  x.onclick=async()=>{x.disabled=true;await tmo(cloudPush(true),3000);try{await AU.signOut()}catch(e){}location.reload()};
+  w.append(st,s,x);sheet('Conta',w);return}
+ if(!AU){const m=document.createElement('p');m.className='mu';m.textContent='Conectando ao Firebase… tente de novo em instantes.';w.append(m);sheet('Conta',w);return}
+ w.append(authForm(async(user,novo)=>{if(S.p)await afterLoginMenu();else{await sleep(200);location.reload()}}));sheet('Conta',w)}
+
+/* ===== 6. ligações com o app ===== */
+if(ON){try{if(CFG.menus&&CFG.menus.more&&!CFG.menus.more.some(i=>i.id=='conta'))CFG.menus.more.splice(1,0,{id:'conta',icon:'user',label:'Conta (login)'})}catch(e){}
+ const m2=moreAct;
+ moreAct=function(i){
+  if(i&&i.id=='conta'){conta();return}
+  /* "Refazer cadastro" com conta: apaga também o perfil da nuvem, senão ele voltaria sozinho */
+  if(i&&i.id=='redo'&&FS&&uid){const a=arguments,t=this;return tmo(ref('profile').delete().catch(()=>{}),3000).then(()=>m2.apply(t,a))}
+  return m2.apply(this,arguments)};
+ const tutB=tut;
+ tut=function(...a){
+  if(S.p||HOSTQ)return tutB.apply(this,a);
+  const t=this;
+  (async()=>{
+   await FBREADY;if(S.p)return;
+   if(uid){try{if(await tmo(restoreMeta(),4000))return}catch(e){}return tutB.apply(t,a)}
+   let skip=0;try{skip=sessionStorage.getItem('mc_skiplogin')}catch(e){}
+   if(skip||!AU||await hasLocal())return tutB.apply(t,a);
+   gate(()=>tutB.apply(t,a))})()}}
+
+/* migra o perfil e (com Firebase) espera a conta carregar antes de ligar o app */
+const st1=start;
+start=function(...a){
+ const t=this,mig=()=>{try{if(S.p)migrateProfile(S.p)}catch(e){}};
+ mig();
+ if(!ON){const r=st1.apply(t,a);bootOk();return r}
+ FBREADY.then(()=>{mig();st1.apply(t,a);bootOk();setTimeout(()=>cloudPush(true),3000)})};
+if(!ON)setTimeout(bootOk,3000);
+window.FBX={on:ON,ready:FBREADY,push:cloudPush,sv:SV};
 })();
 </script>
 </body></html>

@@ -1,0 +1,42 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function entrou() { return request.auth != null; }
+
+    // Dados privados da conta: perfil, id do aparelho, tags assinadas, preferências.
+    // Só o dono lê e escreve: data/users/{uid}/profile e data/users/{uid}/meta
+    match /data/users/{u}/{d} {
+      allow read, write: if entrou() && request.auth.uid == u;
+    }
+
+    // @ único por conta (users/{@}) e nome único (names/{nome}).
+    // Qualquer pessoa logada lê; só o dono cria, muda ou apaga.
+    match /users/{h} {
+      allow read: if entrou();
+      allow create: if entrou() && request.resource.data.uid == request.auth.uid;
+      allow update: if entrou() && resource.data.uid == request.auth.uid
+                    && request.resource.data.uid == request.auth.uid;
+      allow delete: if entrou() && resource.data.uid == request.auth.uid;
+    }
+    match /names/{n} {
+      allow read: if entrou();
+      allow create: if entrou() && request.resource.data.uid == request.auth.uid;
+      allow update: if entrou() && resource.data.uid == request.auth.uid
+                    && request.resource.data.uid == request.auth.uid;
+      allow delete: if entrou() && resource.data.uid == request.auth.uid;
+    }
+
+    // Histórico do chat (só é usado se "salvarChat": true no #fb-config). Não se apaga pelo app.
+    match /chat/{id} {
+      allow read, create, update: if entrou();
+    }
+
+    // Banimentos: só o admin escreve. Troque o texto abaixo pelo UID da SUA conta
+    // (Firebase Console → Authentication → Usuários → coluna "UID do usuário").
+    match /bans/{id} {
+      allow read: if entrou();
+      allow write: if entrou() && request.auth.uid == 'COLE_AQUI_O_UID_DO_ADMIN';
+    }
+  }
+}

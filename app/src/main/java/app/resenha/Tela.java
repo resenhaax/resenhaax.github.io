@@ -25,8 +25,8 @@ import java.nio.ByteBuffer;
  */
 final class Tela {
     static final int PEDINDO = 1, ATIVA = 2, NEGADA = 3;
-    static final int FPS = 24, QUALIDADE = 70;
-    static final float ESCALA = 0.70f;
+    static final int FPS = 30, QUALIDADE = 78;
+    static final float ESCALA = 0.85f;
 
     private static volatile int estado = 0;
     private static volatile byte[] ultimo;
@@ -86,7 +86,7 @@ final class Tela {
             im = r.acquireLatestImage();
             if (im == null) return;
             long agora = System.currentTimeMillis();
-            if (agora - ultimoMs < 1000 / FPS - 3) return; // limita a 24 quadros por segundo
+            if (agora - ultimoMs < 1000 / FPS - 3) return; // limita a 30 quadros por segundo
             ultimoMs = agora;
             Image.Plane p = im.getPlanes()[0];
             ByteBuffer b = p.getBuffer();

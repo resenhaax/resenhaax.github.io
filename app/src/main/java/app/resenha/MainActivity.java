@@ -122,11 +122,20 @@ public class MainActivity extends Activity {
         boolean ok = res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED;
         if (rq == RQ_MIC) {
             if (micPendente != null) {
-                if (ok) micPendente.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
-                else micPendente.deny();
+                // libera só o que o Android realmente concedeu (microfone e/ou câmera)
+                java.util.ArrayList<String> liberar = new java.util.ArrayList<>();
+                for (String x : micPendente.getResources()) {
+                    if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(x)
+                            && checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) liberar.add(x);
+                    if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(x)
+                            && checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) liberar.add(x);
+                }
+                if (liberar.isEmpty()) micPendente.deny();
+                else micPendente.grant(liberar.toArray(new String[0]));
                 micPendente = null;
             }
-            if (ok) iniciarServico(); // reinicia o serviço já com o tipo "microfone"
+            if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
+                iniciarServico(); // reinicia o serviço já com o tipo "microfone"
         }
     }
 
@@ -219,16 +228,27 @@ public class MainActivity extends Activity {
         @Override
         public void onPermissionRequest(final PermissionRequest r) {
             runOnUiThread(() -> {
-                boolean audio = false;
-                for (String x : r.getResources()) if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(x)) audio = true;
-                // só o nosso site, só microfone (sem câmera)
-                if (!audio || !HOST.equals(r.getOrigin().getHost())) { r.deny(); return; }
-                if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
-                    r.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+                boolean audio = false, video = false;
+                for (String x : r.getResources()) {
+                    if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(x)) audio = true;
+                    if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(x)) video = true;
+                }
+                // só o nosso site, só microfone e câmera
+                if ((!audio && !video) || !HOST.equals(r.getOrigin().getHost())) { r.deny(); return; }
+                java.util.ArrayList<String> faltam = new java.util.ArrayList<>();
+                if (audio && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED)
+                    faltam.add(Manifest.permission.RECORD_AUDIO);
+                if (video && checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED)
+                    faltam.add(Manifest.permission.CAMERA);
+                if (faltam.isEmpty()) {
+                    java.util.ArrayList<String> ok = new java.util.ArrayList<>();
+                    if (audio) ok.add(PermissionRequest.RESOURCE_AUDIO_CAPTURE);
+                    if (video) ok.add(PermissionRequest.RESOURCE_VIDEO_CAPTURE);
+                    r.grant(ok.toArray(new String[0]));
                 } else {
                     if (micPendente != null) micPendente.deny();
                     micPendente = r;
-                    requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, RQ_MIC);
+                    requestPermissions(faltam.toArray(new String[0]), RQ_MIC);
                 }
             });
         }

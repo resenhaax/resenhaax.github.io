@@ -14,20 +14,28 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # 1º: carimba o app (chave + assinatura) e grava no repositório ANTES de montar APK/Windows.
-  # Assim o site, o APK e o .exe saem com o MESMO carimbo (senão o app se acha "alterado").
+  # 1) Carimba ANTES de montar qualquer coisa. O APK, o site e o app de Windows saem com o mesmo carimbo.
   stamp:
     runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
     steps:
       - uses: actions/checkout@v4
-      - run: node stamp.js check
-      - name: Grava o carimbo se mudou
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Carimbar (chave + assinatura)
+        run: node stamp.js check
+      - name: Gravar o carimbo no repositório (se mudou)
+        id: commit
         run: |
           if ! git diff --quiet; then
-            git config user.name "resenha-bot"; git config user.email "bot@users.noreply.github.com"
-            git commit -am "Carimba nova chave e assinatura do app"
+            git config user.name "resenha-bot"
+            git config user.email "bot@users.noreply.github.com"
+            git commit -am "Carimba nova chave e assinatura do app [skip ci]"
             git push
           fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
   apk:
     needs: stamp
@@ -35,7 +43,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref_name }}
+          ref: ${{ needs.stamp.outputs.sha }}
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -81,7 +89,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref_name }}
+          ref: ${{ needs.stamp.outputs.sha }}
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
@@ -116,7 +124,7 @@ jobs:
           path: out/*
 
   release:
-    needs: [apk, windows]
+    needs: [stamp, apk, windows]
     if: ${{ !cancelled() && needs.apk.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
@@ -136,7 +144,7 @@ jobs:
         run: |
           ls -la arquivos
           # Não apaga o release: só troca os arquivos, então os links nunca ficam fora do ar durante o build
-          gh release view latest >/dev/null 2>&1 || gh release create latest --target "${{ github.sha }}" \
+          gh release view latest >/dev/null 2>&1 || gh release create latest --target "${{ needs.stamp.outputs.sha }}" \
             --title "Resenha (mais recente)" --notes "Build #${{ github.run_number }}"
           gh release upload latest arquivos/* --clobber
           gh release edit latest --notes "Build #${{ github.run_number }}"

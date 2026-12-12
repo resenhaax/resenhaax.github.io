@@ -2,41 +2,72 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function entrou() { return request.auth != null; }
+    // ---------- funções ----------
+    // só entra quem tem conta com e-mail CONFIRMADO
+    function entrou() { return request.auth != null && request.auth.token.email_verified == true; }
+    function meu() { return resource.data.uid == request.auth.uid; }
+    function novoMeu() { return request.resource.data.uid == request.auth.uid; }
+    function arroba(h) { return h.matches('^[a-z0-9_.]{2,20}$'); }
+    // versão mínima do app (v18). Cliente antigo não manda "v", então não consegue gravar.
+    // Para exigir uma versão mais nova no futuro, troque o 18.
+    function versaoOk() { return request.resource.data.get('v', 0) is int && request.resource.data.get('v', 0) >= 18; }
+    function perfilOk() { return request.resource.data.keys().hasOnly(['uid','av','mc','ed','tags','v'])
+      && request.resource.data.get('av','') is string && request.resource.data.get('av','').size() < 60000
+      && versaoOk(); }
+    function msgOk() { return request.resource.data.keys().size() <= 30
+      && request.resource.data.u is string && request.resource.data.u.size() <= 40
+      && request.resource.data.get('x','') is string && request.resource.data.get('x','').size() <= 4000
+      && request.resource.data.t is number
+      && versaoOk(); }
 
-    // Dados privados da conta: perfil, id do aparelho, tags assinadas, preferências.
-    // Só o dono lê e escreve: data/users/{uid}/profile e data/users/{uid}/meta
-    match /data/users/{u}/{d} {
-      allow read, write: if entrou() && request.auth.uid == u;
+    // ---------- dados privados: só o dono ----------
+    match /data/users/{u}/profile {
+      allow read, delete: if entrou() && request.auth.uid == u;
+      allow create, update: if entrou() && request.auth.uid == u
+        && request.resource.data.keys().hasOnly(['p'])
+        && request.resource.data.p is string && request.resource.data.p.size() < 200000;
+    }
+    match /data/users/{u}/meta {
+      allow read, delete: if entrou() && request.auth.uid == u;
+      allow create, update: if entrou() && request.auth.uid == u
+        && request.resource.data.keys().hasOnly(['pid','g','sv','prefs','at'])
+        && request.resource.data.get('prefs','') is string && request.resource.data.get('prefs','').size() < 20000;
     }
 
-    // @ único por conta (users/{@}) e nome único (names/{nome}).
-    // Qualquer pessoa logada lê; só o dono cria, muda ou apaga.
+    // ---------- @ e nome: só o dono muda ou apaga ----------
     match /users/{h} {
       allow read: if entrou();
-      allow create: if entrou() && request.resource.data.uid == request.auth.uid;
-      allow update: if entrou() && resource.data.uid == request.auth.uid
-                    && request.resource.data.uid == request.auth.uid;
-      allow delete: if entrou() && resource.data.uid == request.auth.uid;
+      allow create: if entrou() && arroba(h) && novoMeu() && perfilOk();
+      allow update: if entrou() && meu() && novoMeu() && perfilOk();
+      allow delete: if entrou() && meu();
     }
     match /names/{n} {
-      allow read: if entrou();
-      allow create: if entrou() && request.resource.data.uid == request.auth.uid;
-      allow update: if entrou() && resource.data.uid == request.auth.uid
-                    && request.resource.data.uid == request.auth.uid;
-      allow delete: if entrou() && resource.data.uid == request.auth.uid;
+      allow get: if entrou();
+      allow create: if entrou() && n.size() <= 40 && novoMeu() && request.resource.data.keys().hasOnly(['uid','user','t']);
+      allow update: if entrou() && meu() && novoMeu() && request.resource.data.keys().hasOnly(['uid','user','t']);
+      allow delete: if entrou() && meu();
     }
 
-    // Histórico do chat (só é usado se "salvarChat": true no #fb-config). Não se apaga pelo app.
+    // ---------- chat salvo (só com "salvarChat": true) ----------
+    // ninguém assina com o @ de outra pessoa; mensagem tem tamanho limitado e exige app v18+
     match /chat/{id} {
-      allow read, create, update: if entrou();
+      allow read: if entrou();
+      allow create: if entrou() && msgOk()
+        && get(/databases/$(database)/documents/users/$(request.resource.data.u)).data.uid == request.auth.uid;
+      allow update: if entrou() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rx','lp']);
     }
 
-    // Banimentos: só o admin escreve. Troque o texto abaixo pelo UID da SUA conta
-    // (Firebase Console → Authentication → Usuários → coluna "UID do usuário").
+    // ---------- banimentos ----------
+    // TROQUE pelo UID da SUA conta (Firebase > Authentication > Usuários > coluna "UID do usuário").
+    // Enquanto estiver o texto abaixo, ninguém consegue banir (é o jeito seguro).
     match /bans/{id} {
       allow read: if entrou();
       allow write: if entrou() && request.auth.uid == 'COLE_AQUI_O_UID_DO_ADMIN';
+    }
+
+    // ---------- todo o resto: negado ----------
+    match /{outro=**} {
+      allow read, write: if false;
     }
   }
 }

@@ -1,9 +1,13 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8"><title>Resenha</title>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script>/* anti-embutir: se outra página puser o Resenha dentro de um quadro (clickjacking), some e sai do quadro */try{if(top!==self){document.documentElement.style.display='none';top.location.replace(self.location.href)}}catch(e){document.documentElement.style.display='none'}</script>
+<title>Resenha</title>
 <meta name="claude:search" content="Resenha: chat em tempo real no estilo Discord para jogadores de Minecraft: canal Geral, presença online, calls de voz normal e por proximidade (MineHost), áudio, imagens e arquivos. Uma tag pixelada por usuário feita a partir dos emojis do aparelho, seletor com todos os emojis e criação de perfil em uma página só.">
-<meta name="app-version" content="16">
-<meta name="app-key" content="d0507d148df0b9c6514802db">
-<meta name="app-hash" content="52dd50a904fe19381f00ca4eb0cf942bc9c93c3a6004bf7c116538df9ad5632d">
+<meta name="app-version" content="18">
+<meta name="app-key" content="ea71099a034e2402683d3bed">
+<meta name="app-hash" content="73c2cbc49aaa3dd8318ff3cb5c3bfbd7b180b951f34d56ef29c106565d2a136a">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <!-- @@FIREBASE — para ligar o login real: cole aqui os dados do seu projeto (Firebase Console → Configurações do projeto → Seus apps → Web). Vazio = app local, como sempre foi. Passo a passo: FIREBASE.md -->
 <script type="application/json" id="fb-config">{"apiKey":"AIzaSyBA64kFgOM-9hc3WJAvabmOtTpz6S4VIhs","authDomain":"app-servidor-25e6d.firebaseapp.com","projectId":"app-servidor-25e6d","storageBucket":"app-servidor-25e6d.firebasestorage.app","messagingSenderId":"997469554671","appId":"1:997469554671:web:421dd4778287ce69cd981a","salvarChat":false}</script>
@@ -18,7 +22,7 @@ if(b.n>=3&&!sessionStorage.getItem('mc_wd')){sessionStorage.setItem('mc_wd','1')
   navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}):0]).then(go,go)}
 else setTimeout(function(){var a=document.getElementById('app'),t=document.getElementById('tut');if((a&&!a.hidden)||(t&&!t.hidden))window.__bootOk()},12000)}catch(e){}})();
 </script>
-<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABNUlEQVR4nO2bywnCQBRFHXGriNtsbETrMAVoNVagBcQ6tAIbECsIqAXo1swmDPM5Ie+eXULEw+W+x2QRN/HY7d9f/96YuJwX7v96SokMBQVAC9C4sc98H+YboABoARoFQAvQKABagGYW+oNVvc3hkYy2uQY9b74BCoAWoFEAtACNAqAFaILPAcvjK4dHMtoq7HnzDVAAtABN8A7Ize356Vxv1vOs/2e+AQqAFqBJvgNiZzj3zPuYb4ACoAVoku+A0jMci/kGKABagKb4u0DsOSH1u4L5BigAWoCm+A6IndnU5wzzDVAAtABN8A54VPfOdXMKm8n68Ol/qCDmG6AAaAGa7OeAoc28j/kGKABagCb5Dhj6zPuYb4ACoAVo9M0QLUCjAGgBGuffGPtO0LfDHgqAFqD5AUwPKVmkBlrrAAAAAElFTkSuQmCC">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjMDAwIi8+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTAgMTApIHNjYWxlKC44KSIgZD0iTTI4IDE0SDY0TDYwIDI3TDcwIDIyTDc3IDE0TDk0IDM4TDUwIDkyTDYgMzhaIiBmaWxsPSIjZmZmIi8+PC9zdmc+">
 <!--
 ÍNDICE  (linha · seção) — procure por "@@NOME" para pular direto
   107 · CONFIG em JSON: ícones, tags, menus, tutorial, regras, emojis, bots
@@ -262,6 +266,7 @@ addEventListener('DOMContentLoaded',()=>{zap(document);document.body&&mo.observe
 .mca .mcn{font-weight:700}.mca .mct{font-weight:700;margin-top:2px}.mca .mcl{margin-top:2px;color:#ddd}
 .mca .i1{color:#55FFFF}.mca .i2{color:#FFAA00}.mca .i3{color:#55FF55}
 </style>
+<style>.sys{display:flex;align-items:center;justify-content:center;text-align:center;align-self:stretch;width:auto;margin-left:16px;margin-right:16px}</style>
 </head>
 <body>
 <!-- @@CFG -->
@@ -692,7 +697,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)return;FR=M
 let TS=[],muted=0,LI;
 function allow(){const n=Date.now();if(n<muted)return toast('Aguarde '+Math.ceil((muted-n)/1e3)+'s'),0;TS=TS.filter(t=>n-t<LM.win);if(TS.length&&n-TS[TS.length-1]<LM.gap)return 0;if(TS.length>=LM.burst){muted=n+LM.mute;return toast('Calma! Silenciado por '+LM.mute/1e3+'s'),0}TS.push(n);return 1}
 function clean(t){const w=CFG.ui.filtro;return w.length?t.replace(new RegExp('('+w.join('|')+')','gi'),m=>'*'.repeat(m.length)):t}
-function valid(m){return m&&typeof m.id=='string'&&m.id.length<30&&typeof m.u=='string'&&/^[a-z0-9_.]{2,20}$/.test(m.u)&&(['text','img','audio','file'].includes(m.type)||(m.type=='call'&&['n','p'].includes(m.cm)))&&typeof m.t=='number'&&(!m.x||String(m.x).length<=LM.txt)&&(!m.src||(typeof m.src=='string'&&m.src.length<=LM.mb*1.4&&m.src.startsWith('data:')))}
+function valid(m){return m&&typeof m.id=='string'&&m.id.length<30&&/^[\w.:-]+$/.test(m.id)&&(m.type!='file'||typeof m.fn=='string'&&m.fn.length<200)&&typeof m.u=='string'&&/^[a-z0-9_.]{2,20}$/.test(m.u)&&(['text','img','audio','file'].includes(m.type)||(m.type=='call'&&['n','p'].includes(m.cm)))&&typeof m.t=='number'&&(!m.x||String(m.x).length<=LM.txt)&&(!m.src||(typeof m.src=='string'&&m.src.length<=LM.mb*1.4&&m.src.startsWith('data:')))}
 function block(msg){if(BLK)return;BLK=1;$('#blk').hidden=false;$('#blkx').textContent=msg;try{RM&&RM.presence({u:null,call:null})}catch(e){}hang(1)}
 function lock(){const T=()=>{try{return JSON.parse(localStorage.getItem('mc_lock')||'0')}catch(e){return 0}};let iv;const other=c=>c&&c.tab!=TAB&&Date.now()-c.ts<4000;if(other(T()))return block('Este app já está aberto em outra guia deste navegador.');
 const beat=()=>{if(other(T())){block('Este app já está aberto em outra guia deste navegador.');clearInterval(iv);return}try{localStorage.setItem('mc_lock',JSON.stringify({tab:TAB,ts:Date.now()}))}catch(e){}};beat();iv=setInterval(beat,1500);addEventListener('pagehide',()=>{const c=T();if(c&&c.tab==TAB)localStorage.removeItem('mc_lock')})}
@@ -737,7 +742,7 @@ const end=e=>{clearTimeout(lp);bub.style.transform='';if(pt=='mouse'){const t=e&
 function setReply(m){replyTo=m;$('#rep').hidden=false;$('#repx').textContent='@'+m.u+': '+prev_(m);$('#inp').focus()}
 function clearReply(){replyTo=null;$('#rep').hidden=true;if(window.CHN=='mc'&&window.mcPriv)window.mcPriv('')}
 function send(o){if(BLK||!allow())return;if(o.src&&o.src.length>LM.mb)return toast('Mídia acima de '+LM.mb/1e3+' KB');const p=S.p,m={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),u:p.user,tags:p.tags,t:Date.now(),rx:{},...o};if(replyTo)m.re=replyTo.id;add(m);
-RM?RM.emit('m',m):ch.postMessage({k:'m',m});DB&&DB.collection('chat').doc(m.id).set(m).catch(()=>{});clearReply();if(S.p.teste=='1')setTimeout(()=>{botSay();react(m,['👍','🔥','😂'][Math.random()*3|0],BOTS[0].u)},1300);return m}
+RM?RM.emit('m',m):ch.postMessage({k:'m',m});DB&&DB.collection('chat').doc(m.id).set({...m,v:(window.V10&&V10.ver)||0}).catch(()=>{});clearReply();if(S.p.teste=='1')setTimeout(()=>{botSay();react(m,['👍','🔥','😂'][Math.random()*3|0],BOTS[0].u)},1300);return m}
 function sendText(){if(window.CHN=='mc')return window.mcSend&&window.mcSend();const i=$('#inp'),t=clean(i.value.trim());if(!t)return;if(t.length>LM.txt)return toast('Máximo '+LM.txt+' letras');const m=send({type:'text',x:t});i.value='';ui();if(m){const u=(t.match(/https?:\/\/[^\s<]+/)||[])[0];u&&preview(m,u)}}
 function ui(){ipv();const i=$('#inp'),has=!!i.value.trim(),top=S.p.btn=='acima';i.style.height='auto';i.style.height=Math.min(110,i.scrollHeight)+'px';$('#sendtop').hidden=!(top&&has);if(!R)$('#side').innerHTML=ic(has&&!top?'send':'mic',22);$('#side').hidden=window.CHN=='mc'&&!(has&&!top);typSend(has&&window.CHN!='mc')}
 function incoming(m){if(valid(m)){if(m.lp)m.lp=cleanLp(m.lp)||undefined;if(!m.rx||typeof m.rx!='object')m.rx={};m.tags=(Array.isArray(m.tags)?m.tags:[]).filter(t=>CFG.tags.some(x=>x.id==t)).slice(0,1);if(m.x&&!String(m.x).startsWith('\u2063'))m.x=clean(String(m.x));add(m)}}
@@ -756,7 +761,7 @@ function loadPeer(){return new Promise((ok,no)=>{if(window.Peer)return ok();cons
 function p2p(){const snd=(c,m)=>{if(c.open)try{c.send(m)}catch(e){console.warn('p2p',e)}};const H={},PL=[],HID=CFG.ui.sala+'-'+SEED+'-host';let peer,me,hc,hp,cx={},host=0,cn={},tb={},pres={},rt,hbT,openT,softT,lastRx=0,sig=0;
 /* o 1º a abrir vira o centro da sala; celular minimizado é um centro ruim (o sistema congela a página), então ele tenta entrar como cliente antes */
 const CEL=!/[?&]prox=/.test(location.search)&&(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||matchMedia('(pointer:coarse)').matches);let clFirst=CEL;const PO=()=>({config:{iceServers:ICE.iceServers}});
-const fire=()=>PL.forEach(f=>{try{f({peers:Object.values(tb),joined:[],left:[]})}catch(e){console.warn('onPeers',e)}}),deliver=(t,d,from)=>(H[t]||[]).forEach(f=>{try{f({topic:t,data:d,peer:from,isMe:false})}catch(e){console.warn('evento '+t,e)}}),pub=()=>{Object.values(cn).forEach(c=>snd(c,{t:'tbl',tb}));fire()};
+const txt=(v,n)=>typeof v=='string'&&v.length<=n&&!/[<>"'&`]/.test(v),limpa=()=>Object.values(tb).map(e=>{if(e.isMe)return e;const p={...e.presence};if(!txt(p.uid,128)||!p.uid||!txt(p.u,24)){delete p.uid;delete p.u;delete p.call}if(p.mc!=null&&!txt(p.mc,24))delete p.mc;if(p.ed!=null&&!txt(p.ed,12))delete p.ed;if(p.av!=null&&!(typeof p.av=='string'&&p.av.length<60000&&/^data:image\/(webp|jpeg|png|gif);base64,[A-Za-z0-9+\/=]+$/.test(p.av)))delete p.av;if(p.tags!=null)p.tags=Array.isArray(p.tags)?p.tags.filter(t=>txt(t,24)).slice(0,20):[];return{...e,presence:p}}),fire=()=>PL.forEach(f=>{try{f({peers:limpa(),joined:[],left:[]})}catch(e){console.warn('onPeers',e)}}),deliver=(t,d,from)=>(H[t]||[]).forEach(f=>{try{f({topic:t,data:d,peer:from,isMe:false})}catch(e){console.warn('evento '+t,e)}}),pub=()=>{Object.values(cn).forEach(c=>snd(c,{t:'tbl',tb}));fire()};
 const upd=()=>{X.ok=host?((sig||Object.values(cn).some(c=>c.open))?1:0):((hc&&hc.open)?1:0)};
 /* destrói com segurança: Peer que ainda está abrindo o WebSocket só é fechado depois de abrir (ou em 4 s) */
 const kill=pr=>{if(!pr||pr.destroyed)return;const d=()=>{try{pr.destroy()}catch(e){}};if(pr.open||pr.disconnected)return d();const t=setTimeout(d,4000),f=()=>{clearTimeout(t);d()};try{pr.once('open',f);pr.once('error',f)}catch(e){f()}};
@@ -764,7 +769,7 @@ const drop=()=>{const o=peer;peer=null;hc=null;hp=null;cx={};me=null;sig=0;clear
 /* a sala (conexões diretas) sobrevive à queda do servidor de sinalização: só ele fica tentando voltar, sem derrubar ninguém */
 const live=()=>host?Object.values(cn).some(c=>c.open):!!(hc&&hc.open),sigErr=e=>['network','socket-error','socket-closed','server-error'].includes(e&&e.type);
 const soft=pr=>{sig=0;upd();clearTimeout(softT);const go=()=>{if(peer!==pr||pr.destroyed||sig)return;try{if(pr.disconnected)pr.reconnect()}catch(e){}softT=setTimeout(go,5000)};softT=setTimeout(go,3000)};
-const X={p2p:1,ok:0,fails:0,err:'',st:'',on(t,f){(H[t]=H[t]||[]).push(f)},onPeers(f){PL.push(f)},peers:()=>Object.values(tb),
+const X={p2p:1,ok:0,fails:0,err:'',st:'',on(t,f){(H[t]=H[t]||[]).push(f)},onPeers(f){PL.push(f)},peers:()=>limpa(),
 async presence(p){Object.entries(p).forEach(([k,v])=>v===null?delete pres[k]:pres[k]=v);if(!me)return;if(host){tb[me]={peer:me,presence:{...pres},isMe:true};pub()}else if(hc&&hc.open)hc.send({t:'pres',p:pres})},
 async emit(t,d){if(host)Object.entries(cn).forEach(([id,c])=>snd((t=='px'||t=='px3')&&cx[id]&&cx[id].open?cx[id]:c,{t:'ev',topic:t,data:d,from:me}));else if(hc&&hc.open)hc.send({t:'ev',topic:t,data:d})}};
 /* e = erro do PeerJS. "Normais" (sem centro na sala, centro caiu, id já ocupado) são eleição e não contam como falha */
@@ -777,7 +782,7 @@ pr.on('disconnected',()=>lost(pr));
 pr.on('open',id=>{if(peer!==pr)return;clearTimeout(openT);clearTimeout(softT);X.fails=0;X.err='';sig=1;me=id;if(!host){host=1;tb={};clearInterval(hbT);hbT=setInterval(()=>Object.values(cn).forEach(c=>snd(c,{t:'hb'})),3000)}tb[me]={peer:me,presence:{...pres},isMe:true};upd();fire()});
 pr.on('connection',c=>{if(peer!==pr)return;if(c.label=='px'){cx[c.peer]=c;const rx=()=>{if(cx[c.peer]===c)delete cx[c.peer]};c.on('close',rx);c.on('error',rx);return}const o=cn[c.peer];if(o&&o!==c){try{o.close()}catch(x){}}cn[c.peer]=c;upd();
 const bye=()=>{if(cn[c.peer]===c){delete cn[c.peer];const x=cx[c.peer];if(x){try{x.close()}catch(e){}delete cx[c.peer]}delete tb[c.peer];upd();pub()}};
-c.on('data',d=>{if(!d||cn[c.peer]!==c)return;if(d.t=='bye'){bye();try{c.close()}catch(x){}return}if(d.t=='pres'&&d.p&&typeof d.p=='object'){tb[c.peer]={peer:c.peer,presence:d.p};pub()}if(d.t=='ev'){deliver(d.topic,d.data,c.peer);Object.values(cn).forEach(o=>o!=c&&snd(o,{t:'ev',topic:d.topic,data:d.data,from:c.peer}))}});c.on('close',bye);c.on('error',bye)});
+c.on('data',d=>{if(!d||cn[c.peer]!==c)return;if(d.t=='bye'){bye();try{c.close()}catch(x){}return}if(d.t=='pres'&&d.p&&typeof d.p=='object'){tb[c.peer]={peer:c.peer,presence:d.p};pub()}if(d.t=='ev'&&(q=>q&&(q.uid||q.srvh))(tb[c.peer]&&tb[c.peer].presence)){deliver(d.topic,d.data,c.peer);Object.values(cn).forEach(o=>o!=c&&snd(o,{t:'ev',topic:d.topic,data:d.data,from:c.peer}))}});c.on('close',bye);c.on('error',bye)});
 pr.on('error',e=>{if(peer!==pr)return;if(e.type=='unavailable-id'){drop();cl()}else if(sigErr(e)&&live())soft(pr);else retry(e)})}
 /* CLIENTE: o Peer (sinalização) é reaproveitado. Se só a conexão com o host falhar (ICE lento, host recarregando), disca de novo no MESMO Peer
    (até 3 vezes, 20 s a 1ª) em vez de destruir tudo e recomeçar; só refaz a eleição se o host sumiu de vez. */
@@ -828,8 +833,8 @@ async function netStart(){await NET;if(DB){const d=DB.collection('users').doc(S.
 d.set({uid:uid||localStorage.getItem('mc_id'),av:S.p.avatar,mc:S.p.mc,ed:S.p.edition,tags:S.p.tags}).catch(()=>{});
 DB.collection('users').onSnapshot(s=>{s.docs.forEach(x=>U[x.id]=x.data());document.querySelectorAll('img.av[data-u]').forEach(i=>i.src=av(i.dataset.u))},()=>{});
 DB.collection('chat').orderBy('t','desc').limit(60).onSnapshot(s=>s.docChanges().forEach(c=>{const m={id:c.doc.id,...c.doc.data()};if(c.type=='added')incoming(m);if(c.type=='modified'){const o=S.m.find(x=>x.id==m.id);if(o){if(m.lp&&!o.lp){const l=cleanLp(m.lp);l&&setLp(o,l)}o.rx=m.rx||{};const d=document.querySelector(`[data-id="${m.id}"]`);d&&rx(d,o);save()}}}),()=>{})}
-if(RM){RM.on('m',e=>{if(!e.isMe)incoming(e.data)});RM.on('r',e=>{if(e.isMe)return;const d=e.data||{},m=S.m.find(x=>x.id==d.id);if(m&&typeof d.e=='string'&&typeof d.u=='string')react(m,d.e,d.u)});RM.on('rtc',rtc);RM.on('hist',e=>{if(!e.isMe&&Array.isArray(e.data))e.data.slice(0,40).forEach(incoming)});RM.on('lp',e=>{if(e.isMe||!e.data)return;const m=S.m.find(x=>x.id==e.data.id);if(m&&!m.lp){const l=cleanLp(e.data.lp);l&&setLp(m,l)}});RM.on('typ',typRx);RM.on('avs',avRx);setInterval(online,2000);RM.onPeers(onPeers);
-await RM.presence({u:S.p.user,t:Date.now(),tags:S.p.tags,mc:S.p.mc,ed:S.p.edition,av:S.p.avatar});onPeers({peers:RM.peers(),joined:[],left:[]});setTimeout(()=>live=1,2500)}else online()}
+if(RM){const autor=(e,u)=>{const p=RM.peers().find(x=>x.peer==e.peer);return !!(u&&p&&p.presence&&p.presence.u===u)};RM.on('m',e=>{if(!e.isMe&&e.data&&autor(e,e.data.u))incoming(e.data)});RM.on('r',e=>{if(e.isMe)return;const d=e.data||{},m=S.m.find(x=>x.id==d.id);if(m&&typeof d.e=='string'&&d.e.length<=8&&autor(e,d.u))react(m,d.e,d.u)});RM.on('rtc',rtc);RM.on('hist',e=>{if(!e.isMe&&Array.isArray(e.data))e.data.slice(0,40).forEach(incoming)});RM.on('lp',e=>{if(e.isMe||!e.data)return;const m=S.m.find(x=>x.id==e.data.id);if(m&&!m.lp){const l=cleanLp(e.data.lp);l&&setLp(m,l)}});RM.on('typ',typRx);RM.on('avs',avRx);setInterval(online,2000);RM.onPeers(onPeers);
+await RM.presence({u:S.p.user,uid,t:Date.now(),tags:S.p.tags,mc:S.p.mc,ed:S.p.edition,av:S.p.avatar});onPeers({peers:RM.peers(),joined:[],left:[]});setTimeout(()=>live=1,2500)}else online()}
 
 /* @@JS_MEDIA */
 function pick(e){const f=e.target.files[0];if(!f)return;if(f.type.startsWith('image/')&&e.target.dataset.k=='img')shrink(f,600,s=>s.length>LM.mb?shrink(f,360,x=>send({type:'img',src:x}),.6):send({type:'img',src:s}));else{if(f.size>LM.mb*.74)return toast('Arquivo acima de '+LM.mb/1e3+' KB');const r=new FileReader();r.onload=()=>send({type:'file',fn:f.name.slice(0,60),sz:Math.ceil(f.size/1e3)+' KB',src:r.result});r.readAsDataURL(f)}}
@@ -952,15 +957,14 @@ await NET;if(DB&&uid){try{const u=await DB.collection('users').doc(d.user).get()
 S.p={...d,avatar:d.avatar||defAv(d.user)};save();T.hidden=true;theme(S.p.theme);start()}};draw()}
 
 /* @@JS_BOOT */
-function iconSetup(){const b=bitmap(J('cfg-logo'),0),lg=$('#logo');lg.width=lg.height=16;lg.getContext('2d').drawImage(b,0,0);
-const big=n=>{const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(b,0,0,n,n);return c.toDataURL()},a=big(192),z=big(512);
+function iconSetup(){const a='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjMDAwIi8+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTAgMTApIHNjYWxlKC44KSIgZD0iTTI4IDE0SDY0TDYwIDI3TDcwIDIyTDc3IDE0TDk0IDM4TDUwIDkyTDYgMzhaIiBmaWxsPSIjZmZmIi8+PC9zdmc+',z=a;
 document.querySelectorAll('link[rel=icon]').forEach(l=>l.remove());document.head.insertAdjacentHTML('beforeend',`<link rel="icon" href="${a}"><link rel="apple-touch-icon" href="${a}"><meta name="theme-color" content="#5865f2">`);
 try{if(location.protocol=='file:')throw 0;const u=URL.createObjectURL(new Blob([JSON.stringify({name:'Resenha',short_name:'Resenha',display:'standalone',background_color:'#1A1A1A',theme_color:'#5865f2',start_url:location.href.split('#')[0],scope:location.origin+'/',icons:[{src:a,sizes:'192x192',type:'image/png'},{src:z,sizes:'512x512',type:'image/png'}]})],{type:'application/manifest+json'}));document.head.insertAdjacentHTML('beforeend',`<link rel="manifest" href="${u}">`)}catch(e){}}
 function start(){if(!lock||BLK)return;$('#app').hidden=false;wire();shown=Math.min(CFG.ui.inicial,S.m.length);draw();if(S.p.teste=='1')bots(1);if(!window.NS){NS=1;netStart()}}
 (async()=>{iconSetup();
 NET=net();const t0=Date.now();try{const v=localStorage.getItem('mc2');if(v){S=await unzip(v);U=S.U||{}}}catch(e){}if(S.seed!==SEED){S.m=[];S.seed=SEED}else S.m=(S.m||[]).filter(m=>m&&m.t>=GL.start());
 await new Promise(r=>setTimeout(r,Math.max(0,1500-(Date.now()-t0))));$('#splash').hidden=true;
-lock();if(BLK)return;if(S.p){theme(S.p.theme);start()}else tut()})();
+lock();if(BLK)return;if(!S.p&&window.TESTE){S.p={user:'testador',avatar:defAv('testador'),mc:'Testador',edition:'Bedrock',tags:[],theme:'light',btn:'lado',teste:'0'};save()}if(S.p){theme(S.p.theme);start()}else tut()})();
 
 /* @@JS_CALLS — call normal e por proximidade */
 const pres=pid=>{const p=PEERS.find(x=>x.peer==pid);return p&&p.presence||{}};
@@ -1026,7 +1030,7 @@ if(d.user!==P.user){const pe=(RM&&RM.peers?RM.peers():PEERS)||[];if(pe.some(q=>!
 const g=$('#go');g.disabled=true;const tmo=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);try{await tmo(NET,2500);const r=await tmo(window.claimAccount(d.user,d.nome,P),4000);if(r){g.disabled=false;return toast(r)}}catch(e){}g.disabled=false;
 const edit=!!P.user;S.p={...d,mc:d.mcB||d.mcJ,edition:d.mcB?'Bedrock':'Java',avatar:d.avatar||defAv(d.user)};save();T.hidden=true;theme(S.p.theme);if(edit){U[S.p.user]={...(U[S.p.user]||{}),av:S.p.avatar,tags:S.p.tags,mc:S.p.mc,ed:S.p.edition};try{window._sync()}catch(e){console.warn('sync perfil',e)}T.hidden=true;try{header()}catch(e){}document.querySelectorAll('img.av[data-u]').forEach(i=>i.src=av(i.dataset.u));const ot=(P.tags||[])[0]||'',nt=(S.p.tags||[])[0]||'';localStorage.setItem('tag_last',nt);if(nt&&ot!==nt)send({type:'text',x:'\u2063TAG:'+nt});toast('Perfil atualizado')}else start()}}
 /* @@JS_V8 — tags nítidas com partículas únicas, call minimizável, PC, gravação, links */
-function logo(n=22){return `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="currentColor"><path d="M7.6 7.2a4.4 4.4 0 0 1 8.8 0 .6.6 0 0 1-.6.6H8.2a.6.6 0 0 1-.6-.6zM7.6 9.4c0-.3.3-.6.6-.6h7.6c.3 0 .6.3.6.6v2.2a4.4 4.4 0 0 1-8.8 0z"/><path d="M5.2 10v1.8a6.8 6.8 0 0 0 13.6 0V10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M11.1 18.4h1.8v1.8h-1.8z"/><rect x="8.2" y="19.8" width="7.6" height="3" rx="1.5"/></svg>`}
+function logo(n=22){return `<svg width="${n}" height="${n}" viewBox="0 0 100 100" fill="currentColor" aria-label="Diamante"><path d="M28 14H64L60 27L70 22L77 14L94 38L50 92L6 38Z"/></svg>`}
 var EMC={},PFX;
 function emoImg(t){if(EMC[t.id])return EMC[t.id];const B=96,o=document.createElement('canvas');o.width=o.height=B;const g=o.getContext('2d');g.font='84px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t.e,B/2,B/2+6);
 const N=14,m=document.createElement('canvas');m.width=m.height=N;const k=m.getContext('2d');k.drawImage(o,0,0,N,N);const d=k.getImageData(0,0,N,N),p=d.data,h=t.c.h.match(/\w\w/g).map(v=>parseInt(v,16));
@@ -1050,8 +1054,8 @@ CFG.tags.forEach(t=>t.fx=t.fx||'part');
 /* links abrem sempre */
 $('#list').addEventListener('click',e=>{const a=e.target.closest('a[href^="http"]');if(a){e.preventDefault();e.stopPropagation();window.open(a.href,'_blank','noopener')}},true);
 /* call: minimizar em card no topo */
-function minCall(){const c=$('#call');c.classList.add('out');setTimeout(()=>{c.hidden=true;c.classList.remove('out')},180);let m=$('#mini');if(!m){m=document.createElement('button');m.id='mini';m.onclick=openCall;document.body.append(m)}miniUp()}
-function openCall(){$('#mini')&&$('#mini').remove();$('#call').hidden=false}
+function minCall(){const c=$('#call');c.classList.add('out');clearTimeout(window._mt);window._mt=setTimeout(()=>{c.hidden=true;c.classList.remove('out')},180);let m=$('#mini');if(!m){m=document.createElement('button');m.id='mini';m.onclick=openCall;document.body.append(m)}miniUp()}
+function openCall(){clearTimeout(window._mt);$('#call').classList.remove('out');$('#mini')&&$('#mini').remove();$('#call').hidden=false}
 function miniUp(){const m=$('#mini');if(!m)return;if(!INCALL)return m.remove();m.innerHTML=`<i class="pd"></i>${ic(CM=='p'?'radar':'phone',16)}<b>${CM=='p'?'Proximidade':'Call'}</b><span>${$('#ct')?$('#ct').textContent:''} · ${parts().length} na call</span><span class="mu">Voltar</span>`}
 document.addEventListener('click',e=>{if(e.target.closest('#cmin'))minCall()});
 /* gravação: a barra vira barra de áudio */
@@ -1169,10 +1173,10 @@ let FOC;const call0=callUi;callUi=()=>{call0();const g=$('#cg');if(!g)return;con
 g.querySelectorAll('.ct').forEach(t=>{const p=ps.find(x=>x.k==t.dataset.k),n=t.querySelector('.cn');n.innerHTML=(p.mute?ic('mute',14):'')+'@'+esc(p.u);const tg=((p.me?S.p.tags:(U[p.u]||{}).tags)||[])[0],c=tg&&tagCv(tg);c&&n.append(c);t.classList.toggle('big',p.k==FOC);t.onclick=()=>{FOC=FOC==p.k?null:p.k;callUi()}})};
 rings=()=>{};
 /* configurações */
-function config(){const[p,box]=page('Configurações');const sec=t=>box.append(E('h4',0,t));
+function config(){if(window.openSettings)return openSettings();const[p,box]=page('Configurações');const sec=t=>box.append(E('h4',0,t));
 const row=(t,s,fn,on)=>{const b=E('button','op',`<span>${t}<small>${s}</small></span>${on==null?'<span>›</span>':`<span class="sw${on?' on':''}"></span>`}`);b.onclick=fn;box.append(b)};
 const tg=fn=>()=>{fn();save();p.remove();config()},act=id=>()=>{p.remove();moreAct({id})};
-sec('Aplicativo');row('Atualizar agora','Versão '+(window.V10?V10.ver:'')+' · busca e reinicia já novo',()=>{p.remove();window.V10&&V10.update(true)});row('Volume do som','Agora: '+(window.V10?V10.volName():'Médio')+' · toque para trocar (mínimo, médio, máximo)',tg(()=>{window.V10&&V10.volNext()}));sec('Segurança');row('Filtro inteligente','Esconde xingamentos, racismo e bullying neste aparelho',tg(()=>{S.p.filtro=S.p.filtro=='0'?'1':'0';draw()}),S.p.filtro!='0');
+sec('Aplicativo');row('Atualizar agora','Versão '+(window.V10?V10.ver:'')+' · busca e reinicia já novo',()=>{p.remove();window.V10&&V10.update(true)});row('Volume do som','Agora: '+(window.V10?V10.volName():'Médio')+' · toque para trocar (mínimo, médio, máximo)',tg(()=>{window.V10&&V10.volNext()}));row('Registro de erros',(window.RA?RA.count():0)+' guardado(s) nesta sessão · toque para ver e copiar',()=>{p.remove();sheet('Registro de erros',window.RA?RA.logView():document.createElement('div'))});sec('Segurança');row('Filtro inteligente','Esconde xingamentos, racismo e bullying neste aparelho',tg(()=>{S.p.filtro=S.p.filtro=='0'?'1':'0';draw()}),S.p.filtro!='0');
 row('Filtrar mensagens','Fotos, áudios, arquivos e links',()=>{p.remove();filtrar()});sec('Aparência e envio');row('Tema escuro','Cores do aplicativo',tg(()=>{S.p.theme=S.p.theme=='dark'?'light':'dark';theme(S.p.theme)}),S.p.theme=='dark');row('Botão de enviar acima','Fica acima da caixa de texto',tg(()=>{S.p.btn=S.p.btn=='acima'?'lado':'acima';ui()}),S.p.btn=='acima');row('Mais opções','Outros ajustes do app',act('settings'));
 if(window.ResenhaApp&&window.mcBtnSet){sec('Minecraft');row('Botão do Minecraft','Atalho flutuante e botão na notificação. Escondido por padrão',tg(()=>window.mcBtnSet(!window.mcBtnOn())),window.mcBtnOn())}sec('Conta e servidor');row('Seu ID',localStorage.getItem('mc_id')||'',()=>navigator.clipboard?.writeText(localStorage.getItem('mc_id')).then(()=>toast('ID copiado')));row('Editar perfil','Foto, nome e tag',act('profile'));row('Membros','Quem faz parte',act('members'));row('Regras','Regras do servidor',act('rules'));
 sec('Dados');row('Refazer cadastro','Começar o perfil de novo',()=>ask('Refazer o cadastro?',act('redo')));row('Limpar mensagens','Só neste aparelho',()=>{p.remove();ask('Apagar as mensagens deste aparelho?',()=>moreAct({id:'clear'}))})}
@@ -1195,12 +1199,12 @@ const okU=u=>/^[a-z0-9_.]{2,20}$/.test(u),side=()=>dispatchEvent(new Event('resi
 window.ask=(t,fn)=>{const b=document.createElement('button');b.className='btn pr';b.textContent='Confirmar';b.onclick=()=>{$('#sheet').hidden=true;fn()};sheet(t,b)};
 const redraw=()=>{draw();save()};
 function apply(pid,u,tags){let n=0;for(const m of S.m){if(m.bot)continue;if(!m.pid&&m.u==u){m.pid=pid;n++}if(m.pid==pid&&(m.u!=u||String(m.tags)!=String(tags))){m.u=u;m.tags=tags;n++}}if(n)redraw()}
-const mine=()=>({pid:ID,u:S.p.user,av:S.p.avatar,mc:S.p.mc,ed:S.p.edition,tags:S.p.tags});
+const mine=()=>({uid,pid:ID,u:S.p.user,av:S.p.avatar,mc:S.p.mc,ed:S.p.edition,tags:S.p.tags});
 function sync(){if(!S.p)return;const seen=new Set();S.m=S.m.filter(m=>m&&m.id&&!seen.has(m.id)&&seen.add(m.id));
 const old=localStorage.getItem('mc_u');if(old&&old!=S.p.user)S.m.forEach(m=>{if(!m.pid&&m.u==old)m.pid=ID});
 U[S.p.user]={av:S.p.avatar,mc:S.p.mc,ed:S.p.edition,tags:S.p.tags};apply(ID,S.p.user,S.p.tags);
 try{localStorage.setItem('mc_u',S.p.user);localStorage.setItem('mc_p',JSON.stringify(S.p))}catch(e){}
-Promise.resolve(NET).then(()=>{RM&&RM.presence(mine());DB&&DB.collection('users').doc(S.p.user).set({uid:uid||localStorage.getItem('mc_id'),av:S.p.avatar,mc:S.p.mc,ed:S.p.edition,tags:S.p.tags}).catch(()=>{})}).catch(()=>{});redraw()}
+Promise.resolve(NET).then(()=>{RM&&RM.presence(mine());DB&&DB.collection('users').doc(S.p.user).set({uid:uid||localStorage.getItem('mc_id'),av:S.p.avatar,mc:S.p.mc,ed:S.p.edition,tags:S.p.tags,v:(window.V10&&V10.ver)||0}).catch(()=>{})}).catch(()=>{});redraw()}
 const start0=start;start=()=>{start0();if(!$('#app').hidden){side();sync();setTimeout(side,300)}};
 window._sync=sync;window._apply=apply;window._ID=ID;const send0=send;send=o=>send0({...o,pid:ID});
 const peers0=onPeers;onPeers=c=>{const by=new Map();
@@ -1334,7 +1338,7 @@ const play=k=>{if(S.p?.sons=='0'||!SND[k])return null;const t=Date.now();if(t-(L
 LM.mb=Math.max(LM.mb,4e6);
 const notif=m=>{try{if(S.p?.notif=='0'||m.u==S.p?.user)return;if(!document.hidden&&document.hasFocus())return;const t=String(m.u||'Resenha'),x=m.type=='call'?'Chamando você':m.type=='img'?'Enviou uma imagem':String(m.x||'').replace(/^\u2063\S*/,'').slice(0,140);if(window.ResenhaApp&&typeof ResenhaApp.notificar=='function')ResenhaApp.notificar(t,x);else if(window.Notification&&Notification.permission=='granted'){const n=new Notification(t,{body:x,tag:'resenha-msg',silent:true});n.onclick=()=>{try{window.focus()}catch(e){}n.close()}}}catch(e){}};
 if(window.Notification&&!window.ResenhaApp&&Notification.permission=='default')addEventListener('pointerdown',()=>{try{Notification.requestPermission()}catch(e){}},{once:true});
-const inc=incoming;incoming=m=>{const novo=m&&!S.m.some(x=>x.id==m.id)&&Date.now()-m.t<15000;inc(m);if(novo){play(m.type=='call'?'ring_classic':'msg');notif(m)}};
+const inc=incoming;incoming=m=>{const novo=m&&!S.m.some(x=>x.id==m.id)&&Date.now()-m.t<15000;inc(m);if(novo){m.type!='call'&&play('msg');notif(m)}};
 const sc=startCall;startCall=async(...a)=>{const was=INCALL;await sc(...a);if(!was&&INCALL){play('callin');const mu=$('#mu');mu?.addEventListener('click',()=>setTimeout(()=>play(MUTED?'mute':'unmute')))}};
 const hg=hang;hang=(...a)=>{if(INCALL)play('callout');n=0;return hg(...a)};
 let n=0;const cu=callUi;callUi=()=>{cu();if(!INCALL)return;const k=parts().length;if(n&&k!=n)play(k>n?'peerin':'peerout');n=k};
@@ -1399,7 +1403,7 @@ document.addEventListener('mousemove',e=>add(e.clientX,e.clientY));document.addE
 const me=()=>uid||localStorage.getItem('mc_id');
 window.claimAccount=async(u,n,P)=>{if(!DB)return null;try{const ns=slug(n)||u,cu=DB.collection('users').doc(u),cn=DB.collection('names').doc(ns),[a,b]=await Promise.all([cu.get(),cn.get()]),m=me();
 if(a.exists&&a.data().uid&&a.data().uid!==m)return 'Esse @ já está em uso';if(b.exists&&b.data().uid&&b.data().uid!==m)return 'Esse nome já está em uso';
-await cn.set({uid:m,user:u,t:Date.now()});await cu.set({...(a.exists?a.data():{}),uid:m});
+await cn.set({uid:m,user:u,t:Date.now()});await cu.set({...(a.exists?a.data():{}),uid:m,v:(window.V10&&V10.ver)||0});
 const[a2,b2]=await Promise.all([cu.get(),cn.get()]);if(a2.data().uid!==m||b2.data().uid!==m)return 'Esse @ ou nome acabou de ser usado por outra pessoa';
 const old=P&&P.nome&&slug(P.nome);if(old&&old!=ns){const o=DB.collection('names').doc(old),s=await o.get();if(s.exists&&s.data().uid==m)o.delete().catch(()=>{})}return null}catch(e){return null}};
 const s0=start;start=()=>{s0();Promise.resolve(NET).then(()=>{if(DB&&uid&&S.p){const q={...S.p};delete q.avatar;DB.collection('data/users/'+uid).doc('profile').set({p:JSON.stringify(q)}).catch(()=>{})}})};
@@ -1680,7 +1684,7 @@ avMake(a,o=>{if(!o||o.length>=a.length)return;S.p.avatar=o;U[S.p.user]={...(U[S.
 /* @@JS_HUB — botão único "Conectar" (testa microfone, áudio, sala, servidor e nick, e já entra) + painel de calls ativas (link único) */
 function micErro(e){const n=e&&e.name||'';if(!window.isSecureContext||!navigator.mediaDevices||n=='Insecure')return'O microfone só funciona em https ou localhost';if(n=='NotAllowedError'||n=='SecurityError')return'Microfone bloqueado: libere nas permissões do navegador';if(n=='NotFoundError'||n=='OverconstrainedError')return'Nenhum microfone encontrado';if(n=='NotReadableError'||n=='AbortError')return'O microfone está em uso por outro app';return'Microfone indisponível'}
 (()=>{
-let CONN=0;const sleep=ms=>new Promise(r=>setTimeout(r,ms)),HOSTQ=/[?&]prox=/.test(location.search);
+let CONN=0;const sleep=ms=>new Promise(r=>setTimeout(r,ms)),HOSTQ=['127.0.0.1','localhost'].includes(location.hostname)&&/[?&]prox=/.test(location.search);
 const nickOk=()=>/^[\w .]{3,16}$/.test(String(S.p&&S.p.mc||'').trim());
 function status(t){let d=$('#cnx');if(!t){d&&d.remove();return}if(!d){d=document.createElement('div');d.id='cnx';document.body.append(d)}d.textContent=t}
 /* UM botão: testa tudo e conecta. Começa SEM await para destravar o áudio dentro do toque (exigência do celular) */
@@ -1830,11 +1834,11 @@ function render(force){if(!aside)return;
 <button class="ch${CHN=='g'?' on':''}" data-a="g"${n(0,unG)}>${ic('hash',18)} ${esc(G)}</button>
 <button class="ch${CHN=='mc'&&!to?' on':''}" data-a="mc"${n(0,un)}>${ic('cube',18)} Servidor</button>
 <small>VOZ</small><button class="ch" data-a="call" data-c="n">${ic('phone',18)} Call</button><button class="ch pxonly" data-a="call" data-c="p">${ic('radar',18)} Proximidade</button>
-<small>ONLINE — ${on.length}</small>${on.map(u=>`<div class="ou"><img class="av" src="${esc(av(u))}"><span>@${esc(u)}</span></div>`).join('')}
+<button class="ch" data-a="members">${window.stackAv?stackAv([...new Set([S.p.user,...on])]):''} ${new Set([S.p.user,...on]).size} online</button>
 <small>NO JOGO — ${online.length}</small>${online.map(u=>`<button class="ch${CHN=='mc'&&to==u?' on':''}" data-a="pm" data-v="${esc(u)}"><img class="av" style="width:24px;height:24px" src="https://mc-heads.net/avatar/${encodeURIComponent(u)}/32" onerror="this.style.visibility='hidden'"> ${esc(u)}</button>`).join('')||'<div class="ou mu">Ninguém no jogo</div>'}`}
 function montar(){if(montado)return true;const top=document.querySelector('#app .top');if(!top)return false;montado=1;
   aside=document.createElement('aside');aside.id='pcs';back=h('div');back.id='mcbk';back.hidden=true;back.onclick=()=>gaveta(false);document.body.append(aside,back);
-  aside.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(a=='g')canal('g');else if(a=='mc')canal('mc','');else if(a=='pm')canal('mc',b.dataset.v);else if(a=='call'){if(!pcw())gaveta(false);callPick(b.dataset.c)}};
+  aside.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(a=='members'){gaveta(false);moreAct({id:'members'})}else if(a=='g')canal('g');else if(a=='mc')canal('mc','');else if(a=='pm')canal('mc',b.dataset.v);else if(a=='call'){if(!pcw())gaveta(false);callPick(b.dataset.c)}};
   const bt=h('button','mcb','☰');bt.setAttribute('aria-label','Menu');bt.onclick=()=>gaveta(true);top.prepend(bt);
   let x0=null;addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX<28?t.clientX:null},{passive:true});addEventListener('touchend',e=>{if(x0!=null&&e.changedTouches[0].clientX-x0>60&&!pcw())gaveta(true);x0=null},{passive:true});
   render(true);return true}
@@ -1855,7 +1859,7 @@ if(RM){if(n!=peers){peers=n;RM.emit('mc',{l:log.slice(-40),on})}else if(novo.len
 setInterval(async()=>{if(busy||typeof S=='undefined'||!S.p||!montar())return;revisar();render();
 if(RM&&!hooked){hooked=1;RM.on('mc',e=>{if(!host&&!e.isMe&&(PEERS||[]).some(p=>p.peer==e.peer&&p.presence&&p.presence.srvh))data(e.data)});
 RM.on('say',e=>{if(!host||e.isMe||!e.data||typeof e.data.x!='string')return;const p=(PEERS||[]).find(p=>p.peer==e.peer);if(p&&p.presence&&p.presence.u)say(p.presence.u,e.data.x.slice(0,200),String(e.data.to||'').slice(0,40))})}
-if(!host)return;abrirSSE();if(sse&&Date.now()-sseT<25000)return;busy=1;try{const j=await api('/api/chat',{});if(j.l){const novo=j.l.filter(m=>!seen.has(m.id)),on=j.on||[],n=(PEERS||[]).length;data(j);
+if(!host||localStorage.getItem('rs_chatjogo')=='0')return;abrirSSE();if(sse&&Date.now()-sseT<25000)return;busy=1;try{const j=await api('/api/chat',{});if(j.l){const novo=j.l.filter(m=>!seen.has(m.id)),on=j.on||[],n=(PEERS||[]).length;data(j);
 if(RM){if(n!=peers){peers=n;RM.emit('mc',{l:j.l,on})}else if(novo.length||on.join()!=last)RM.emit('mc',{l:novo,on})}last=on.join()}}catch(e){}busy=0},host?400:1500)})();
 </script>
 <script type="text/plain" class="app">/* @@JS_PAREAR — o MineHost encontra ESTA guia já aberta: mostra um aviso sobre a tela e, ao aceitar, conecta na hora (sem abrir outra guia) */
@@ -2141,7 +2145,7 @@ avMake=function(src,cb){
 /* @@JS_V12 — v11: conta que não se perde, online verdadeiro, aviso de tag na hora, barra verde na call normal */
 (()=>{
 const LSg=k=>{try{return localStorage.getItem(k)}catch(e){return null}},LSs=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}};
-const qs=new URLSearchParams(location.search),HOSTQ=!!(qs.get('prox')&&qs.get('k'));
+const qs=new URLSearchParams(location.search),HOSTQ=['127.0.0.1','localhost'].includes(location.hostname)&&!!(qs.get('prox')&&qs.get('k'));
 /* guia host embutida no MineHost (http://127.0.0.1:PORTA/resenha/): ninguém digita nada nela */
 const EMB=HOSTQ&&(location.hostname=='127.0.0.1'||location.hostname=='localhost');
 
@@ -2290,10 +2294,352 @@ Promise.resolve(NET).then(()=>{try{RM&&RM.on&&RM.on('meme',e=>{if(e.isMe||MEMEOF
 (()=>{
 const LSg=k=>{try{return localStorage.getItem(k)}catch(e){return null}},LSs=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),tmo=(p,ms)=>Promise.race([Promise.resolve(p),sleep(ms).then(()=>null)]);
-const qs=new URLSearchParams(location.search),HOSTQ=!!(qs.get('prox')&&qs.get('k'));
+const qs=new URLSearchParams(location.search),HOSTQ=['127.0.0.1','localhost'].includes(location.hostname)&&!!(qs.get('prox')&&qs.get('k'));
 const SV=13;
-const CFGJ=(()=>{try{return JSON.parse(document.getElementById('fb-config').textContent)||{}}catch(e){return {}}})();
-const ON=!!(CFGJ.apiKey&&CFGJ.projectId)&&!HOSTQ&&location.protocol!='file:';
+/*@@AUTH_CORE_BEGIN*/
+/* ============================================================================
+   Resenha — núcleo de login e erros (FONTE ÚNICA)
+   Este arquivo é injetado por `node tools/sync-auth.js` no app (docs/app/index.html)
+   e na landing (docs/index.html), entre os marcadores AUTH_CORE_BEGIN e AUTH_CORE_END.
+   NÃO edite o trecho dentro dos HTMLs: edite aqui e rode o script.
+   Tudo em português simples. Nenhum erro passa em silêncio: vai para a tela e para o "Registro de erros".
+   ============================================================================ */
+const RA=(()=>{
+const D=document;
+const LSg=k=>{try{return localStorage.getItem(k)}catch(e){return null}},LSs=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}};
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VER=()=>{const m=D.querySelector('meta[name="app-version"]');return m?m.content:''};
+
+/* ---------- ícones (SVG) ---------- */
+const IC={mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+ eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',eyeoff:'<path d="M3 3l18 18"/><path d="M10.6 6.1A10 10 0 0 1 12 6c6 0 10 6 10 6a17 17 0 0 1-3.2 3.9M6.6 6.7C3.7 8.5 2 12 2 12s4 7 10 7c1.6 0 3-.4 4.2-1"/>',
+ cloud:'<path d="M7 18a4 4 0 0 1-.5-8 6 6 0 0 1 11.5 1.5A3.5 3.5 0 0 1 17.5 18z"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+ shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/>',phone:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+ tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+ alert:'<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>',check:'<path d="m5 12 5 5 9-10"/>',key:'<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M16 7l3 3"/>',
+ chat:'<path d="M4 5h16v11H9l-5 4z"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5M16 5a3.5 3.5 0 0 1 0 7M18 14.5c2.5.6 4 2.2 4 5.5"/>',
+ copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>',refresh:'<path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v4.5h-4.5"/>',
+ out:'<path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M16 8l4 4-4 4M20 12H9"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>'};
+const icon=(n,s)=>'<svg class="lg-i" width="'+(s||20)+'" height="'+(s||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(IC[n]||'')+'</svg>';
+
+/* ---------- 1. tradução dos erros: [título, o que houve, o que fazer] ---------- */
+const BADKEY=['Configuração inválida','A chave do Firebase (apiKey) está errada.','Quem administra o site deve conferir o bloco #fb-config (FIREBASE.md, passo 7).'];
+const BADCRED=['E-mail ou senha incorretos','Não encontramos uma conta com esse e-mail e essa senha.','Confira os dois campos. Se esqueceu a senha, toque em “Esqueci a senha”. Se ainda não tem conta, vá em “Criar conta”.'];
+const BADLINK=['Link de retorno inválido','O Firebase recusou o endereço de retorno do e-mail.','Quem administra deve conferir os domínios autorizados no Firebase (Authentication → Configurações).'];
+const BADCODE=['Link vencido ou já usado','O link do e-mail não vale mais.','Peça um novo e-mail e use o link mais recente.'];
+const TXT={
+'auth/invalid-email':['E-mail inválido','O endereço digitado não parece um e-mail.','Confira se tem @ e o final (.com). Exemplo: voce@exemplo.com'],
+'auth/missing-email':['Falta o e-mail','Você não digitou o e-mail.','Digite o e-mail e tente de novo.'],
+'auth/missing-password':['Falta a senha','Você não digitou a senha.','Digite a senha e tente de novo.'],
+'auth/user-not-found':['Conta não encontrada','Não existe conta com esse e-mail.','Confira o e-mail ou toque em “Criar conta”.'],
+'auth/wrong-password':['Senha incorreta','A senha não confere.','Tente de novo ou toque em “Esqueci a senha”.'],
+'auth/invalid-credential':BADCRED,'auth/invalid-login-credentials':BADCRED,'auth/invalid-password':BADCRED,
+'auth/email-already-in-use':['E-mail já cadastrado','Já existe uma conta com esse e-mail.','Toque em “Entrar”. Se esqueceu a senha, use “Esqueci a senha”.'],
+'auth/weak-password':['Senha fraca','A senha precisa ter pelo menos 6 caracteres.','Use letras, números e um símbolo.'],
+'auth/user-disabled':['Conta desativada','Esta conta foi desativada.','Fale com quem administra o Resenha.'],
+'auth/requires-recent-login':['Entre de novo','Por segurança, essa ação pede um login recente.','Saia da conta, entre de novo e repita a ação.'],
+'auth/unauthorized-domain':['Endereço não autorizado','Este endereço do site não está autorizado no Firebase.','Quem administra deve adicionar este domínio em Authentication → Configurações → Domínios autorizados.'],
+'auth/network-request-failed':['Sem conexão','Não consegui falar com o servidor.','Confira a internet (e se algum bloqueador ou VPN está ativo) e tente de novo.'],
+'auth/too-many-requests':['Muitas tentativas','O Firebase bloqueou por um tempo, por excesso de tentativas.','Espere alguns minutos e tente de novo. Se esqueceu a senha, use “Esqueci a senha”.'],
+'auth/operation-not-allowed':['Login por e-mail desligado','O login por e-mail e senha não está ligado no Firebase.','Quem administra deve ligar em Authentication → Método de login → E-mail/senha.'],
+'auth/admin-restricted-operation':['Cadastro desativado','Neste momento não é possível criar contas novas.','Tente mais tarde ou fale com quem administra.'],
+'auth/invalid-api-key':BADKEY,'auth/api-key-not-valid.-please-pass-a-valid-api-key.':BADKEY,'auth/invalid-app-credential':BADKEY,
+'auth/user-token-expired':['Sessão expirada','Sua sessão acabou.','Entre de novo.'],'auth/invalid-user-token':['Sessão inválida','Sua sessão não vale mais.','Entre de novo.'],
+'auth/internal-error':['Erro interno do Firebase','O Firebase falhou ao processar o pedido.','Tente de novo em instantes.'],
+'auth/quota-exceeded':['Limite do Firebase atingido','O limite de uso (ou de e-mails) do dia foi atingido.','Tente de novo mais tarde.'],
+'auth/web-storage-unsupported':['Navegador sem armazenamento','O navegador está bloqueando o armazenamento que o login precisa.','Saia do modo privado ou libere cookies e dados do site.'],
+'auth/captcha-check-failed':['Verificação falhou','A verificação de segurança não passou.','Recarregue a página e tente de novo.'],
+'auth/unauthorized-continue-uri':BADLINK,'auth/invalid-continue-uri':BADLINK,'auth/missing-continue-uri':BADLINK,
+'auth/expired-action-code':BADCODE,'auth/invalid-action-code':BADCODE,
+'auth/app-deleted':['Firebase encerrado','A conexão com o Firebase foi encerrada.','Recarregue a página.'],
+'permission-denied':['Sem permissão no banco','O Firebase recusou ler ou gravar seus dados (permissão).','Saia e entre de novo. Se continuar, quem administra deve publicar as regras do Firestore (firebase/firestore.rules).'],
+'unavailable':['Banco indisponível','Não consegui falar com o banco de dados agora.','Confira a internet e tente de novo em instantes.'],
+'resource-exhausted':['Limite de uso atingido','A cota gratuita do Firebase acabou por hoje.','Tente de novo amanhã ou avise quem administra.'],
+'deadline-exceeded':['Demorou demais','O banco de dados não respondeu a tempo.','Confira a internet e tente de novo.'],
+'unauthenticated':['Você não está logado','O banco de dados não reconheceu seu login.','Saia e entre de novo.'],
+'failed-precondition':['Banco não preparado','O banco de dados recusou o pedido (falta algum ajuste no Firebase).','Avise quem administra e copie o erro abaixo.'],
+'not-found':['Não encontrado','O Firebase não achou o que foi pedido.','Recarregue a página. Se continuar, copie o erro e avise quem administra.'],
+'already-exists':['Já existe','Esse item já existe.','Escolha outro nome (por exemplo, outro @).'],
+'aborted':['Operação interrompida','O banco cancelou a operação por conflito.','Tente de novo.'],'cancelled':['Operação cancelada','A operação foi cancelada.','Tente de novo.'],
+'internal':['Erro interno do banco','O banco de dados falhou.','Tente de novo em instantes.'],'invalid-argument':['Dado inválido','O banco recusou um dado enviado.','Copie o erro abaixo e avise quem administra.'],
+'app/timeout':['Demorou demais para carregar','O Firebase não respondeu a tempo.','Confira a internet e toque em “Tentar de novo”.'],
+'sdk/load-failed':['Não consegui carregar o Firebase','Os arquivos do Firebase (do Google) não carregaram.','Confira a internet. Bloqueador de anúncios, VPN ou DNS filtrado podem impedir. Toque em “Tentar de novo”.'],
+'config/empty':['Firebase não configurado','O bloco #fb-config está vazio. Sem ele não existe login, e o Resenha exige login.','Quem administra o site deve colar a configuração do Firebase (FIREBASE.md, passo 7).'],
+'config/invalid-json':['Configuração do Firebase inválida','O bloco #fb-config não é um JSON válido.','Use aspas duplas em tudo e sem vírgula sobrando (FIREBASE.md, passo 7).'],
+'config/incomplete':['Configuração do Firebase incompleta','Faltam campos no bloco #fb-config.','Cole o firebaseConfig completo (apiKey, authDomain, projectId, appId). FIREBASE.md, passo 7.'],
+'config/file':['Abra pelo endereço do site','O app não funciona aberto como arquivo (file://).','Abra pelo endereço do site: https://resenhaax.github.io/app/'],
+'app/not-verified':['E-mail ainda não confirmado','Ainda não consta como confirmado.','Abra o link que enviamos (veja também o spam) e toque de novo em “Já confirmei”.'],
+'app/passwords-differ':['Senhas diferentes','As duas senhas não são iguais.','Digite a mesma senha nos dois campos.'],
+'app/js-error':['Erro no aplicativo','Aconteceu um erro inesperado no app.','Se travar, recarregue a página. Copie o erro e avise quem administra.']};
+const NETWORKY=new Set(['auth/network-request-failed','unavailable','app/timeout','sdk/load-failed','deadline-exceeded','auth/internal-error','auth/web-storage-unsupported']);
+
+function norm(e,ctx){
+ let code='',msg='',name='',stack='';
+ if(e&&typeof e=='object'){code=String(e.code||'');msg=String(e.message||e.msg||'');name=String(e.name||'');stack=String(e.stack||'')}
+ else if(e!=null){msg=String(e)}
+ code=code.replace(/^firestore\//,'');
+ if(!code&&(/TypeError/.test(name)&&/fetch|network|load failed/i.test(msg)))code='auth/network-request-failed';
+ const known=TXT[code];
+ const t=known||['Algo deu errado','Não reconheci este erro'+(code?' (código: '+code+')':'')+'.','Toque em “Copiar erro” e envie para quem administra o Resenha.'];
+ const clip=String(stack).split('\n').slice(0,4).join('\n');
+ return {at:new Date().toISOString(),ctx:ctx||'',code:code||'(sem código)',raw:msg,title:t[0],msg:t[1],todo:t[2],known:!!known,stack:/^(Error|TypeError|ReferenceError)/.test(clip)||e instanceof Error?clip:''}}
+const fmt=r=>['Resenha'+(VER()?' v'+VER():'')+' · '+r.at,'Onde: '+(r.ctx||'-'),'Código: '+r.code,'Mensagem: '+(r.raw||'-'),'Resumo: '+r.title+' — '+r.msg,r.stack?'Pilha:\n'+r.stack:'','Página: '+location.origin+location.pathname,'Navegador: '+navigator.userAgent].filter(Boolean).join('\n');
+
+/* ---------- 2. registro (últimos 20, só em memória) ---------- */
+const LOG=[],MAXLOG=20,LIS=[];
+const recent={};
+function record(r){LOG.unshift(r);if(LOG.length>MAXLOG)LOG.length=MAXLOG;LIS.forEach(f=>{try{f(LOG)}catch(e){}})}
+function report(e,ctx,opt){
+ opt=opt||{};
+ /* o mesmo erro passando por várias camadas (Firestore → app → tela) entra uma vez só */
+ if(e&&typeof e=='object'&&e.__ra)return e.__ra;
+ const r=norm(e,ctx);record(r);if(e&&typeof e=='object'){try{Object.defineProperty(e,'__ra',{value:r,enumerable:false})}catch(x){}}
+ try{console.warn('[Resenha]',ctx||'',r.code,r.raw)}catch(x){}
+ if(opt.banner!==false){const k=r.code+'|'+String(ctx||'').split(' ')[0],now=Date.now();
+  if(!recent[k]||now-recent[k]>30000){recent[k]=now;banner(r)}}
+ return r}
+async function copyText(t){
+ try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(t);return true}}catch(e){}
+ try{const a=D.createElement('textarea');a.value=t;a.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';D.body.append(a);a.select();const ok=D.execCommand('copy');a.remove();return !!ok}catch(e){return false}}
+
+/* ---------- 3. visual ---------- */
+(function(){if(D.getElementById('ra-css'))return;const s=D.createElement('style');s.id='ra-css';s.textContent=`
+.lg-i{flex:none}.ra-root,.ra-root *,.ra-banner,.ra-banner *,.ra-log,.ra-log *{box-sizing:border-box}
+.lg-card{background:var(--sf,#1b1f2a);border:1px solid var(--bd,#2c3140);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);text-align:left;color:var(--tx,#fff);min-width:0}
+.lg-tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--sf2,#232838);border-radius:12px;padding:4px;gap:4px}
+.lg-tabs button{border:0;background:transparent;color:var(--mu,#9aa3b5);font:inherit;font-weight:600;padding:10px;border-radius:9px;cursor:pointer}
+.lg-tabs button.on{background:var(--bg,#12151d);color:var(--tx,#fff);box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.lg-lead{margin:0;color:var(--mu,#9aa3b5);font-size:13.5px;line-height:1.45}
+.lg-f{display:flex;flex-direction:column;gap:5px}.lg-f label{font-size:12.5px;font-weight:600;color:var(--mu,#9aa3b5)}
+.lg-in{display:flex;align-items:center;gap:8px;border:1px solid var(--bd,#2c3140);background:var(--bg,#12151d);border-radius:12px;padding:0 12px;color:var(--mu,#9aa3b5)}
+.lg-in:focus-within{border-color:var(--ac,#5865f2);color:var(--ac,#5865f2)}
+.lg-in input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--tx,#fff);font:inherit;font-size:16px;padding:13px 0}
+.lg-in button{border:0;background:transparent;color:inherit;cursor:pointer;padding:4px;display:flex}
+.lg-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:2px}.lg-bar i{height:4px;border-radius:2px;background:var(--bd,#2c3140)}
+.lg-hint{font-size:12px;color:var(--mu,#9aa3b5)}
+.lg-go{border:0;border-radius:12px;background:var(--ac,#5865f2);color:var(--act,#fff);font:inherit;font-weight:700;font-size:16px;padding:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
+.lg-go:disabled{opacity:.6;cursor:default}.lg-link{border:0;background:transparent;color:var(--tx,#fff);text-decoration:underline;text-underline-offset:3px;font:inherit;font-size:13.5px;cursor:pointer;padding:6px;align-self:center;text-align:center;display:inline-flex;align-items:center;gap:6px}
+.lg-link:disabled{opacity:.6;cursor:default}
+.lg-ghost{border:1px solid var(--bd,#2c3140);background:transparent;color:var(--tx,#fff);border-radius:12px;font:inherit;padding:12px;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:center;gap:8px}
+.lg-ghost:disabled{opacity:.6;cursor:default}
+.ra-err{display:flex;flex-direction:column;gap:6px;background:color-mix(in srgb,#e55050 12%,transparent);border:1px solid color-mix(in srgb,#e55050 45%,transparent);border-radius:12px;padding:11px 12px;font-size:13.5px;line-height:1.4;color:var(--tx,#fff);min-width:0}
+.ra-err[hidden]{display:none}
+.ra-eh{display:flex;align-items:center;gap:8px;color:#ff6b6b;font-size:14.5px}.ra-eh b{min-width:0;overflow-wrap:anywhere}
+.ra-err p{margin:0;overflow-wrap:anywhere}.ra-todo{color:var(--mu,#9aa3b5)}
+.ra-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+.ra-mini{border:1px solid var(--bd,#2c3140);background:var(--bg,#12151d);color:var(--tx,#fff);border-radius:9px;font:inherit;font-size:13px;font-weight:600;padding:7px 11px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.ra-mini:disabled{opacity:.6;cursor:default}
+.ra-err details{font-size:12.5px;color:var(--mu,#9aa3b5)}.ra-err summary{cursor:pointer;padding:3px 0}
+.ra-err pre{margin:6px 0 0;padding:8px;border-radius:8px;background:var(--bg,#12151d);color:var(--tx,#fff);font:12px/1.4 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:170px;overflow:auto}
+.ra-ok{display:flex;gap:8px;align-items:flex-start;background:color-mix(in srgb,#3ba55d 14%,transparent);border:1px solid color-mix(in srgb,#3ba55d 45%,transparent);color:var(--tx,#fff);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.4}
+.ra-ok[hidden]{display:none}.ra-ok svg{color:#3ba55d;margin-top:1px}
+.ra-ic{width:56px;height:56px;border-radius:50%;margin:2px auto 0;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--ac,#5865f2) 18%,transparent);color:var(--ac,#5865f2)}
+.ra-v{display:flex;flex-direction:column;gap:12px;text-align:center}.ra-v h2{margin:0;font-size:21px}.ra-v p{margin:0;color:var(--mu,#9aa3b5);font-size:14px;line-height:1.45}
+.ra-mail{color:var(--tx,#fff)!important;font-size:15px!important;overflow-wrap:anywhere}.ra-spam{background:var(--sf2,#232838);border-radius:12px;padding:10px 12px}
+.ra-banner{position:fixed;left:0;right:0;bottom:calc(var(--ra-bottom,12px) + env(safe-area-inset-bottom,0px));z-index:2147483000;display:flex;justify-content:center;padding:0 10px;pointer-events:none}
+.ra-banner>div{pointer-events:auto;width:100%;max-width:520px;max-height:55vh;overflow:auto;position:relative;background:var(--sf,#1b1f2a);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.45)}
+.ra-bx{position:absolute;right:6px;top:6px;border:0;background:transparent;color:var(--mu,#9aa3b5);cursor:pointer;padding:6px;display:flex;z-index:1}
+.ra-log{display:flex;flex-direction:column;gap:10px}.ra-log .it{border:1px solid var(--bd,#2c3140);border-radius:12px;padding:10px 12px;font-size:13px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.ra-log .it b{overflow-wrap:anywhere}.ra-log .it small{color:var(--mu,#9aa3b5);overflow-wrap:anywhere}
+.ra-log pre{margin:4px 0 0;padding:8px;border-radius:8px;background:var(--bg,#12151d);font:12px/1.4 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:150px;overflow:auto}
+.ra-log .empty{color:var(--mu,#9aa3b5);text-align:center;padding:18px 6px}`;D.head.append(s)})();
+
+/* caixa de erro visível: mensagem + o que fazer + detalhes técnicos + copiar (+ tentar de novo) */
+function errBox(){
+ const el=D.createElement('div');el.className='ra-err';el.setAttribute('role','alert');el.hidden=true;
+ el.innerHTML='<div class="ra-eh">'+icon('alert',18)+'<b data-k="t"></b></div><p data-k="m"></p><p class="ra-todo" data-k="d"></p>'+
+  '<div class="ra-acts"><button type="button" class="ra-mini" data-k="rt" hidden>'+icon('refresh',15)+'Tentar de novo</button><button type="button" class="ra-mini" data-k="cp">'+icon('copy',15)+'Copiar erro</button></div>'+
+  '<details><summary>Ver detalhes técnicos</summary><pre data-k="w"></pre></details>';
+ const g=k=>el.querySelector('[data-k="'+k+'"]');let cur=null;
+ g('cp').onclick=async()=>{const ok=await copyText(cur?fmt(cur):'');const b=g('cp');b.innerHTML=icon(ok?'check':'copy',15)+(ok?'Copiado':'Não consegui copiar');setTimeout(()=>{b.innerHTML=icon('copy',15)+'Copiar erro'},1800)};
+ return{el,
+  show(e,ctx,opt){opt=opt||{};const r=(e&&e.at&&e.title)?e:report(e,ctx,{banner:false});cur=r;
+   g('t').textContent=r.title;g('m').textContent=r.msg;g('d').textContent=r.todo;g('w').textContent=r.code+(r.raw?'\n'+r.raw:'')+(r.ctx?'\n(onde: '+r.ctx+')':'');
+   const rt=g('rt');rt.hidden=!(opt.retry&&(opt.force||NETWORKY.has(r.code)));
+   rt.onclick=()=>{rt.disabled=true;Promise.resolve().then(opt.retry).finally(()=>{rt.disabled=false})};
+   el.hidden=false;try{el.scrollIntoView({block:'nearest'})}catch(x){}return r},
+  hide(){el.hidden=true;cur=null}}}
+
+/* faixa fixa no topo para erros que acontecem "por trás" (nuvem, rede) */
+function banner(r){
+ let b=D.getElementById('ra-banner');if(!b){b=D.createElement('div');b.id='ra-banner';b.className='ra-banner';b.innerHTML='<div></div>';(D.body||D.documentElement).append(b)}
+ const box=errBox(),host=b.firstChild;host.innerHTML='';const x=D.createElement('button');x.type='button';x.className='ra-bx';x.setAttribute('aria-label','Fechar');x.innerHTML=icon('x',18);x.onclick=()=>b.remove();
+ host.append(x,box.el);box.show(r)}
+
+/* ---------- 4. configuração e carregamento do Firebase (com tempo limite) ---------- */
+function cfg(){
+ const el=D.getElementById('fb-config');
+ if(location.protocol=='file:')return{cfg:null,problem:{code:'config/file',message:'protocolo file://'}};
+ const t=el?el.textContent.trim():'';
+ if(!t)return{cfg:null,problem:{code:'config/empty',message:'#fb-config vazio'}};
+ let c;try{c=JSON.parse(t)}catch(e){return{cfg:null,problem:{code:'config/invalid-json',message:String(e.message||e)}}}
+ const need=['apiKey','authDomain','projectId','appId'],miss=need.filter(k=>!c||typeof c[k]!='string'||!c[k].trim()||/^(COLE|@@|\.\.\.)/i.test(c[k].trim()));
+ if(miss.length)return{cfg:null,problem:{code:'config/incomplete',message:'faltando ou sem preencher: '+miss.join(', ')}};
+ return{cfg:c,problem:null}}
+const SDKB='https://www.gstatic.com/firebasejs/10.12.5/';
+const loadJs=u=>new Promise((ok,no)=>{const s=D.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{s.remove();no({code:'sdk/load-failed',message:'não carregou '+u})};D.head.append(s)});
+/* devolve {ok:1,au,fs,user} ou {ok:0,err}. Nunca fica pendurado: passa de "ms" vira erro app/timeout */
+function boot(c,o){
+ o=o||{};const ms=o.timeout||10000,wantFs=o.firestore!==false;let tm;
+ const work=(async()=>{
+  if(!(window.firebase&&firebase.app))await loadJs(SDKB+'firebase-app-compat.js');
+  const need=[];if(!(firebase.auth))need.push(loadJs(SDKB+'firebase-auth-compat.js'));if(wantFs&&!firebase.firestore)need.push(loadJs(SDKB+'firebase-firestore-compat.js'));
+  await Promise.all(need);
+  const k={...c};delete k.salvarChat;
+  if(!firebase.apps.length)firebase.initializeApp(k);
+  const au=firebase.auth();try{au.languageCode='pt-BR'}catch(e){}
+  const fs=wantFs?watch(firebase.firestore()):null;
+  const user=await new Promise((ok,no)=>{const off=au.onAuthStateChanged(x=>{off();ok(x)},e=>{off();no(e)})});
+  return{au,fs,user}})();
+ const timer=new Promise((_,no)=>{tm=setTimeout(()=>no({code:'app/timeout',message:'sem resposta em '+Math.round(ms/1000)+' s'}),ms)});
+ return Promise.race([work,timer]).then(r=>{clearTimeout(tm);return{ok:1,...r}},e=>{clearTimeout(tm);work.catch(()=>{});report(e,'carregar Firebase',{banner:false});return{ok:0,err:e}})}
+
+/* Firestore vigiado: qualquer erro de leitura/gravação/escuta vira aviso na tela e entra no registro (o app continua recebendo o mesmo erro) */
+function watch(fs){
+ const tap=(p,c)=>{if(p&&typeof p.then=='function')p.then(null,e=>report(e,c));return p};
+ const SUB=['doc','collection','orderBy','limit','where','startAfter','endBefore'],ACT=['set','update','delete','get','add'];
+ const wrap=(o,path)=>(!o||typeof o!='object')?o:new Proxy(o,{get(t,k){const v=t[k];if(typeof v!='function')return v;
+  if(ACT.includes(k))return(...a)=>tap(v.apply(t,a),'firestore:'+k+' '+path);
+  if(k=='onSnapshot')return(...a)=>{a=[...a];const fi=a.findIndex(x=>typeof x=='function'),oe=e=>report(e,'firestore:escuta '+path);
+   if(fi>=0&&typeof a[fi+1]!='function')a.splice(fi+1,0,oe);else if(fi<0&&a[0]&&typeof a[0]=='object'&&!a[0].error)a[0]={...a[0],error:oe};return v.apply(t,a)};
+  if(SUB.includes(k))return(...a)=>wrap(v.apply(t,a),typeof a[0]=='string'?(path?path+'/':'')+a[0]:path);
+  return v.bind(t)}});
+ return wrap(fs,'')}
+
+/* ---------- 5. espera de 60 s entre envios de e-mail (continua valendo se recarregar a página) ---------- */
+const CDS=60,MEM={};
+const hk=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return 'ra_cd_'+(h>>>0).toString(36)};
+const cdLeft=k=>{const t=Math.max(+LSg(hk(k))||0,MEM[k]||0);return Math.max(0,Math.ceil((t+CDS*1000-Date.now())/1000))};
+const cdStart=k=>{const t=Date.now();MEM[k]=t;LSs(hk(k),String(t))};
+/* liga o botão ao relógio: mostra "Reenviar e-mail (45 s)" e só libera quando zera */
+function coolBtn(btn,key,label,ico){
+ let iv=0,seen=0;const born=Date.now();
+ /* o botão pode ainda não estar na página quando é ligado: só para de vez depois de já ter sido visto e sumir */
+ const paint=()=>{if(btn.isConnected)seen=1;else if(seen||Date.now()-born>5000){clearInterval(iv);iv=0;return}const s=cdLeft(key);
+  if(s>0){btn.disabled=true;btn.innerHTML=icon('refresh',16)+label+' ('+s+' s)'}else{btn.disabled=btn.dataset.busy=='1';btn.innerHTML=icon(ico||'refresh',16)+label;clearInterval(iv);iv=0}};
+ const arm=()=>{paint();if(!iv&&cdLeft(key)>0)iv=setInterval(paint,500)};arm();
+ return{arm,busy(b){btn.dataset.busy=b?'1':'';if(b)btn.disabled=true;else paint()}}}
+
+/* ---------- 6. telas: Confirme seu e-mail / E-mail enviado ---------- */
+function verifyView(o){ /* o:{au,user,sendErr,onDone,onLeave} */
+ const w=D.createElement('div');w.className='ra-v';const user=o.user,mail=user.email||'';
+ w.innerHTML='<div class="ra-ic">'+icon('mail',28)+'</div><h2>Confirme seu e-mail</h2><p>Enviamos um link de confirmação para:</p><p class="ra-mail"><b data-k="mail"></b></p>'+
+  '<p class="ra-spam"><b>Não chegou?</b> Olhe a caixa de <b>spam</b> (lixo eletrônico) e a aba Promoções. Pode levar alguns minutos.</p>'+
+  '<div class="ra-ok" data-k="ok" hidden>'+icon('check',18)+'<span data-k="okt"></span></div>'+
+  '<button class="lg-go" type="button" data-k="done">'+icon('check',18)+'Já confirmei</button>'+
+  '<button class="lg-ghost" type="button" data-k="re"></button>'+
+  '<button class="lg-link" type="button" data-k="out">'+icon('out',16)+' Usar outro e-mail / sair</button>';
+ const g=k=>w.querySelector('[data-k="'+k+'"]'),box=errBox();g('mail').textContent=mail;g('ok').after(box.el);
+ const ck='v:'+user.uid,cb=coolBtn(g('re'),ck,'Reenviar e-mail');let busy=0,dead=0;
+ const okMsg=t=>{g('okt').textContent=t;g('ok').hidden=!t};
+ if(o.sendErr)box.show(o.sendErr,'enviar e-mail de confirmação',{retry:null});else if(cdLeft(ck)>0)okMsg('E-mail enviado. Confira sua caixa de entrada e o spam.');
+ const check=async(silent)=>{if(busy||dead)return;busy=1;if(!silent){g('done').disabled=true;box.hide();okMsg('')}
+  try{await user.reload();const u=o.au.currentUser||user;
+   if(u.emailVerified){dead=1;try{await u.getIdToken(true)}catch(e){report(e,'atualizar sessão',{banner:false})}await o.onDone(u)}
+   else if(!silent)box.show({code:'app/not-verified'},'já confirmei')}
+  catch(e){if(!silent||!w._warned){w._warned=1;box.show(e,'checar confirmação',{retry:()=>check(false)})}}
+  busy=0;if(!dead)g('done').disabled=false};
+ g('done').onclick=()=>check(false);
+ g('re').onclick=async()=>{if(cdLeft(ck)>0)return;cb.busy(1);box.hide();okMsg('');
+  try{await user.sendEmailVerification();cdStart(ck);okMsg('E-mail reenviado para '+mail+'. Veja também o spam.')}
+  catch(e){box.show(e,'reenviar e-mail de confirmação',{retry:null});if(e&&e.code=='auth/too-many-requests')cdStart(ck)}
+  cb.busy(0);cb.arm()};
+ g('out').onclick=async()=>{dead=1;try{await o.au.signOut()}catch(e){report(e,'sair',{banner:false})}o.onLeave&&o.onLeave()};
+ /* confere sozinho a cada 8 s enquanto a tela está aberta */
+ const iv=setInterval(()=>{if(!w.isConnected){clearInterval(iv);return}if(!D.hidden)check(true)},8000);
+ return w}
+
+function resetView(o){ /* o:{au,email,onBack} */
+ const w=D.createElement('div');w.className='ra-v';
+ w.innerHTML='<div class="ra-ic">'+icon('mail',28)+'</div><h2>E-mail enviado</h2><p>Se existir uma conta com este e-mail, enviamos o link para criar uma nova senha:</p><p class="ra-mail"><b data-k="mail"></b></p>'+
+  '<p class="ra-spam"><b>Não chegou?</b> Olhe a caixa de <b>spam</b> (lixo eletrônico) e a aba Promoções. Pode levar alguns minutos.</p>'+
+  '<div class="ra-ok" data-k="ok" hidden>'+icon('check',18)+'<span data-k="okt"></span></div>'+
+  '<button class="lg-ghost" type="button" data-k="re"></button><button class="lg-go" type="button" data-k="back">'+icon('key',18)+'Voltar para entrar</button>';
+ const g=k=>w.querySelector('[data-k="'+k+'"]'),box=errBox();g('mail').textContent=o.email;g('ok').after(box.el);
+ const ck='r:'+o.email.toLowerCase(),cb=coolBtn(g('re'),ck,'Reenviar e-mail');
+ g('re').onclick=async()=>{if(cdLeft(ck)>0)return;cb.busy(1);box.hide();g('ok').hidden=true;
+  try{await o.au.sendPasswordResetEmail(o.email);cdStart(ck);g('okt').textContent='E-mail reenviado para '+o.email+'.';g('ok').hidden=false}
+  catch(e){box.show(e,'reenviar redefinição de senha',{retry:null});if(e&&e.code=='auth/too-many-requests')cdStart(ck)}
+  cb.busy(0);cb.arm()};
+ g('back').onclick=()=>o.onBack&&o.onBack();return w}
+
+/* ao trocar de tela (formulário → confirmação) volta ao topo, para o título não ficar escondido */
+function toTop(el){try{let a=el.parentElement;while(a){if(a.scrollHeight>a.clientHeight+1&&/(auto|scroll)/.test(getComputedStyle(a).overflowY)){a.scrollTop=0}a=a.parentElement}window.scrollTo(0,0)}catch(e){}}
+/* ---------- 7. formulário Entrar / Criar conta (o mesmo no app e na landing) ---------- */
+/* o:{ready:()=>Promise<{ok,au,err}>, retry:()=>Promise, onDone:async(user,isNew)=>{}, tab:'i'|'c'}  — onDone só roda com e-mail CONFIRMADO */
+function authForm(o){
+ let mode=o.tab||'i',busy=0,isNew=0;const w=D.createElement('div');w.className='lg-card ra-root';
+ const EMAIL=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+ function form(){
+  w.innerHTML='<div class="lg-tabs"><button type="button" data-t="i">Entrar</button><button type="button" data-t="c">Criar conta</button></div><p class="lg-lead" data-k="lead"></p>'+
+  '<div class="lg-f"><label>E-mail</label><div class="lg-in">'+icon('mail')+'<input data-k="e" type="email" placeholder="voce@exemplo.com" autocomplete="email" autocapitalize="none" spellcheck="false"></div></div>'+
+  '<div class="lg-f"><label>Senha</label><div class="lg-in">'+icon('lock')+'<input data-k="p" type="password" placeholder="Mínimo 6 caracteres" autocomplete="current-password"><button type="button" data-k="v" aria-label="Mostrar senha">'+icon('eye')+'</button></div>'+
+  '<div data-k="sx" hidden><div class="lg-bar"><i></i><i></i><i></i><i></i></div><span class="lg-hint" data-k="sl">Use letras, números e um símbolo.</span></div></div>'+
+  '<div class="lg-f" data-k="cf" hidden><label>Repita a senha</label><div class="lg-in">'+icon('lock')+'<input data-k="p2" type="password" placeholder="Digite de novo" autocomplete="new-password"></div></div>'+
+  '<div data-k="eb"></div><button class="lg-go" type="button" data-k="go"></button><button class="lg-link" type="button" data-k="r">Esqueci a senha</button>';
+  const g=k=>w.querySelector('[data-k="'+k+'"]'),tabs=[...w.querySelectorAll('[data-t]')],box=errBox();g('eb').append(box.el);
+  const forca=p=>{let s=0;if(p.length>=6)s++;if(p.length>=10)s++;if(/[a-z]/.test(p)&&/[A-Z]/.test(p)||/\d/.test(p)&&/[a-z]/i.test(p))s++;if(/[^\w\s]/.test(p))s++;return p?Math.max(1,s):0};
+  const pinta=()=>{const s=forca(g('p').value),cor=['','#e55050','#e0a030','#7bb83d','#3ba55d'][s];g('sx').querySelectorAll('i').forEach((b,i)=>b.style.background=i<s?cor:'');g('sl').textContent=s?['','Fraca','Média','Boa','Forte'][s]:'Use letras, números e um símbolo.'};
+  const modo=m=>{mode=m;box.hide();tabs.forEach(b=>b.classList.toggle('on',b.dataset.t==m));const c=m=='c';
+   g('cf').hidden=!c;g('sx').hidden=!c;g('p').autocomplete=c?'new-password':'current-password';g('r').hidden=c;
+   g('lead').textContent=c?'Crie sua conta grátis em segundos. Vamos enviar um e-mail para você confirmar o endereço.':'Bem-vindo de volta! Entre para recuperar seu perfil, suas tags e suas preferências.';
+   g('go').innerHTML=c?icon('user')+'Criar minha conta':icon('key')+'Entrar'};
+  tabs.forEach(b=>b.onclick=()=>modo(b.dataset.t));modo(mode);
+  g('p').oninput=pinta;g('v').onclick=()=>{const a=g('p').type=='password';g('p').type=a?'text':'password';g('p2').type=a?'text':'password';g('v').innerHTML=icon(a?'eyeoff':'eye')};
+  const ready=async()=>{const r=await o.ready();if(!r||!r.ok||!r.au)throw (r&&r.err)||{code:'app/timeout'};return r.au};
+  const retry=async()=>{box.hide();const r=await (o.retry?o.retry():o.ready());if(r&&r.ok)box.hide();else box.show((r&&r.err)||{code:'app/timeout'},'carregar Firebase',{retry,force:1})};
+  const run=async(ctx,fn)=>{if(busy)return;const e=g('e').value.trim(),p=g('p').value;box.hide();busy=1;[g('go'),g('r')].forEach(b=>b.disabled=true);
+   try{const au=await ready();await fn(au,e,p)}catch(x){box.show(x,ctx,{retry,force:!!(x&&(x.code=='app/timeout'||x.code=='sdk/load-failed'))})}
+   busy=0;if(w.contains(g('go')))[g('go'),g('r')].forEach(b=>b.disabled=false)};
+  g('go').onclick=()=>run(mode=='c'?'cadastro':'login',async(au,e,p)=>{
+   if(!e)throw{code:'auth/missing-email'};if(!EMAIL.test(e))throw{code:'auth/invalid-email'};if(!p)throw{code:'auth/missing-password'};
+   if(mode=='c'){if(p.length<6)throw{code:'auth/weak-password'};if(p!==g('p2').value)throw{code:'app/passwords-differ'};
+    const r=await au.createUserWithEmailAndPassword(e,p);isNew=1;let se=null;
+    try{await r.user.sendEmailVerification();cdStart('v:'+r.user.uid)}catch(x){se=x;report(x,'cadastro: enviar e-mail de confirmação',{banner:false})}
+    return verify(au,r.user,se)}
+   const r=await au.signInWithEmailAndPassword(e,p);let u=r.user;
+   if(!u.emailVerified){try{await u.reload()}catch(x){report(x,'login: atualizar usuário',{banner:false})}u=au.currentUser||u}
+   if(!u.emailVerified)return verify(au,u,null);
+   await o.onDone(u,false)});
+  g('r').onclick=()=>run('esqueci a senha',async(au,e)=>{if(!e)throw{code:'auth/missing-email'};if(!EMAIL.test(e))throw{code:'auth/invalid-email'};
+   await au.sendPasswordResetEmail(e);cdStart('r:'+e.toLowerCase());w.innerHTML='';w.append(resetView({au,email:e,onBack:()=>{mode='i';form()}}));toTop(w)});
+  w.onkeydown=ev=>{if(ev.key=='Enter'&&ev.target&&ev.target.tagName=='INPUT')g('go').click()}};
+ function verify(au,user,se){w.onkeydown=null;w.innerHTML='';w.append(verifyView({au,user,sendErr:se,onDone:u=>o.onDone(u,isNew),onLeave:()=>{mode='i';form()}}));toTop(w)}
+ form();w.showVerify=(au,user)=>verify(au,user,null);return w}
+
+/* tela cheia de problema (config, rede, timeout): mensagem + detalhes + Tentar de novo */
+function errorCard(err,ctx,retry){
+ const w=D.createElement('div');w.className='lg-card ra-root';const box=errBox();w.append(box.el);
+ box.show(err,ctx);
+ const b=D.createElement('button');b.type='button';b.className='lg-go';b.innerHTML=icon('refresh',18)+'Tentar de novo';b.onclick=()=>{b.disabled=true;Promise.resolve(retry?retry():location.reload()).finally(()=>{b.disabled=false})};w.append(b);return w}
+
+/* painel "Registro de erros" (Configurações → Aplicativo) */
+function logView(){
+ const w=D.createElement('div');w.className='ra-log';
+ const paint=()=>{w.innerHTML='';
+  if(!LOG.length){const e=D.createElement('div');e.className='empty';e.textContent='Nenhum erro registrado nesta sessão.';w.append(e);return}
+  const top=D.createElement('div');top.className='ra-acts';
+  const all=D.createElement('button');all.type='button';all.className='ra-mini';all.innerHTML=icon('copy',15)+'Copiar tudo';
+  all.onclick=async()=>{const ok=await copyText(LOG.map(fmt).join('\n\n----------\n\n'));all.innerHTML=icon(ok?'check':'copy',15)+(ok?'Copiado':'Não consegui copiar');setTimeout(()=>{all.innerHTML=icon('copy',15)+'Copiar tudo'},1800)};
+  const clr=D.createElement('button');clr.type='button';clr.className='ra-mini';clr.innerHTML=icon('x',15)+'Limpar';clr.onclick=()=>{LOG.length=0;paint()};
+  top.append(all,clr);w.append(top);
+  LOG.forEach(r=>{const it=D.createElement('div');it.className='it';
+   it.innerHTML='<b>'+esc(r.title)+'</b><small>'+esc(new Date(r.at).toLocaleString())+' · '+esc(r.ctx||'-')+'</small><span>'+esc(r.msg)+'</span><details><summary>Ver detalhes técnicos</summary><pre>'+esc(fmt(r))+'</pre></details>';w.append(it)})};
+ paint();return w}
+
+/* erros que ninguém tratou: entram no registro (JS) e na tela (se forem do Firebase) */
+addEventListener('unhandledrejection',ev=>{const e=ev.reason;if(!e)return;const c=String(e.code||'');
+ if(/^(auth\/|firestore\/|permission-denied|unavailable|resource-exhausted|deadline-exceeded|unauthenticated|failed-precondition)/.test(c))report(e,'erro sem tratamento');else report(e,'promessa sem tratamento',{banner:false})});
+addEventListener('error',ev=>{if(ev&&ev.message&&!/ResizeObserver/.test(ev.message))report({code:'app/js-error',message:ev.message+(ev.filename?' ('+String(ev.filename).split('/').pop()+':'+ev.lineno+')':'')},'script',{banner:false})});
+
+return{icon,esc,norm,report,banner,errBox,errorCard,authForm,verifyView,resetView,logView,cfg,boot,copyText,
+ log:()=>LOG.slice(),count:()=>LOG.length,onLog:f=>LIS.push(f),cdLeft,cdStart,NETWORKY}})();
+/*@@AUTH_CORE_END*/
+window.RA=RA;
+const CP=HOSTQ?{cfg:{},problem:null}:RA.cfg();
+const CFGJ=CP.cfg||{};
+if(CP.problem)RA.report(CP.problem,'configuração do Firebase',{banner:false});
+const ON=!HOSTQ;
 const bootOk=()=>{try{window.__bootOk&&window.__bootOk()}catch(e){}};
 
 /* ===== 1. MIGRAÇÃO: perfil de versões antigas ganha os campos novos sem perder nada ===== */
@@ -2306,22 +2652,17 @@ function migrateProfile(p){
 window.migrateProfile=migrateProfile;
 
 /* ===== 2. FIREBASE (só carrega se configurado) ===== */
-const SDK='https://www.gstatic.com/firebasejs/10.12.5/';
-const loadJs=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error('sdk '+u));document.head.append(s)});
 let FS=null,AU=null,lastP='',lastM='',lastOk=0,busyP=0;
 const CHAT=!!CFGJ.salvarChat;
 const STUB={doc:()=>({set:()=>Promise.resolve(),update:()=>Promise.resolve(),get:()=>Promise.resolve({exists:false})}),orderBy(){return this},limit(){return this},onSnapshot(){return()=>{}}};
 function attach(u){uid=u.uid;DB={collection:n=>(n=='chat'&&!CHAT)?STUB:FS.collection(n)}}
-const FBREADY=!ON?Promise.resolve(0):Promise.race([
- (async()=>{try{
-   await loadJs(SDK+'firebase-app-compat.js');
-   await Promise.all([loadJs(SDK+'firebase-auth-compat.js'),loadJs(SDK+'firebase-firestore-compat.js')]);
-   const cfg={...CFGJ};delete cfg.salvarChat;
-   if(!firebase.apps.length)firebase.initializeApp(cfg);
-   AU=firebase.auth();FS=firebase.firestore();
-   const u=await new Promise(ok=>{const off=AU.onAuthStateChanged(x=>{off();ok(x)},()=>ok(null))});
-   if(u)attach(u);return 1}catch(e){console.warn('Firebase indisponível: o app segue em modo local',e);return 0}})(),
- sleep(4000).then(()=>0)]);
+/* carrega o Firebase com tempo limite (10 s). Nunca fica "carregando" para sempre: falhou = erro na tela com "Tentar de novo" */
+const makeBoot=()=>{
+ if(HOSTQ)return Promise.resolve({ok:1,host:1});
+ if(CP.problem)return Promise.resolve({ok:0,err:CP.problem});
+ return RA.boot(CP.cfg).then(r=>{if(r.ok){AU=r.au;FS=r.fs;if(r.user&&r.user.emailVerified)attach(r.user)}return r})};
+let BOOT=makeBoot();
+const reboot=()=>(BOOT=makeBoot());
 const ref=p=>FS.doc('data/users/'+uid+'/'+p);
 const PREFK=['rs_vol','mc_memeapi','mc_memeoff','tag_last'];
 
@@ -2329,13 +2670,13 @@ const PREFK=['rs_vol','mc_memeapi','mc_memeoff','tag_last'];
 async function cloudPush(force){
  if(!FS||!uid||typeof S=='undefined'||!S||!S.p||busyP)return;busyP=1;
  try{
-  const q={...S.p};delete q.avatar;q.sv=SV;const pj=JSON.stringify(q);
+  const q={...S.p};if(!(typeof q.avatar=='string'&&q.avatar.length<60000))delete q.avatar;q.sv=SV;const pj=JSON.stringify(q);
   const meta={pid:LSg('mc_id')||'',g:LSg('mc_g')||'[]',sv:SV,prefs:JSON.stringify(Object.fromEntries(PREFK.map(k=>[k,LSg(k)]).filter(x=>x[1]!=null)))};
   const mj=JSON.stringify(meta),w=[];
   if(force||pj!==lastP)w.push(ref('profile').set({p:pj}));
   if(force||mj!==lastM)w.push(ref('meta').set({...meta,at:firebase.firestore.FieldValue.serverTimestamp()}));
   await Promise.all(w);lastP=pj;lastM=mj;lastOk=Date.now()
- }catch(e){console.warn('nuvem',e)}finally{busyP=0}}
+ }catch(e){RA.report(e,'salvar na nuvem')}finally{busyP=0}}
 setInterval(()=>{if(!document.hidden)cloudPush()},8000);
 
 /* aparelho novo: traz o id do aparelho (as tags seguem a conta), as tags assinadas e as preferências. true = recarregou */
@@ -2364,92 +2705,73 @@ async function wipeLocal(){
  try{document.cookie='mc_pc=; max-age=0; path=/'}catch(e){}
  await idbDel();await sleep(1300)}
 
-/* ===== 5. telas de login ===== */
-const ERR={'auth/invalid-email':'E-mail inválido.','auth/user-not-found':'Não existe conta com esse e-mail.','auth/wrong-password':'Senha incorreta.','auth/invalid-credential':'E-mail ou senha incorretos.',
- 'auth/email-already-in-use':'Esse e-mail já tem conta. Use "Entrar".','auth/weak-password':'Senha fraca: use pelo menos 6 caracteres.','auth/network-request-failed':'Sem internet. Tente de novo.',
- 'auth/too-many-requests':'Muitas tentativas. Espere um pouco e tente de novo.','auth/operation-not-allowed':'Login por e-mail/senha não está ligado no Firebase (Authentication → Sign-in method).',
- 'auth/invalid-api-key':'A chave do Firebase (apiKey) está errada.','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'A chave do Firebase (apiKey) está errada.','auth/missing-password':'Digite a senha.','auth/missing-email':'Digite o e-mail.'};
-const errMsg=e=>ERR[e&&e.code]||('Não deu certo ('+((e&&e.code)||'erro')+').');
-/* ===== visual do login (ícones em SVG, abas Entrar/Criar conta, força da senha, seções explicativas) ===== */
-const LGI={mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
- eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',eyeoff:'<path d="M3 3l18 18"/><path d="M10.6 6.1A10 10 0 0 1 12 6c6 0 10 6 10 6a17 17 0 0 1-3.2 3.9M6.6 6.7C3.7 8.5 2 12 2 12s4 7 10 7c1.6 0 3-.4 4.2-1"/>',
- cloud:'<path d="M7 18a4 4 0 0 1-.5-8 6 6 0 0 1 11.5 1.5A3.5 3.5 0 0 1 17.5 18z"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
- shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/>',phone:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
- tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
- alert:'<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>',check:'<path d="m5 12 5 5 9-10"/>',key:'<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M16 7l3 3"/>',
- chat:'<path d="M4 5h16v11H9l-5 4z"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5M16 5a3.5 3.5 0 0 1 0 7M18 14.5c2.5.6 4 2.2 4 5.5"/>'};
-const lgi=(n,s)=>'<svg class="lg-i" width="'+(s||20)+'" height="'+(s||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+LGI[n]+'</svg>';
+/* ===== 5. telas de login (formulário, erros e confirmação de e-mail vêm do núcleo RA) ===== */
+const lgi=RA.icon;
 (function(){if(document.getElementById('lg-css'))return;const s=document.createElement('style');s.id='lg-css';s.textContent=`
+:root{--ra-bottom:84px}
 #fbgate{background:radial-gradient(900px 420px at 50% -80px,color-mix(in srgb,var(--ac) 22%,transparent),transparent 70%),var(--bg)!important;justify-content:flex-start!important;padding:0!important}
 .lg-wrap,.lg-wrap *{box-sizing:border-box}.lg-wrap{width:100%;max-width:440px;margin:0 auto;padding:28px 18px 40px;display:flex;flex-direction:column;gap:22px}
 .lg-hero{text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
 .lg-hero h1{margin:6px 0 0;font-size:28px;letter-spacing:-.5px}.lg-hero p{margin:0;color:var(--mu);font-size:15px;line-height:1.45;max-width:340px}
-.lg-card{background:var(--sf);border:1px solid var(--bd);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);text-align:left}
-.lg-tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--sf2);border-radius:12px;padding:4px;gap:4px}
-.lg-tabs button{border:0;background:transparent;color:var(--mu);font:inherit;font-weight:600;padding:10px;border-radius:9px;cursor:pointer}
-.lg-tabs button.on{background:var(--bg);color:var(--tx);box-shadow:0 1px 4px rgba(0,0,0,.2)}
-.lg-lead{margin:0;color:var(--mu);font-size:13.5px;line-height:1.45}
-.lg-f{display:flex;flex-direction:column;gap:5px}.lg-f label{font-size:12.5px;font-weight:600;color:var(--mu)}
-.lg-in{display:flex;align-items:center;gap:8px;border:1px solid var(--bd);background:var(--bg);border-radius:12px;padding:0 12px;color:var(--mu)}
-.lg-in:focus-within{border-color:var(--ac);color:var(--ac)}
-.lg-in input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--tx);font:inherit;font-size:16px;padding:13px 0}
-.lg-in button{border:0;background:transparent;color:inherit;cursor:pointer;padding:4px;display:flex}
-.lg-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:2px}.lg-bar i{height:4px;border-radius:2px;background:var(--bd)}
-.lg-hint{font-size:12px;color:var(--mu)}
-.lg-err{display:none;align-items:flex-start;gap:8px;background:color-mix(in srgb,#e55050 14%,transparent);color:#e55050;border:1px solid color-mix(in srgb,#e55050 40%,transparent);border-radius:10px;padding:9px 11px;font-size:13px;line-height:1.35}
-.lg-err.on{display:flex}
-.lg-go{border:0;border-radius:12px;background:var(--ac);color:var(--act);font:inherit;font-weight:700;font-size:16px;padding:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
-.lg-go:disabled{opacity:.6}.lg-link{border:0;background:transparent;color:var(--ac);font:inherit;font-size:13.5px;cursor:pointer;padding:4px;align-self:center}
 .lg-or{display:flex;align-items:center;gap:10px;color:var(--mu);font-size:12px}.lg-or:before,.lg-or:after{content:"";flex:1;height:1px;background:var(--bd)}
-.lg-ghost{border:1px solid var(--bd);background:transparent;color:var(--tx);border-radius:12px;font:inherit;padding:12px;cursor:pointer;width:100%}
 .lg-sec{display:flex;flex-direction:column;gap:10px;text-align:left}.lg-sec h2{margin:0;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu)}
 .lg-grid{display:grid;gap:10px}.lg-it{display:flex;gap:12px;background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:13px}
 .lg-ico{flex:none;width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--ac) 18%,transparent);color:var(--ac)}
 .lg-it b{display:block;font-size:14.5px;margin-bottom:2px}.lg-it span{font-size:13px;color:var(--mu);line-height:1.4}
 .lg-n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ac);color:var(--act);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px}
-.lg-foot{text-align:center;font-size:12px;color:var(--mu);line-height:1.5}
-.lg-sheet .lg-card{box-shadow:none;border:0;padding:0;background:transparent}`;document.head.append(s)})();
+.lg-foot{text-align:center;font-size:12px;color:var(--mu);line-height:1.5}`;document.head.append(s)})();
 
-function authForm(onOk){
- let mode='i',busy=0;const w=document.createElement('div');w.className='lg-card';
- w.innerHTML=`<div class="lg-tabs"><button data-t="i" class="on">Entrar</button><button data-t="c">Criar conta</button></div>
- <p class="lg-lead" data-k="lead"></p>
- <div class="lg-f"><label>E-mail</label><div class="lg-in">${lgi('mail')}<input data-k="e" type="email" placeholder="voce@exemplo.com" autocomplete="email" autocapitalize="none" spellcheck="false"></div></div>
- <div class="lg-f"><label>Senha</label><div class="lg-in">${lgi('lock')}<input data-k="p" type="password" placeholder="Mínimo 6 caracteres" autocomplete="current-password"><button type="button" data-k="v" aria-label="Mostrar senha">${lgi('eye')}</button></div>
-  <div data-k="sx" hidden><div class="lg-bar"><i></i><i></i><i></i><i></i></div><span class="lg-hint" data-k="sl">Use letras, números e um símbolo.</span></div></div>
- <div class="lg-f" data-k="cf" hidden><label>Repita a senha</label><div class="lg-in">${lgi('lock')}<input data-k="p2" type="password" placeholder="Digite de novo" autocomplete="new-password"></div></div>
- <div class="lg-err" data-k="m">${lgi('alert',18)}<span data-k="mt"></span></div>
- <button class="lg-go" data-k="go"></button><button class="lg-link" data-k="r" type="button">Esqueci a senha</button>`;
- const g=k=>w.querySelector('[data-k="'+k+'"]'),tabs=[...w.querySelectorAll('[data-t]')];
- const erro=t=>{g('mt').textContent=t||'';g('m').classList.toggle('on',!!t)};
- const forca=p=>{let s=0;if(p.length>=6)s++;if(p.length>=10)s++;if(/[a-z]/.test(p)&&/[A-Z]/.test(p)||/\d/.test(p)&&/[a-z]/i.test(p))s++;if(/[^\w\s]/.test(p))s++;return p?Math.max(1,s):0};
- const pinta=()=>{const s=forca(g('p').value),cor=['','#e55050','#e0a030','#7bb83d','#3ba55d'][s];
-  g('sx').querySelectorAll('i').forEach((b,i)=>b.style.background=i<s?cor:'');g('sl').textContent=s?['','Fraca','Média','Boa','Forte'][s]:'Use letras, números e um símbolo.'};
- const modo=m=>{mode=m;erro('');tabs.forEach(b=>b.classList.toggle('on',b.dataset.t==m));const c=m=='c';
-  g('cf').hidden=!c;g('sx').hidden=!c;g('p').autocomplete=c?'new-password':'current-password';g('r').hidden=c;
-  g('lead').textContent=c?'Crie sua conta grátis em segundos. Seu perfil e suas tags ficam salvos na nuvem.':'Bem-vindo de volta! Entre para recuperar seu perfil, suas tags e suas preferências.';
-  g('go').innerHTML=c?lgi('user')+'Criar minha conta':lgi('key')+'Entrar'};
- tabs.forEach(b=>b.onclick=()=>modo(b.dataset.t));modo('i');
- g('p').oninput=pinta;g('v').onclick=()=>{const o=g('p').type=='password';g('p').type=o?'text':'password';g('v').innerHTML=lgi(o?'eyeoff':'eye')};
- const run=async fn=>{if(busy)return;const e=g('e').value.trim(),p=g('p').value;erro('');busy=1;[g('go'),g('r')].forEach(b=>b.disabled=true);
-  try{await FBREADY;if(!AU)throw {code:'auth/network-request-failed'};await fn(e,p)}catch(x){erro(x&&x.msg?'As senhas não são iguais.':errMsg(x))}
-  busy=0;[g('go'),g('r')].forEach(b=>b.disabled=false)};
- g('go').onclick=()=>run(async(e,p)=>{
-  if(mode=='c'){if(p!==g('p2').value)throw {code:'x',msg:1};const r=await AU.createUserWithEmailAndPassword(e,p);attach(r.user);await onOk(r.user,1)}
-  else{const r=await AU.signInWithEmailAndPassword(e,p);attach(r.user);await onOk(r.user,0)}});
- g('r').onclick=()=>run(async e=>{if(!e)throw {code:'auth/missing-email'};await AU.sendPasswordResetEmail(e);toast('Enviei um e-mail para redefinir a senha.')});
- w.addEventListener('keydown',ev=>{if(ev.key=='Enter')g('go').click()});
- return w}
+/* formulário do núcleo ligado ao Firebase deste app. onDone só roda com e-mail CONFIRMADO */
+const authForm=o=>RA.authForm({ready:()=>BOOT,retry:reboot,...o});
 
-/* tela de entrada: aparece só em aparelho SEM perfil salvo e SEM conta */
-function gate(done){
- if(document.getElementById('fbgate'))return;
+/* moldura das telas de entrada (tela cheia) */
+function shell(){
+ const old=document.getElementById('fbgate');if(old)old.remove();
  const o=document.createElement('div');o.id='fbgate';o.style.cssText='position:fixed;inset:0;z-index:60;background:var(--bg);color:var(--tx);overflow:auto';
  let lg='';try{lg=logo(64)}catch(e){}
+ const box=document.createElement('div');box.className='lg-wrap';
+ box.innerHTML='<div class="lg-hero">'+lg+'<h1>Resenha</h1><p>Chat e calls de voz para quem joga Minecraft: converse, chame a galera e fale por proximidade.</p></div><div data-k="form"></div>';
+ o.append(box);document.body.append(o);bootOk();
+ return{o,box,form:box.querySelector('[data-k="form"]')}}
+
+/* falha ao iniciar (Firebase não carregou, tempo esgotado, #fb-config vazio ou inválido): erro na tela, nunca tela travada */
+function blockScreen(err){
+ const{form}=shell();
+ const retry=async()=>{if(err&&/^config\//.test(err.code||'')){location.reload();return}
+  const r=await reboot();if(r.ok){location.reload();return}blockScreen(r.err)};
+ form.append(RA.errorCard(err,'iniciar o app',retry))}
+
+/* conta criada mas e-mail ainda não confirmado */
+function verifyGate(user){
+ const{form}=shell(),c=document.createElement('div');c.className='lg-card ra-root';
+ c.append(RA.verifyView({au:AU,user,onDone:async u=>{attach(u);await sleep(200);location.reload()},onLeave:()=>location.reload()}));
+ form.append(c)}
+
+/* porteiro: true = pode abrir o app; false = já mostrou a tela certa (erro, confirmação de e-mail) */
+async function guard(){
+ if(HOSTQ)return true;
+ const b=await BOOT;
+ if(!b.ok){blockScreen(b.err);return false}
+ let u=AU.currentUser;
+  if(u&&!u.emailVerified){
+   try{await u.reload()}catch(e){RA.report(e,'atualizar usuário',{banner:false})}
+   u=AU.currentUser;
+   if(u&&!u.emailVerified){verifyGate(u);return false}
+   if(u){try{await u.getIdToken(true)}catch(e){RA.report(e,'atualizar sessão',{banner:false})}}}
+  if(!u){gate();return false}
+  attach(u);
+  const dono=localStorage.getItem('mc_owner');localStorage.setItem('mc_owner',u.uid);
+  if(dono&&dono!==u.uid){await wipeLocal();location.reload();return false}
+  AU.onAuthStateChanged(x=>{if(!x||x.uid!==u.uid)location.reload()});
+  return true}
+ 
+/* tela de entrada: aparece só em aparelho SEM perfil salvo e SEM conta */
+function gate(){
+ if(document.getElementById('fbgate'))return;
+ const{form}=shell();
  const it=(i,t,d)=>`<div class="lg-it"><div class="lg-ico">${lgi(i)}</div><div><b>${t}</b><span>${d}</span></div></div>`;
  const st=(n,t,d)=>`<div class="lg-it"><div class="lg-n">${n}</div><div><b>${t}</b><span>${d}</span></div></div>`;
- const box=document.createElement('div');box.className='lg-wrap';
- box.innerHTML=`<div class="lg-hero">${lg}<h1>Resenha</h1><p>Chat e calls de voz para quem joga Minecraft: converse, chame a galera e fale por proximidade.</p></div><div data-k="form"></div>
+ form.insertAdjacentHTML('afterend',`
  <div class="lg-sec"><h2>Por que criar uma conta</h2><div class="lg-grid">
   ${it('cloud','Tudo salvo na nuvem','Perfil, @, tema e preferências ficam guardados. Se o app atualizar, nada se perde.')}
   ${it('phone','Seus aparelhos, um só perfil','Entre no celular, no PC ou no navegador com o mesmo e-mail e tudo volta sozinho.')}
@@ -2461,19 +2783,15 @@ function gate(done){
   ${it('users','Presença dos amigos','Veja quem está online e entre na call com um toque.')}</div></div>
  <div class="lg-sec"><h2>Como começar</h2><div class="lg-grid">
   ${st(1,'Crie sua conta','E-mail e uma senha com pelo menos 6 caracteres.')}
-  ${st(2,'Monte seu perfil','Escolha nome, @, jogo e sua tag.')}
-  ${st(3,'Entre na conversa','Chame os amigos e comece uma call.')}</div></div>
+  ${st(2,'Confirme seu e-mail','Enviamos um link. Se não achar, olhe o spam.')}
+  ${st(3,'Monte seu perfil','Escolha nome, @, jogo e sua tag.')}</div></div>
  <div class="lg-sec"><h2>Privacidade</h2><div class="lg-grid">
   ${it('lock','Sua senha é protegida','O login usa o Firebase (Google). A senha não fica visível nem para o Resenha.')}
   ${it('cloud','O chat fica no aparelho','O histórico de mensagens não vai para a nuvem, só o seu perfil e as preferências.')}</div></div>
- <div class="lg-foot">Quer só dar uma olhada? Dá para entrar sem conta, mas o perfil fica apenas neste aparelho.<br>Ao entrar você concorda com as regras.</div>`;
- box.querySelector('[data-k="form"]').append(authForm(async()=>{await sleep(200);location.reload()}));
- const sk=document.createElement('button');sk.className='lg-ghost';sk.textContent='Continuar sem conta';
- sk.onclick=()=>{try{sessionStorage.setItem('mc_skiplogin','1')}catch(e){}o.remove();done()};
- const orr=document.createElement('div');orr.className='lg-or';orr.textContent='ou';
- box.querySelector('[data-k="form"]').append(orr,sk);o.append(box);document.body.append(o)}
+  <div class="lg-foot">É preciso ter conta com e-mail confirmado. Ao entrar você concorda com as regras.</div>`);
+ form.append(authForm({onDone:async user=>{attach(user);await sleep(200);location.reload()}}));}
 
-/* depois de entrar pelo menu (já existe um perfil neste aparelho): decide entre nuvem e aparelho, sem perder nada */
+ /* depois de entrar pelo menu (já existe um perfil neste aparelho): decide entre nuvem e aparelho, sem perder nada */
 async function afterLoginMenu(){
  const pr=await ref('profile').get();let cp=null;
  if(pr.exists){try{cp=JSON.parse(pr.data().p)}catch(e){}}
@@ -2486,7 +2804,7 @@ async function afterLoginMenu(){
  const a=document.createElement('button');a.className='btn pr';a.textContent='Usar @'+cp.user+' (da nuvem)';
  a.onclick=async()=>{a.disabled=true;await wipeLocal();if(!await restoreMeta())go()};
  const b=document.createElement('button');b.className='btn';b.textContent='Manter @'+S.p.user+' (substitui a nuvem)';
- b.onclick=async()=>{b.disabled=true;try{await ref('profile').delete()}catch(e){}await cloudPush(true);go()};
+ b.onclick=async()=>{b.disabled=true;try{await ref('profile').delete()}catch(e){RA.report(e,'apagar perfil da nuvem')}await cloudPush(true);go()};
  w.append(a,b);sheet('Qual perfil manter?',w)}
 
 /* menu: Conta (login) */
@@ -2498,10 +2816,10 @@ function conta(){
   const s=document.createElement('button');s.className='btn pr';s.textContent='Salvar na nuvem agora';
   s.onclick=async()=>{s.disabled=true;await cloudPush(true);s.disabled=false;toast(lastOk?'Salvo na nuvem':'Não consegui salvar agora')};
   const x=document.createElement('button');x.className='btn red';x.textContent='Sair da conta';
-  x.onclick=async()=>{x.disabled=true;await tmo(cloudPush(true),3000);try{await AU.signOut()}catch(e){}location.reload()};
+  x.onclick=async()=>{x.disabled=true;await tmo(cloudPush(true),3000);try{await AU.signOut()}catch(e){RA.report(e,'sair da conta')}location.reload()};
   w.append(st,s,x);sheet('Conta',w);return}
  if(!AU){const m=document.createElement('p');m.className='mu';m.textContent='Conectando ao Firebase… tente de novo em instantes.';w.append(m);sheet('Conta',w);return}
- w.append(authForm(async(user,novo)=>{if(S.p)await afterLoginMenu();else{await sleep(200);location.reload()}}));sheet('Conta',w)}
+ w.append(authForm({onDone:async()=>{attach(AU.currentUser);if(S.p)await afterLoginMenu();else{await sleep(200);location.reload()}}}));sheet('Conta',w)}
 
 /* ===== 6. ligações com o app ===== */
 if(ON){try{if(CFG.menus&&CFG.menus.more&&!CFG.menus.more.some(i=>i.id=='conta'))CFG.menus.more.splice(1,0,{id:'conta',icon:'user',label:'Conta (login)'})}catch(e){}
@@ -2509,28 +2827,260 @@ if(ON){try{if(CFG.menus&&CFG.menus.more&&!CFG.menus.more.some(i=>i.id=='conta'))
  moreAct=function(i){
   if(i&&i.id=='conta'){conta();return}
   /* "Refazer cadastro" com conta: apaga também o perfil da nuvem, senão ele voltaria sozinho */
-  if(i&&i.id=='redo'&&FS&&uid){const a=arguments,t=this;return tmo(ref('profile').delete().catch(()=>{}),3000).then(()=>m2.apply(t,a))}
+  if(i&&i.id=='redo'&&FS&&uid){const a=arguments,t=this;return tmo(ref('profile').delete().catch(e=>RA.report(e,'apagar perfil da nuvem')),3000).then(()=>m2.apply(t,a))}
   return m2.apply(this,arguments)};
  const tutB=tut;
  tut=function(...a){
   if(S.p||HOSTQ)return tutB.apply(this,a);
   const t=this;
   (async()=>{
-   await FBREADY;if(S.p)return;
-   if(uid){try{if(await tmo(restoreMeta(),4000))return}catch(e){}return tutB.apply(t,a)}
-   let skip=0;try{skip=sessionStorage.getItem('mc_skiplogin')}catch(e){}
-   if(skip||!AU||await hasLocal())return tutB.apply(t,a);
-   gate(()=>tutB.apply(t,a))})()}}
+   if(!await guard())return;if(S.p)return;
+   if(uid){
+    /* conta que já tem perfil: traz da nuvem, sem refazer o cadastro. Se a leitura falhar, mostra o erro (nunca recria por cima) */
+    try{const pr=await tmo(ref('profile').get(),8000);if(!pr)throw Object.assign(new Error('Tempo esgotado ao ler o perfil'),{code:'app/timeout'});
+     const cp=pr.exists?JSON.parse(pr.data().p):null;
+     if(cp&&cp.user){S.p=migrateProfile(cp);save();await sleep(900);try{window.mirrorNow&&window.mirrorNow()}catch(e){}if(!await restoreMeta())location.reload();return}
+    }catch(e){const local=await hasLocal();RA.report(e,'restaurar perfil da conta',{banner:!!local});if(local)return tutB.apply(t,a);blockScreen(e);return}
+    try{if(await tmo(restoreMeta(),4000))return}catch(e){RA.report(e,'restaurar dados da conta')}return tutB.apply(t,a)}
+      })()}}
 
-/* migra o perfil e (com Firebase) espera a conta carregar antes de ligar o app */
+/* migra o perfil e espera o porteiro (Firebase carregado + e-mail confirmado) antes de ligar o app */
 const st1=start;
 start=function(...a){
  const t=this,mig=()=>{try{if(S.p)migrateProfile(S.p)}catch(e){}};
  mig();
- if(!ON){const r=st1.apply(t,a);bootOk();return r}
- FBREADY.then(()=>{mig();st1.apply(t,a);bootOk();setTimeout(()=>cloudPush(true),3000)})};
-if(!ON)setTimeout(bootOk,3000);
-window.FBX={on:ON,ready:FBREADY,push:cloudPush,sv:SV};
+ if(HOSTQ){const r=st1.apply(t,a);bootOk();return r}
+ guard().then(ok=>{if(!ok)return;mig();st1.apply(t,a);bootOk();setTimeout(()=>cloudPush(true),3000)})};
+window.FBX={on:ON,get ready(){return BOOT},push:cloudPush,sv:SV};
+})();
+</script>
+<style>
+/* @@CSS_V25 */
+*{-webkit-tap-highlight-color:transparent}button{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+@media(hover:none){.btn:active,.ib:active,.pill:active,.tgb:active{transform:none;opacity:.7}}
+.cbtn:active{opacity:.7}
+button:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+.hh{background:#000!important}
+.stk{display:inline-flex;vertical-align:middle}.stk img{width:24px;height:24px;border-radius:50%;object-fit:cover;border:2px solid var(--bg);margin-left:-8px}.stk img:first-child{margin-left:0}
+#on25{display:flex;align-items:center;gap:6px;background:var(--sf);border:1px solid var(--bd);border-radius:99px;padding:3px 10px 3px 4px;color:var(--tx);font:600 13px system-ui}
+#cbar .stk{margin-left:auto}#cbar .stk img{border-color:#5865f2}
+body.nochat #pcs [data-a=mc],body.nochat #pcs [data-a=pm],body.nochat .rail25 .mcx{display:none!important}
+.b25{border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:12px;padding:11px 18px;font:600 14px system-ui}.b25.pri{background:var(--tx);color:var(--bg);border-color:var(--tx)}.b25.no{background:#e5484d;color:#fff;border-color:#e5484d}
+#ask25{position:fixed;inset:0;z-index:80;background:#0009;display:grid;place-items:center;padding:16px}
+#ask25 .box{background:var(--bg);color:var(--tx);border-radius:20px;padding:22px;max-width:420px;width:100%;display:grid;gap:18px}
+#ask25 label{display:flex;gap:14px;align-items:center;justify-content:space-between}#ask25 small{display:block;color:var(--mu)}
+.sw25{appearance:none;flex:none;width:42px;height:24px;border-radius:99px;background:var(--bd);position:relative;cursor:pointer}.sw25::after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:3px;left:3px}.sw25:checked{background:#3b82f6}.sw25:checked::after{left:21px}
+#cfg25{--side:#f5f5f5;position:fixed;inset:0;z-index:60;display:flex;background:var(--side);color:var(--tx)}
+:root[data-theme=dark] #cfg25{--side:#111}
+#cfg25 nav{width:270px;flex:none;padding:calc(10px + env(safe-area-inset-top)) 10px;overflow:auto;display:flex;flex-direction:column;gap:4px}
+#cfg25 .bk25{align-self:flex-start;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:12px;padding:8px 14px;font:600 14px system-ui;margin-bottom:16px;flex:none}
+#cfg25 .it{display:flex;align-items:center;gap:12px;background:none;border:1px solid transparent;border-radius:12px;padding:11px 12px;color:var(--mu);font:500 14px system-ui;text-align:left}#cfg25 .it.sub{padding-left:38px}#cfg25 .it em{margin-left:auto;font-style:normal}#cfg25 .it.on{background:var(--bg);border-color:var(--bd);color:var(--tx);box-shadow:0 1px 3px #0001}
+#cfg25 main{flex:1;min-width:0;overflow:auto;background:var(--bg);margin-top:8px;border-radius:18px 0 0 0;border:1px solid var(--bd);padding:26px clamp(16px,4vw,40px) 40px}
+#cfg25 .mob{display:none}
+.bc{font-size:13px;color:var(--mu)}.bc b{color:var(--tx);font-weight:500}
+#cfg25 h1{font-size:30px;margin:30px 0 34px;letter-spacing:-.02em}#cfg25 h3{font-size:21px;margin:22px 0 4px}.d25{color:var(--mu);margin-bottom:8px}.ct25{max-width:720px}
+.temas{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px;margin:18px 0 28px}.temas button{background:none;border:0;color:var(--tx);text-align:left;padding:0;font:inherit}.temas span{display:block;border:2px solid var(--bd);border-radius:14px;overflow:hidden;line-height:0;margin-bottom:10px}.temas svg{width:100%}.temas .on span{border-color:#1a73e8}
+.ln25{display:flex;width:100%;align-items:center;justify-content:space-between;gap:16px;background:none;border:0;border-bottom:1px solid var(--bd);color:var(--tx);padding:15px 2px;font:inherit;text-align:left}.ln25 small{display:block;color:var(--mu);overflow-wrap:anywhere}.ln25 i{font-style:normal;color:var(--mu)}
+.ln25 .sw{flex:none;width:42px;height:24px;border-radius:99px;background:var(--bd);position:relative}.ln25 .sw::after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:3px;left:3px}.ln25 .sw.on{background:#3b82f6}.ln25 .sw.on::after{left:21px}
+.cf25{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}.cf25 span{width:100%}
+@media(max-width:720px){#cfg25 nav{width:100%}#cfg25 main{display:none;margin:0;border-radius:0;border:0;padding-top:calc(12px + env(safe-area-inset-top))}#cfg25.det nav{display:none}#cfg25.det main{display:block}#cfg25 .mob{display:inline-block}}
+#ring25{position:fixed;inset:0;z-index:90;background:#000d;display:grid;place-items:center;padding:16px;color:#fff}
+#ring25 .box{position:relative;width:min(360px,100%);background:#1c1c1c;border-radius:28px;padding:34px 24px 26px;display:flex;flex-direction:column;align-items:center;gap:8px}
+#ring25 img:not(.who img){width:96px;height:96px;border-radius:50%}#ring25 .who{display:flex;gap:8px;align-items:center;color:#aaa;font-size:13px}#ring25 .stk img{width:28px;height:28px;border-color:#1c1c1c}
+#ring25 button{background:none;border:0;color:#fff;font:600 13px system-ui}#ring25 .min{position:absolute;right:14px;top:14px}
+#ring25 .acts{display:flex;gap:64px;margin-top:22px}#ring25 .acts button{display:grid;gap:8px;justify-items:center}#ring25 i,#top25 .no,#top25 .ok{display:grid;place-items:center;width:62px;height:62px;border-radius:50%}
+#ring25 i.no,#top25 .no{background:#e5484d}#ring25 i.ok,#top25 .ok{background:#30a46c}.no svg{transform:rotate(135deg)}
+#top25{position:fixed;z-index:90;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(420px,calc(100% - 16px));display:flex;align-items:center;gap:8px;background:#161616;color:#fff;border:1px solid #333;border-radius:20px;padding:8px}
+#top25 button{border:0;color:#fff;font:inherit;flex:none}#top25 .info{flex:1;min-width:0;display:flex;gap:10px;align-items:center;background:none;text-align:left;padding:0}#top25 .info>img{width:40px;height:40px;border-radius:50%}#top25 small{display:block;color:#aaa}#top25 .stk img{width:18px;height:18px;border-color:#161616}#top25 .no,#top25 .ok{width:42px;height:42px}
+#call{background:#000!important;color:#f4f4f4;flex-direction:row!important;gap:8px;padding:8px;--sf:#1b1b1b;--sf2:#2a2a2a;--bd:#1b1b1b;--tx:#f4f4f4;--bg:#0b0b0b;--mu:#999;--ac:#f4f4f4;--act:#000}
+body #call{left:0!important;z-index:45}
+.rail25{width:64px;flex:none;background:#151515;border-radius:18px;display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px 0}
+.rail25 button{width:42px;height:42px;border-radius:50%;border:2px solid transparent;background:#282828;color:#ddd;font:600 12px system-ui}.rail25 button.on{border-color:#fff}.rail25 .plus{margin-top:auto;background:#fff;color:#000;font-size:22px}
+.side25{width:220px;flex:none;display:flex;flex-direction:column;gap:8px;overflow:auto}.side25 h2{font-size:18px;padding:8px 4px}
+.side25 section{background:#1b1b1b;border-radius:14px;padding:8px 0}.side25 h4{display:flex;justify-content:space-between;padding:2px 12px 6px;font-size:13px}.side25 h4 button{width:auto!important;padding:0!important}
+.side25 section button,.side25 .m{display:flex;gap:9px;align-items:center;width:100%;background:none;border:0;color:#ccc;font:13px system-ui;padding:8px 12px;text-align:left}.side25 button.on{background:#2e2e2e;color:#fff}
+.side25 .m img{width:24px;height:24px;border-radius:50%}.side25 em{margin-left:auto;font:700 11px system-ui;background:#fff;color:#000;border-radius:99px;padding:2px 9px}
+.main25{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px}
+.main25 .ch2{padding:calc(4px + env(safe-area-inset-top)) 6px 0;color:#fff}
+.stage25{flex:1;min-height:0;position:relative;background:#171717;border-radius:16px;overflow:hidden;display:grid;place-items:center;text-align:center}
+.stage25.game{background:radial-gradient(ellipse at 70% 15%,#8d8a4c,transparent 45%),linear-gradient(#39433a 0 45%,#2d3a20 60%,#10150c)}
+.stage25 video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.stage25 .mid{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px;text-shadow:0 1px 6px #000}.stage25 .mid img{width:90px;height:90px;border-radius:50%}.stage25 .mid i{width:52px;height:52px;border-radius:50%;background:#000a;display:grid;place-items:center}.stage25 .join{background:#fff;color:#000;border:0;border-radius:99px;padding:9px 34px;font:600 14px system-ui;text-shadow:none}
+.main25 #cg{display:flex!important;flex:none!important;height:clamp(104px,21vh,190px);gap:8px;padding:0;overflow-x:auto}
+.main25 #cg .ct{flex:1 0 140px;border-radius:14px;animation:none!important;transition:none!important;border-width:2px}.main25 #cg .ct.sp{border-color:#fff}.main25 #cg .cav{width:56px;height:56px}
+.main25 .cb{background:#1b1b1b;border-radius:16px;padding:10px;gap:10px;flex-wrap:wrap}.main25 .cbtn{width:48px;height:48px}.main25 .ch2 .cbtn{width:36px;height:36px}
+@media(max-width:999px){.rail25,.side25{display:none}}
+@media(max-width:560px){#call{padding:6px}.main25 .cb{gap:6px;padding:8px}.main25 .cbtn{width:42px;height:42px}#bf25{display:none}}
+</style>
+<script type="text/plain" class="app">
+/* @@JS_V25 — diamante, configurações, ligação recebida, tela de call, online compacto, chat do jogo e jogadores de fora */
+(()=>{
+const D=document,q=s=>D.querySelector(s);
+const el_=(t,c,h)=>{const e=D.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+const LS_=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const pic=u=>esc(av(u));
+window.stackAv=(us,n=3)=>`<span class="stk">${us.slice(0,n).map(u=>`<img src="${pic(u)}" alt="@${esc(u)}">`).join('')}</span>`;
+
+/* ---------- jogadores de fora x de dentro + chat do jogo ---------- */
+const foraOn=()=>LS_('rs_fora')=='1'||PEERS.some(p=>p.presence&&p.presence.srvh&&p.presence.fora);
+const par0=pxPar;
+pxPar=function(d,eu,outro){const r=par0(d,eu,outro);return r===null&&foraOn()&&!pxk(d.players,outro||'')?undefined:r};
+const aplicaJogo=()=>{D.body.classList.toggle('nochat',LS_('rs_chatjogo')=='0');try{RM&&RM.presence({fora:LS_('rs_fora')=='1'?1:0})}catch(e){}};
+const setJogo=(k,v)=>{LS_(k,v?'1':'0');aplicaJogo()};
+function perguntar(){
+ if(q('#ask25')||(LS_('rs_chatjogo')!=null&&LS_('rs_fora')!=null))return;
+ const w=el_('div','',`<div class="box"><h2>Antes de começar</h2>
+ <label><span><b>Conectar o chat do jogo?</b><small>As mensagens do Minecraft aparecem no canal Servidor.</small></span><input type="checkbox" class="sw25" id="k1" checked></label>
+ <label><span><b>Quem está fora do jogo pode conversar com quem está dentro?</b><small>Vale na call por proximidade.</small></span><input type="checkbox" class="sw25" id="k2"></label>
+ <button class="b25 pri">Salvar escolhas</button></div>`);w.id='ask25';D.body.append(w);
+ w.querySelector('button').onclick=()=>{setJogo('rs_chatjogo',w.querySelector('#k1').checked);setJogo('rs_fora',w.querySelector('#k2').checked);w.remove()}}
+
+/* ---------- configurações (sidebar + painel) ---------- */
+const TABS=[['Geral',[['conta','Conta','user'],['chat','Mensagens','hash']]],['aparencia','Aparência','sun'],['call','Chamadas','phone'],['mc','Minecraft','cube'],['dados','Dados e app','plug']];
+let aba='aparencia',aberto=1;
+const mini=k=>`<svg viewBox="0 0 200 122" aria-hidden="true">${(k=='s'?['l','d']:[k]).map((t,i)=>{const d=t=='d';return `<g ${k=='s'&&i?'clip-path="url(#half25)"':''}><rect width="200" height="122" fill="${d?'#000':'#f1f1f2'}"/><rect x="18" y="18" width="190" height="115" rx="9" fill="${d?'#1c1c1e':'#fff'}"/><circle cx="29" cy="28" r="3.5" fill="#ff5f57"/><circle cx="39" cy="28" r="3.5" fill="#febc2e"/><circle cx="49" cy="28" r="3.5" fill="#28c840"/>${[[26,42,30],[26,54,19],[26,66,24]].map(r=>`<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="6" rx="2" fill="${d?'#2e2e31':'#e9e9eb'}"/>`).join('')}<rect x="66" y="42" width="84" height="36" rx="4" fill="${d?'#2e2e31':'#e9e9eb'}"/><rect x="154" y="42" width="50" height="36" rx="4" fill="${d?'#2e2e31':'#e9e9eb'}"/><rect x="66" y="81" width="106" height="36" rx="4" fill="${d?'#2e2e31':'#e9e9eb'}"/></g>`}).join('')}<clipPath id="half25"><rect x="100" width="100" height="122"/></clipPath></svg>`;
+const mq=matchMedia('(prefers-color-scheme:dark)');
+const aplicaTema=()=>{if(S.p){S.p.theme=S.p.tm=='system'?(mq.matches?'dark':'light'):S.p.theme;theme(S.p.theme)}};
+mq.addEventListener&&mq.addEventListener('change',()=>{if(S.p&&S.p.tm=='system'){aplicaTema();save()}});
+function sec(box,t,d){box.append(el_('h3','',t));if(d)box.append(el_('p','d25',d))}
+function linha(box,t,d,on,fn){const b=el_('button','ln25',`<span><b>${t}</b><small>${d}</small></span>${on==null?'<i>›</i>':`<span class="sw${on?' on':''}" role="switch" aria-checked="${!!on}"></span>`}`);b.onclick=()=>fn();box.append(b)}
+function pagina(box){
+ const re=()=>render(),fecha=()=>q('#cfg25').remove(),mais=id=>()=>{fecha();moreAct({id})};
+ if(aba=='aparencia'){sec(box,'Tema','Escolha o tema do aplicativo.');const g=el_('div','temas');const at=S.p.tm=='system'?'system':S.p.theme;
+  [['system','s','Padrão do sistema'],['light','l','Claro'],['dark','d','Escuro']].forEach(([v,k,n])=>{const b=el_('button',at==v?'on':'',`<span>${mini(k)}</span><b>${n}</b>`);b.setAttribute('aria-pressed',at==v);b.onclick=()=>{S.p.tm=v=='system'?v:'';if(v!='system')S.p.theme=v;aplicaTema();save();re()};g.append(b)});box.append(g);
+  sec(box,'Envio');linha(box,'Botão de enviar acima','Fica acima da caixa de texto',S.p.btn=='acima',()=>{S.p.btn=S.p.btn=='acima'?'lado':'acima';ui();save();re()})}
+ if(aba=='conta'){sec(box,'Seu perfil','@'+esc(S.p.user));linha(box,'Editar perfil','Foto, nome e tag',null,mais('profile'));linha(box,'Seu ID',esc(LS_('mc_id')||'—'),null,()=>navigator.clipboard&&navigator.clipboard.writeText(LS_('mc_id')||'').then(()=>toast('ID copiado')));linha(box,'Membros','Quem faz parte',null,mais('members'));linha(box,'Regras','Regras do servidor',null,mais('rules'))}
+ if(aba=='chat'){sec(box,'Mensagens');linha(box,'Filtro inteligente','Esconde xingamentos e bullying neste aparelho',S.p.filtro!='0',()=>{S.p.filtro=S.p.filtro=='0'?'1':'0';draw();save();re()});linha(box,'Filtrar mensagens','Fotos, áudios, arquivos e links',null,()=>{fecha();window.filtrar&&filtrar()})}
+ if(aba=='call'){sec(box,'Chamadas');linha(box,'Volume do som',window.V10?V10.volName():'Médio',null,()=>{window.V10&&V10.volNext&&V10.volNext();re()});
+  sec(box,'Testar','Uma ligação simulada, sem chamar ninguém.');const b=el_('button','b25 pri','Fazer ligação falsa');b.onclick=()=>{fecha();ligacaoFalsa()};box.append(b)}
+ if(aba=='mc'){sec(box,'Jogo');linha(box,'Conectar o chat do jogo','Mostra o canal Servidor',LS_('rs_chatjogo')!='0',()=>{setJogo('rs_chatjogo',LS_('rs_chatjogo')=='0');re()});linha(box,'Jogadores de fora falam com os de dentro','Vale na call por proximidade',LS_('rs_fora')=='1',()=>{setJogo('rs_fora',LS_('rs_fora')!='1');re()});
+  if(window.ResenhaApp&&window.mcBtnSet)linha(box,'Botão do Minecraft','Atalho flutuante e botão na notificação',window.mcBtnOn(),()=>{mcBtnSet(!mcBtnOn());re()})}
+ if(aba=='dados'){sec(box,'Aplicativo');linha(box,'Atualizar agora','Busca e reinicia já novo',null,()=>{fecha();window.V10&&V10.update(true)});linha(box,'Registro de erros',(window.RA?RA.count():0)+' nesta sessão',null,()=>{fecha();sheet('Registro de erros',window.RA?RA.logView():el_('div'))});linha(box,'Modo teste','Bots simulados',S.p.teste=='1',()=>{S.p.teste=S.p.teste=='1'?'0':'1';bots(S.p.teste=='1');save();re()});
+  sec(box,'Dados');linha(box,'Limpar mensagens','Só neste aparelho',null,()=>confirma(box,'Apagar as mensagens deste aparelho?',mais('clear')));linha(box,'Refazer cadastro','Começar o perfil de novo',null,()=>confirma(box,'Apagar o perfil e começar de novo?',mais('redo')))}}
+function confirma(box,t,fn){q('.cf25')&&q('.cf25').remove();const c=el_('div','cf25',`<span>${t}</span><button class="b25">Cancelar</button><button class="b25 no">Confirmar</button>`);const [a,b]=c.querySelectorAll('button');a.onclick=()=>c.remove();b.onclick=fn;box.append(c);c.scrollIntoView({block:'nearest'})}
+function render(){const r=q('#cfg25');if(!r)return;const nome=TABS.flatMap(t=>t[0]=='Geral'?t[1]:[t]).find(t=>t[0]==aba)[1];
+ const it=([k,n,i],sub)=>`<button class="it${aba==k?' on':''}${sub?' sub':''}" data-k="${k}">${ic(i,18)}<span>${n}</span></button>`;
+ const top=r.querySelector('.pn')?r.querySelector('.pn').scrollTop:0;
+ r.innerHTML=`<nav><button class="bk25" data-back>‹ Voltar</button><button class="it" data-g aria-expanded="${!!aberto}">${ic('dots',18)}<span>Geral</span><em>${aberto?'⌃':'⌄'}</em></button>${aberto?TABS[0][1].map(t=>it(t,1)).join(''):''}${TABS.slice(1).map(t=>it(t)).join('')}</nav><main class="pn"><button class="bk25 mob" data-list>‹ Menu</button><div class="bc"><span>Início</span> › <span>Configurações</span> › <b>${nome}</b></div><h1>${nome}</h1><div class="ct25"></div></main>`;
+ pagina(r.querySelector('.ct25'));r.querySelector('.pn').scrollTop=top}
+window.openSettings=()=>{if(!S.p)return;let r=q('#cfg25');if(!r){r=el_('div');r.id='cfg25';D.body.append(r);
+ r.onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.hasAttribute('data-back'))return r.remove();if(t.hasAttribute('data-g')){aberto^=1;return render()}if(t.hasAttribute('data-list'))return r.classList.remove('det');if(t.dataset.k){aba=t.dataset.k;r.classList.add('det');r.querySelector('.pn').scrollTop=0;render()}}}
+ render()};
+const more0=moreAct;moreAct=i=>i.id=='settings'?openSettings():more0(i);
+
+/* ---------- ligação recebida ---------- */
+let R=null,ringA=null,falsa=null;
+const emCall=m=>{const s=new Set([m.u]);PEERS.forEach(p=>{if(p.presence&&p.presence.call==m.cm&&p.presence.u)s.add(p.presence.u)});(m.outros||[]).forEach(u=>s.add(u));return[...s].filter(u=>u!=S.p.user)};
+function para(){if(!R)return;clearTimeout(R.t);R=null;ringA&&ringA.pause();ringA=null;q('#ring25')&&q('#ring25').remove();q('#top25')&&q('#top25').remove()}
+function tocar(m){if(R||INCALL||BLK)return;R={m,t:setTimeout(()=>{para();toast('Ligação perdida de @'+m.u)},30000)};
+ try{if(window.__SND&&__SND.ring_classic){ringA=new Audio(__SND.ring_classic);ringA.loop=true;ringA.play().catch(()=>{})}}catch(e){}
+ try{navigator.vibrate&&navigator.vibrate([300,200,300])}catch(e){}grande()}
+function liga(w){w.querySelector('[data-no]').onclick=()=>{para();if(falsa&&!INCALL)fimFalsa()};w.querySelector('[data-ok]').onclick=async()=>{const m=R.m;para();await callPick(m.cm)}}
+function grande(){if(!R)return;q('#top25')&&q('#top25').remove();const m=R.m,o=emCall(m);
+ const w=el_('div','',`<div class="box" role="alertdialog" aria-label="Ligação recebida"><button class="min" aria-label="Minimizar">${ic('min',20)}</button><img src="${pic(m.u)}"><h2>@${esc(m.u)}</h2><p>está te ligando${m.cm=='p'?' por proximidade':''}</p><div class="who">${stackAv(o)}<span>${o.length} na ligação</span></div><div class="acts"><button data-no><i class="no">${ic('phone',26)}</i>Recusar</button><button data-ok><i class="ok">${ic('phone',26)}</i>Aceitar</button></div></div>`);
+ w.id='ring25';D.body.append(w);liga(w);w.querySelector('.min').onclick=pequena}
+function pequena(){if(!R)return;q('#ring25')&&q('#ring25').remove();const m=R.m,o=emCall(m);
+ const w=el_('div','',`<button class="info" aria-label="Abrir ligação"><img src="${pic(m.u)}"><span><b>@${esc(m.u)} está chamando</b><small>${stackAv(o)} ${o.length} na ligação</small></span></button><button data-no class="no" aria-label="Recusar">${ic('phone',18)}</button><button data-ok class="ok" aria-label="Aceitar">${ic('phone',18)}</button>`);
+ w.id='top25';D.body.append(w);liga(w);w.querySelector('.info').onclick=grande}
+const inc0=incoming;incoming=m=>{const novo=m&&m.type=='call'&&m.u!=(S.p&&S.p.user)&&!S.m.some(x=>x.id==m.id)&&Date.now()-m.t<15000;inc0(m);if(novo&&S.m.some(x=>x.id==m.id))tocar(m)};
+
+/* ---------- ligação falsa ---------- */
+const FK=[['richard_wilson','#2f6f5e'],['jenna_ortiz','#7a3350'],['cohan_mc','#7a5a22']];
+const BK=BOTS.slice();
+function fimFalsa(){if(!falsa)return;S.p.teste=falsa.teste;criarMicrofone=falsa.mic;BOTS.splice(0,BOTS.length,...BK);FK.forEach(([u])=>delete U[u]);falsa=null;try{clearInterval(BT);BT=null;S.m=S.m.filter(m=>!m.bot);draw()}catch(e){}}
+window.ligacaoFalsa=()=>{if(INCALL||R)return toast('Saia da ligação atual primeiro');if(!S.p)return;
+ if(!falsa){falsa={teste:S.p.teste,mic:criarMicrofone,stream:1};S.p.teste='1';criarMicrofone=async()=>{throw new Error('simulada')};
+  BOTS.splice(0,BOTS.length,...FK.map(([u,c])=>({u,c})));FK.forEach(([u,c])=>U[u]={av:defAv(u,c),tags:[]})}
+ tocar({u:'richard_wilson',cm:'n',outros:['jenna_ortiz','cohan_mc'],t:Date.now()})};
+const hang0=hang;hang=q_=>{const was=INCALL;hang0(q_);if(was){fimFalsa();q('#mini')&&q('#mini').remove()}};
+
+/* ---------- tela da call ---------- */
+let FOCO=null;
+function monta(){const c=q('#call');if(!c||!INCALL||c.querySelector('.main25'))return;
+ const head=c.querySelector('.ch2'),cg=q('#cg'),cv=q('#pcv'),cb=c.querySelector('.cb');if(!head||!cg||!cb)return;
+ const rail=el_('nav','rail25',`<span class="lg">${logo(34)}</span><button data-a="chat" class="on">G</button><button data-a="mc" class="mcx">MC</button><button data-a="add" class="plus" aria-label="Adicionar pessoas">+</button>`);
+ const side=el_('aside','side25'),main=el_('div','main25'),stage=el_('div','stage25','<video autoplay playsinline muted></video><div class="mid"></div>');
+ main.append(head,stage,cg,cb);c.append(rail,side,main);
+ const btn=(id,i,t)=>{const b=el_('button','cbtn',ic(i,22));b.id=id;b.title=t;b.setAttribute('aria-label',t);return b};
+ const bc=btn('bc25','hash','Chat'),bf=btn('bf25','screen','Tela cheia');bf.innerHTML='⤢';
+ cb.prepend(bc);cb.append(bf);bc.onclick=()=>minCall();bf.onclick=()=>{D.fullscreenElement?D.exitFullscreen():c.requestFullscreen&&c.requestFullscreen().catch(()=>{})};
+ c.onclick=e=>{const b=e.target.closest('.rail25 [data-a],.side25 [data-a]');if(!b)return;const a=b.dataset.a;if(a=='chat')minCall();else if(a=='mc'){minCall();const x=q('#pcs [data-a=mc]');x&&x.click()}else if(a=='add')invitePick();else if(a=='rules')sheet('Regras',rulesNode());else if(a=='prox'){if(window.SRV_ON){hang();callPick('p')}else toast('Ligue o servidor para usar proximidade')}};
+ pinta()}
+function pinta(){const c=q('#call');if(!c||!INCALL)return;const side=c.querySelector('.side25'),st=c.querySelector('.stage25');if(!side||!st)return;const ps=parts();
+ const h=`<h2>Resenha</h2><section><h4>Geral</h4><button data-a="chat">${ic('hash',16)}chat</button><button data-a="rules">${ic('hash',16)}regras</button></section><section><h4>Salas de voz<button data-a="add" aria-label="Adicionar">+</button></h4><button class="${CM=='n'?'on':''}">${ic('phone',16)}Call</button>${ps.map(p=>`<div class="m"><img src="${pic(p.u)}">${p.me?'Você':esc(p.u)}${falsa&&p.u=='richard_wilson'?'<em>Ao vivo</em>':''}</div>`).join('')}<button data-a="prox" class="${CM=='p'?'on':''}">${ic('radar',16)}Proximidade</button></section>`;
+ if(side._h!==h){side._h=h;side.innerHTML=h}
+ const who=ps.find(p=>p.k==FOCO)||ps.find(p=>VS[p.pid])||ps.find(p=>!p.me)||ps[0];
+ const stream=who&&(who.me?(VID.screen||VID.scr||VID.cam):VS[who.pid])||null,v=st.querySelector('video'),mid=st.querySelector('.mid');
+ if(v.srcObject!==stream){v.srcObject=stream;stream&&v.play().catch(()=>{})}
+ const live=!stream&&falsa&&falsa.stream;st.classList.toggle('game',!!(falsa&&!stream));
+ const m=stream?'':live?`<i>${ic('screen',26)}</i><b>richard_wilson começou a transmitir</b><button class="join">Entrar</button>`:falsa?'<b>Assistindo richard_wilson (simulação)</b>':who?`<img src="${pic(who.u)}"><b>@${esc(who.u)}</b>`:'';
+ if(mid._h!==m){mid._h=m;mid.innerHTML=m;const j=mid.querySelector('.join');if(j)j.onclick=()=>{falsa.stream=0;pinta()}}
+ c.querySelectorAll('#cg .ct').forEach(t=>{t.onclick=()=>{FOCO=t.dataset.k;pinta()}})}
+const ui0=callUi;callUi=()=>{ui0();q('#cg')&&q('#cg').classList.remove('foc');pinta()};
+const start0=startCall;startCall=async()=>{para();FOCO=null;await start0();monta()};
+
+/* ---------- barra de call, online no topo ---------- */
+setInterval(()=>{if(!S.p)return;const on=new Set(PEERS.map(p=>p.presence&&p.presence.u).filter(Boolean));on.add(S.p.user);if(S.p.teste=='1')BOTS.forEach(b=>on.add(b.u));
+ let chip=q('#on25');const top=q('#app>.top'),hdr=q('#hdr');if(!chip&&top&&hdr){chip=el_('button');chip.id='on25';chip.onclick=()=>moreAct({id:'members'});top.insertBefore(chip,hdr)}
+ const h=`${stackAv([...on])}<span>${on.size}</span>`;if(chip&&chip._h!==h){chip._h=h;chip.innerHTML=h;chip.setAttribute('aria-label',on.size+' online')}
+ const bar=q('#cbar');if(bar&&bar.classList.contains('on')&&!bar.querySelector('.stk')){const us=PEERS.filter(p=>p.presence&&p.presence.call&&p.presence.u).map(p=>p.presence.u);if(INCALL)parts().forEach(p=>us.includes(p.u)||us.push(p.u));const b=bar.querySelector('b');b&&b.insertAdjacentHTML('beforebegin',stackAv(us))}
+ if(INCALL)pinta();
+ if(!q('#app').hidden&&q('#tut').hidden)perguntar()},800);
+aplicaJogo();if(S.p&&S.p.tm=='system')aplicaTema();
+if(/[?&#]fake=1/.test(location.href)){const iv=setInterval(()=>{if(S.p&&!q('#app').hidden){clearInterval(iv);ligacaoFalsa()}},500)}
+})();
+</script>
+<style>
+/* @@CSS_V26 */
+#app .top .hh,#splash svg{display:none!important}#inf25{display:block!important}#app #sub{display:none!important}
+#me25{margin-top:auto;display:flex;gap:10px;align-items:center;background:var(--sf2);color:var(--tx);border:0;border-radius:12px;padding:8px;font:600 14px system-ui;text-align:left;flex:none}#me25 img{width:36px;height:36px;border-radius:50%}#me25 small{display:block;padding:0!important;font-weight:400!important;color:var(--mu)}
+#pf25{position:fixed;inset:0;z-index:75;background:#000b;display:grid;place-items:center;padding:8px}
+#pf25 article{width:min(360px,100%);height:min(640px,100%);display:flex;flex-direction:column;background:var(--c);border:2px solid color-mix(in srgb,var(--c),#c33 35%);border-radius:10px;overflow:hidden;color:#eee;font:14px/1.35 system-ui}
+#pf25 button{cursor:pointer;color:#fff;font:inherit;border:0;background:#000a;border-radius:8px;padding:5px 10px}
+#pf25 .bn{height:118px;flex:none;position:relative;background:#000 center/cover;display:flex;align-items:center;justify-content:center}
+#pf25 .bn .x,#pf25 .bn .pen{position:absolute;top:8px;width:30px;height:30px;padding:0;border-radius:50%}#pf25 .x{left:8px}#pf25 .pen{right:8px}
+#pf25 .av0{position:relative;width:86px;height:86px;margin:-40px 0 0 14px;flex:none}#pf25 .av0 img{width:100%;height:100%;border-radius:50%;border:5px solid var(--c);object-fit:cover}#pf25 .av0 button{position:absolute;inset:26px 14px}#pf25 .av0 i{position:absolute;right:0;bottom:0;background:var(--c);border-radius:50%;padding:2px 3px;font-style:normal;filter:grayscale(1)}#pf25 .av0 i.on{filter:none}
+#pf25 .bdg{display:flex;justify-content:flex-end;gap:8px;min-height:28px;margin:-22px 12px 8px 110px;flex-wrap:wrap}
+#pf25 .card{flex:1;min-height:0;display:flex;margin:4px 14px 12px;background:#0006;border-radius:10px}#pf25 .scr25{flex:1;overflow:auto;padding:12px;overflow-wrap:anywhere}
+#pf25 .nm{font-size:20px;font-weight:800}#pf25 .st{margin-top:10px}#pf25 .vz{opacity:.45}#pf25 hr{border:0;border-top:1px solid #fff2;margin:12px 0}#pf25 h5{font-size:12px;margin:12px 0 6px}#pf25 p{white-space:pre-wrap;margin:0}
+#pf25 input:not([type=color]),#pf25 textarea{width:100%;background:#0007;border:1px solid #fff3;border-radius:6px;color:#fff;font:inherit;padding:5px 8px;margin:2px 0;resize:none}
+#pf25 .sp .m{display:flex;gap:10px}#pf25 .sp .m>div{flex:1;min-width:0}#pf25 .sg{font-weight:700}#pf25 .cv{width:60px;height:60px;flex:none;background:#000 center/cover}
+#pf25 .pbar{height:4px;background:#fff3;border-radius:4px;margin-top:10px;overflow:hidden}#pf25 .pbar b{display:block;height:100%;background:#fff;animation:pl25 60s linear infinite}@keyframes pl25{from{width:0}to{width:100%}}#pf25 .tm{display:flex;justify-content:space-between;font-size:12px}
+#pf25 .go{width:100%;margin-top:8px;padding:8px;background:color-mix(in srgb,var(--c),#d44 45%)}#pf25 .lk{display:block;margin-top:12px}
+</style>
+<script type="text/plain" class="app">
+/* @@JS_V26 — diamante sólido no menu lateral, topo limpo, página de perfil */
+(()=>{
+const D=document,q=s=>D.querySelector(s),E=(t,id,h)=>{const e=D.createElement(t);if(id)e.id=id;if(h!=null)e.innerHTML=h;return e};
+const cor=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#2b0a0c',img=s=>typeof s=='string'&&/^data:image\//.test(s)?esc(s):'';
+const meu=()=>S.p.pf=S.p.pf||{};
+const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const publica=()=>{const{banner,cover,...t}=meu();try{RM&&RM.presence({pf:t,av:S.p.avatar})}catch(e){}};
+function foto(max,cb){const i=E('input');i.type='file';i.accept='image/*';i.onchange=()=>{const f=i.files[0];if(!f)return;const u=URL.createObjectURL(f),m=new Image();m.onload=()=>{const k=Math.min(1,max/m.width),c=E('canvas');c.width=m.width*k;c.height=m.height*k;c.getContext('2d').drawImage(m,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.82));URL.revokeObjectURL(u)};m.onerror=()=>toast('Não consegui abrir essa imagem');m.src=u};i.click()}
+function grava(){try{save()}catch(e){toast('Não consegui salvar')}publica()}
+let ed=0,quem=null;
+window.openProfile=u=>{if(!S.p)return;quem=u&&u!=S.p.user?u:null;ed=0;let r=q('#pf25');if(!r){r=E('div','pf25');D.body.append(r);r.onclick=e=>{if(e.target==r)r.remove()}}desenha()};
+function desenha(){const r=q('#pf25');if(!r)return;const me=!quem,u=quem||S.p.user,peer=PEERS.find(p=>p.presence&&p.presence.u==u),o=U[u]||{};
+ const d=me?meu():(peer&&peer.presence.pf)||{},tags=(me?S.p.tags:o.tags)||[];if(me&&!d.desde){d.desde=Date.now();grava()}
+ const f=(k,ph,max,cls)=>ed?`<input data-f="${k}" class="${cls||''}" maxlength="${max}" placeholder="${ph}" aria-label="${ph}" value="${esc(String(d[k]||''))}">`:d[k]?`<div class="${cls||''}">${esc(String(d[k]))}</div>`:me?`<div class="${cls||''} vz">${ph}</div>`:'';
+ const dur=Math.min(3600,Math.max(30,+d.dur||208)),data=t=>new Date(t).toLocaleDateString('pt-BR',{day:'numeric',month:'short',year:'numeric'});
+ r.innerHTML=`<article style="--c:${cor(d.cor)}" role="dialog" aria-label="Perfil de @${esc(u)}">
+ <div class="bn" ${img(d.banner)?`style="background-image:url('${img(d.banner)}')"`:''}>${ed?'<button data-a="bn">Trocar capa</button>':''}<button class="x" data-a="x" aria-label="Fechar">✕</button>${me?`<button class="pen" data-a="ed" aria-label="Editar perfil">${ed?'✓':'✎'}</button>`:''}</div>
+ <div class="av0"><img src="${esc(av(u))}" alt="">${ed?'<button data-a="av">Foto</button>':''}<i class="${me||peer?'on':''}">🌙</i></div><div class="bdg"></div>
+ <div class="card"><div class="scr25">${f('nome','Seu nome',32,'nm')||`<div class="nm">${esc(u)}</div>`}<div class="us">${esc(u)}</div>${f('pron','★ Pronomes',40)}${f('status','Frase de status',80,'st')}
+ <hr><h5>SOBRE MIM</h5>${ed?`<textarea data-f="sobre" maxlength="190" rows="3" aria-label="Sobre mim">${esc(d.sobre||'')}</textarea>`:`<p>${esc(d.sobre||(me?'Conte algo sobre você':'—'))}</p>`}
+ <h5>MEMBRO DESDE</h5><p>◆ ${d.desde?esc(data(d.desde)):'—'}${(me?S.p.mc:o.mc)?` · ⛏ ${esc(me?S.p.mc:o.mc)}`:''}</p>
+ ${ed||d.song?`<div class="sp"><h5>OUVINDO SPOTIFY</h5><div class="m"><button class="cv" data-a="cv" ${ed?'':'disabled'} aria-label="Capa do álbum" ${img(d.cover)?`style="background-image:url('${img(d.cover)}')"`:''}>${img(d.cover)?'':'♪'}</button><div>${f('song','Música',60,'sg')}${f('artist','Artista',60)}${f('album','Álbum',60)}${ed?f('dur','Duração em segundos',4):''}</div></div><div class="pbar"><b></b></div><div class="tm"><span>0:00</span><span>${mmss(dur)}</span></div>${d.song?`<button class="go" data-a="sp">Ouvir no Spotify</button>`:''}</div>`:''}
+ ${ed?`<h5>COR DO TEMA</h5><input type="color" data-f="cor" value="${cor(d.cor)}" aria-label="Cor do tema"><button class="lk" data-a="old">Trocar @, tag ou jogo</button>`:''}</div></div></article>`;
+ tags.forEach(t=>{const g=tagCv(t);g&&r.querySelector('.bdg').append(g)});
+ r.querySelectorAll('[data-f]').forEach(i=>i.oninput=()=>{meu()[i.dataset.f]=i.value;if(i.type=='color')r.querySelector('article').style.setProperty('--c',i.value)});
+ r.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a=='x'){if(ed)grava();r.remove()}else if(a=='ed'){if(ed)grava();ed^=1;desenha()}else if(a=='bn')foto(700,x=>{meu().banner=x;grava();desenha()});else if(a=='cv')foto(160,x=>{meu().cover=x;grava();desenha()});else if(a=='av')foto(128,x=>{S.p.avatar=x;U[S.p.user]={...U[S.p.user],av:x};grava();desenha()});else if(a=='sp')window.open('https://open.spotify.com/search/'+encodeURIComponent((d.song||'')+' '+(d.artist||'')),'_blank','noopener');else if(a=='old'){grava();r.remove();tut()}})}
+const m0=moreAct;moreAct=i=>i.id=='profile'?openProfile():m0(i);
+D.addEventListener('click',e=>{const m=e.target.closest('#sheet .mb b');if(m){q('#sheet').hidden=true;openProfile(m.textContent.replace(/^@/,''))}else if(e.target.closest('#me25'))openProfile()});
+let pub=0;setInterval(()=>{if(!S.p||q('#app').hidden)return;if(!pub&&RM){pub=1;publica()}
+ const h=q('#app>.top h1');if(h){let i=q('#inf25');if(!i){i=E('small','inf25');h.append(i)}const n=PEERS.filter(p=>p.presence&&p.presence.call).length||(INCALL?parts().length:0);const t=(n?`Call ativa com ${n}`:'Ninguém em call')+' · '+(window.SRV_ON?'servidor ligado':'servidor desligado');if(i.textContent!=t)i.textContent=t}
+ const s=q('#pcs');if(s&&!q('#me25')){const b=E('button','me25',`<img src="${esc(av(S.p.user))}" alt=""><span>@${esc(S.p.user)}<small>Ver perfil</small></span>`);s.append(b)}},700);
 })();
 </script>
 </body></html>

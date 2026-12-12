@@ -8,7 +8,7 @@ use tauri::{
 };
 
 /// O app é uma moldura nativa do site: sempre a versão mais nova, mesma sala, mesma lógica.
-const SITE: &str = "https://esj24122017-cyber.github.io/Resenha-call/app/";
+const SITE: &str = "https://resenhaax.github.io/app/";
 
 /// Chromium (WebView2) sem "economia" de fundo: a call e os timers continuam com a janela escondida.
 #[cfg(windows)]
@@ -25,7 +25,7 @@ const BUILD: &str = match option_env!("BUILD_NUMBER") {
 /// Roda dentro do site: confere a última versão no GitHub e mostra uma faixa "Atualizar".
 const AVISO_UPDATE: &str = r#"
 window.ResenhaPC=true;
-(()=>{const B=+"__BUILD__"||0,R="esj24122017-cyber/Resenha-call";if(!B)return;
+(()=>{const B=+"__BUILD__"||0,R="resenhaax/resenhaax.github.io";if(!B)return;
 async function c(){try{const r=await fetch("https://api.github.com/repos/"+R+"/releases/latest");if(!r.ok)return;
 const m=/Build #(\d+)/.exec((await r.json()).body||"");if(!m||+m[1]<=B||document.getElementById("rs-upd"))return;
 const a=document.createElement("a");a.id="rs-upd";a.href="https://github.com/"+R+"/releases/latest/download/Resenha-Setup.exe";

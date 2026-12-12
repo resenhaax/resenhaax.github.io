@@ -17,7 +17,7 @@ import java.util.regex.Pattern;
 
 /** Confere a última versão publicada no GitHub e avisa por notificação (no máx. 1 consulta a cada 3 h). */
 final class Atualizador {
-    static final String REPO = "esj24122017-cyber/Resenha-call";
+    static final String REPO = "resenhaax/resenhaax.github.io";
     static final String APK = "https://github.com/" + REPO + "/releases/latest/download/Resenha.apk";
     private static final String API = "https://api.github.com/repos/" + REPO + "/releases/latest";
     private static final long INTERVALO = 3L * 60 * 60 * 1000;

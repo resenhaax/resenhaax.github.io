@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><title>Resenha</title>
 <meta name="claude:search" content="Resenha: chat em tempo real no estilo Discord para jogadores de Minecraft: canal Geral, presença online, calls de voz normal e por proximidade (MineHost), áudio, imagens e arquivos. Uma tag pixelada por usuário feita a partir dos emojis do aparelho, seletor com todos os emojis e criação de perfil em uma página só.">
-<meta name="app-version" content="14">
-<meta name="app-key" content="921f77a7e1402b57989dcdfa">
-<meta name="app-hash" content="fe528ddb41e233b45aa9450fa912079046f06207c8632aa0a8788d0302a6b2bc">
+<meta name="app-version" content="16">
+<meta name="app-key" content="d0507d148df0b9c6514802db">
+<meta name="app-hash" content="52dd50a904fe19381f00ca4eb0cf942bc9c93c3a6004bf7c116538df9ad5632d">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <!-- @@FIREBASE — para ligar o login real: cole aqui os dados do seu projeto (Firebase Console → Configurações do projeto → Seus apps → Web). Vazio = app local, como sempre foi. Passo a passo: FIREBASE.md -->
 <script type="application/json" id="fb-config">{"apiKey":"AIzaSyBA64kFgOM-9hc3WJAvabmOtTpz6S4VIhs","authDomain":"app-servidor-25e6d.firebaseapp.com","projectId":"app-servidor-25e6d","storageBucket":"app-servidor-25e6d.firebasestorage.app","messagingSenderId":"997469554671","appId":"1:997469554671:web:421dd4778287ce69cd981a","salvarChat":false}</script>
@@ -1882,7 +1882,7 @@ if(!LNA.nopc){setInterval(olhar,5000);setTimeout(olhar,1200)}})();
 <script>
 /* @@JS_ANDROID — dentro do APK: botão Minecraft, salvar arquivos, segundo plano. No navegador Android: oferece baixar o APK. */
 (()=>{
-const APK_URL='https://github.com/esj24122017-cyber/Resenha-call/releases/latest/download/Resenha.apk'; /* ← troque pelo seu repositório */
+const APK_URL='https://github.com/resenhaax/resenhaax.github.io/releases/latest/download/Resenha.apk';
 const A=window.ResenhaApp;
 const mk=(t,css,h)=>{const e=document.createElement(t);if(css)e.style.cssText=css;if(h!=null)e.innerHTML=h;return e};
 const ready=f=>document.body?f():addEventListener('DOMContentLoaded',f);
@@ -1958,7 +1958,7 @@ body.v-incall[data-cm=n] #pcs .ch[data-a=call][data-c=n]::after,body.v-incall[da
 const D=document,q=s=>D.querySelector(s),isPC=()=>matchMedia('(min-width:900px)').matches;
 const meta=n=>(q('meta[name="'+n+'"]')||{}).content||'';
 const VER=+meta('app-version')||0,KEY=meta('app-key');
-const SITE='https://esj24122017-cyber.github.io/Resenha-call/app/',APK='https://github.com/esj24122017-cyber/Resenha-call/releases/latest/download/Resenha.apk';
+const SITE='https://resenhaax.github.io/app/',APK='https://github.com/resenhaax/resenhaax.github.io/releases/latest/download/Resenha.apk';
 const V10=window.V10={ver:VER,hash:'',bk:'',bad:0,newer:0,latest:null};
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 const sha=async t=>hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)));
@@ -2370,35 +2370,108 @@ const ERR={'auth/invalid-email':'E-mail inválido.','auth/user-not-found':'Não 
  'auth/too-many-requests':'Muitas tentativas. Espere um pouco e tente de novo.','auth/operation-not-allowed':'Login por e-mail/senha não está ligado no Firebase (Authentication → Sign-in method).',
  'auth/invalid-api-key':'A chave do Firebase (apiKey) está errada.','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'A chave do Firebase (apiKey) está errada.','auth/missing-password':'Digite a senha.','auth/missing-email':'Digite o e-mail.'};
 const errMsg=e=>ERR[e&&e.code]||('Não deu certo ('+((e&&e.code)||'erro')+').');
+/* ===== visual do login (ícones em SVG, abas Entrar/Criar conta, força da senha, seções explicativas) ===== */
+const LGI={mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+ eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',eyeoff:'<path d="M3 3l18 18"/><path d="M10.6 6.1A10 10 0 0 1 12 6c6 0 10 6 10 6a17 17 0 0 1-3.2 3.9M6.6 6.7C3.7 8.5 2 12 2 12s4 7 10 7c1.6 0 3-.4 4.2-1"/>',
+ cloud:'<path d="M7 18a4 4 0 0 1-.5-8 6 6 0 0 1 11.5 1.5A3.5 3.5 0 0 1 17.5 18z"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+ shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/>',phone:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+ tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+ alert:'<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>',check:'<path d="m5 12 5 5 9-10"/>',key:'<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M16 7l3 3"/>',
+ chat:'<path d="M4 5h16v11H9l-5 4z"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5M16 5a3.5 3.5 0 0 1 0 7M18 14.5c2.5.6 4 2.2 4 5.5"/>'};
+const lgi=(n,s)=>'<svg class="lg-i" width="'+(s||20)+'" height="'+(s||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+LGI[n]+'</svg>';
+(function(){if(document.getElementById('lg-css'))return;const s=document.createElement('style');s.id='lg-css';s.textContent=`
+#fbgate{background:radial-gradient(900px 420px at 50% -80px,color-mix(in srgb,var(--ac) 22%,transparent),transparent 70%),var(--bg)!important;justify-content:flex-start!important;padding:0!important}
+.lg-wrap,.lg-wrap *{box-sizing:border-box}.lg-wrap{width:100%;max-width:440px;margin:0 auto;padding:28px 18px 40px;display:flex;flex-direction:column;gap:22px}
+.lg-hero{text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.lg-hero h1{margin:6px 0 0;font-size:28px;letter-spacing:-.5px}.lg-hero p{margin:0;color:var(--mu);font-size:15px;line-height:1.45;max-width:340px}
+.lg-card{background:var(--sf);border:1px solid var(--bd);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);text-align:left}
+.lg-tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--sf2);border-radius:12px;padding:4px;gap:4px}
+.lg-tabs button{border:0;background:transparent;color:var(--mu);font:inherit;font-weight:600;padding:10px;border-radius:9px;cursor:pointer}
+.lg-tabs button.on{background:var(--bg);color:var(--tx);box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.lg-lead{margin:0;color:var(--mu);font-size:13.5px;line-height:1.45}
+.lg-f{display:flex;flex-direction:column;gap:5px}.lg-f label{font-size:12.5px;font-weight:600;color:var(--mu)}
+.lg-in{display:flex;align-items:center;gap:8px;border:1px solid var(--bd);background:var(--bg);border-radius:12px;padding:0 12px;color:var(--mu)}
+.lg-in:focus-within{border-color:var(--ac);color:var(--ac)}
+.lg-in input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--tx);font:inherit;font-size:16px;padding:13px 0}
+.lg-in button{border:0;background:transparent;color:inherit;cursor:pointer;padding:4px;display:flex}
+.lg-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:2px}.lg-bar i{height:4px;border-radius:2px;background:var(--bd)}
+.lg-hint{font-size:12px;color:var(--mu)}
+.lg-err{display:none;align-items:flex-start;gap:8px;background:color-mix(in srgb,#e55050 14%,transparent);color:#e55050;border:1px solid color-mix(in srgb,#e55050 40%,transparent);border-radius:10px;padding:9px 11px;font-size:13px;line-height:1.35}
+.lg-err.on{display:flex}
+.lg-go{border:0;border-radius:12px;background:var(--ac);color:var(--act);font:inherit;font-weight:700;font-size:16px;padding:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.lg-go:disabled{opacity:.6}.lg-link{border:0;background:transparent;color:var(--ac);font:inherit;font-size:13.5px;cursor:pointer;padding:4px;align-self:center}
+.lg-or{display:flex;align-items:center;gap:10px;color:var(--mu);font-size:12px}.lg-or:before,.lg-or:after{content:"";flex:1;height:1px;background:var(--bd)}
+.lg-ghost{border:1px solid var(--bd);background:transparent;color:var(--tx);border-radius:12px;font:inherit;padding:12px;cursor:pointer;width:100%}
+.lg-sec{display:flex;flex-direction:column;gap:10px;text-align:left}.lg-sec h2{margin:0;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu)}
+.lg-grid{display:grid;gap:10px}.lg-it{display:flex;gap:12px;background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:13px}
+.lg-ico{flex:none;width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--ac) 18%,transparent);color:var(--ac)}
+.lg-it b{display:block;font-size:14.5px;margin-bottom:2px}.lg-it span{font-size:13px;color:var(--mu);line-height:1.4}
+.lg-n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ac);color:var(--act);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px}
+.lg-foot{text-align:center;font-size:12px;color:var(--mu);line-height:1.5}
+.lg-sheet .lg-card{box-shadow:none;border:0;padding:0;background:transparent}`;document.head.append(s)})();
+
 function authForm(onOk){
- const w=document.createElement('div');w.style.cssText='display:flex;flex-direction:column;gap:10px;width:100%';
- w.innerHTML='<small class="mu">Entre para guardar seu perfil, suas tags e suas preferências na nuvem. Se o app atualizar ou você trocar de aparelho, nada se perde.</small>'+
- '<input class="in" data-k="e" type="email" placeholder="E-mail" autocomplete="email" autocapitalize="none">'+
- '<input class="in" data-k="p" type="password" placeholder="Senha (mínimo 6)" autocomplete="current-password">'+
- '<div data-k="m" style="color:#e55050;font-size:13px;min-height:16px"></div>'+
- '<div class="opts"><button class="btn pr" data-k="i">Entrar</button><button class="btn" data-k="c">Criar conta</button></div>'+
- '<button class="btn" data-k="r">Esqueci a senha</button>';
- const g=k=>w.querySelector('[data-k="'+k+'"]'),bs=['i','c','r'].map(g);let busy=0;
- const run=async(fn)=>{if(busy)return;const e=g('e').value.trim(),p=g('p').value;g('m').textContent='';busy=1;bs.forEach(b=>b.disabled=true);
-  try{await FBREADY;if(!AU)throw {code:'auth/network-request-failed'};await fn(e,p)}catch(x){g('m').textContent=errMsg(x);busy=0;bs.forEach(b=>b.disabled=false);return}
-  busy=0;bs.forEach(b=>b.disabled=false)};
- g('i').onclick=()=>run(async(e,p)=>{const r=await AU.signInWithEmailAndPassword(e,p);attach(r.user);await onOk(r.user,0)});
- g('c').onclick=()=>run(async(e,p)=>{const r=await AU.createUserWithEmailAndPassword(e,p);attach(r.user);await onOk(r.user,1)});
- g('r').onclick=()=>run(async(e)=>{if(!e)throw {code:'auth/missing-email'};await AU.sendPasswordResetEmail(e);toast('Enviei um e-mail para redefinir a senha.')});
+ let mode='i',busy=0;const w=document.createElement('div');w.className='lg-card';
+ w.innerHTML=`<div class="lg-tabs"><button data-t="i" class="on">Entrar</button><button data-t="c">Criar conta</button></div>
+ <p class="lg-lead" data-k="lead"></p>
+ <div class="lg-f"><label>E-mail</label><div class="lg-in">${lgi('mail')}<input data-k="e" type="email" placeholder="voce@exemplo.com" autocomplete="email" autocapitalize="none" spellcheck="false"></div></div>
+ <div class="lg-f"><label>Senha</label><div class="lg-in">${lgi('lock')}<input data-k="p" type="password" placeholder="Mínimo 6 caracteres" autocomplete="current-password"><button type="button" data-k="v" aria-label="Mostrar senha">${lgi('eye')}</button></div>
+  <div data-k="sx" hidden><div class="lg-bar"><i></i><i></i><i></i><i></i></div><span class="lg-hint" data-k="sl">Use letras, números e um símbolo.</span></div></div>
+ <div class="lg-f" data-k="cf" hidden><label>Repita a senha</label><div class="lg-in">${lgi('lock')}<input data-k="p2" type="password" placeholder="Digite de novo" autocomplete="new-password"></div></div>
+ <div class="lg-err" data-k="m">${lgi('alert',18)}<span data-k="mt"></span></div>
+ <button class="lg-go" data-k="go"></button><button class="lg-link" data-k="r" type="button">Esqueci a senha</button>`;
+ const g=k=>w.querySelector('[data-k="'+k+'"]'),tabs=[...w.querySelectorAll('[data-t]')];
+ const erro=t=>{g('mt').textContent=t||'';g('m').classList.toggle('on',!!t)};
+ const forca=p=>{let s=0;if(p.length>=6)s++;if(p.length>=10)s++;if(/[a-z]/.test(p)&&/[A-Z]/.test(p)||/\d/.test(p)&&/[a-z]/i.test(p))s++;if(/[^\w\s]/.test(p))s++;return p?Math.max(1,s):0};
+ const pinta=()=>{const s=forca(g('p').value),cor=['','#e55050','#e0a030','#7bb83d','#3ba55d'][s];
+  g('sx').querySelectorAll('i').forEach((b,i)=>b.style.background=i<s?cor:'');g('sl').textContent=s?['','Fraca','Média','Boa','Forte'][s]:'Use letras, números e um símbolo.'};
+ const modo=m=>{mode=m;erro('');tabs.forEach(b=>b.classList.toggle('on',b.dataset.t==m));const c=m=='c';
+  g('cf').hidden=!c;g('sx').hidden=!c;g('p').autocomplete=c?'new-password':'current-password';g('r').hidden=c;
+  g('lead').textContent=c?'Crie sua conta grátis em segundos. Seu perfil e suas tags ficam salvos na nuvem.':'Bem-vindo de volta! Entre para recuperar seu perfil, suas tags e suas preferências.';
+  g('go').innerHTML=c?lgi('user')+'Criar minha conta':lgi('key')+'Entrar'};
+ tabs.forEach(b=>b.onclick=()=>modo(b.dataset.t));modo('i');
+ g('p').oninput=pinta;g('v').onclick=()=>{const o=g('p').type=='password';g('p').type=o?'text':'password';g('v').innerHTML=lgi(o?'eyeoff':'eye')};
+ const run=async fn=>{if(busy)return;const e=g('e').value.trim(),p=g('p').value;erro('');busy=1;[g('go'),g('r')].forEach(b=>b.disabled=true);
+  try{await FBREADY;if(!AU)throw {code:'auth/network-request-failed'};await fn(e,p)}catch(x){erro(x&&x.msg?'As senhas não são iguais.':errMsg(x))}
+  busy=0;[g('go'),g('r')].forEach(b=>b.disabled=false)};
+ g('go').onclick=()=>run(async(e,p)=>{
+  if(mode=='c'){if(p!==g('p2').value)throw {code:'x',msg:1};const r=await AU.createUserWithEmailAndPassword(e,p);attach(r.user);await onOk(r.user,1)}
+  else{const r=await AU.signInWithEmailAndPassword(e,p);attach(r.user);await onOk(r.user,0)}});
+ g('r').onclick=()=>run(async e=>{if(!e)throw {code:'auth/missing-email'};await AU.sendPasswordResetEmail(e);toast('Enviei um e-mail para redefinir a senha.')});
+ w.addEventListener('keydown',ev=>{if(ev.key=='Enter')g('go').click()});
  return w}
 
 /* tela de entrada: aparece só em aparelho SEM perfil salvo e SEM conta */
 function gate(done){
  if(document.getElementById('fbgate'))return;
- const o=document.createElement('div');o.id='fbgate';
- o.style.cssText='position:fixed;inset:0;z-index:60;background:var(--bg);color:var(--tx);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;overflow:auto';
- let lg='';try{lg=logo(56)}catch(e){}
- const box=document.createElement('div');box.style.cssText='max-width:380px;width:100%;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center';
- box.innerHTML=lg+'<b style="font-size:20px">Entrar no Resenha</b>';
- box.append(authForm(async()=>{await sleep(200);location.reload()}));
- const sk=document.createElement('button');sk.className='btn';sk.style.width='100%';sk.textContent='Continuar sem conta';
+ const o=document.createElement('div');o.id='fbgate';o.style.cssText='position:fixed;inset:0;z-index:60;background:var(--bg);color:var(--tx);overflow:auto';
+ let lg='';try{lg=logo(64)}catch(e){}
+ const it=(i,t,d)=>`<div class="lg-it"><div class="lg-ico">${lgi(i)}</div><div><b>${t}</b><span>${d}</span></div></div>`;
+ const st=(n,t,d)=>`<div class="lg-it"><div class="lg-n">${n}</div><div><b>${t}</b><span>${d}</span></div></div>`;
+ const box=document.createElement('div');box.className='lg-wrap';
+ box.innerHTML=`<div class="lg-hero">${lg}<h1>Resenha</h1><p>Chat e calls de voz para quem joga Minecraft: converse, chame a galera e fale por proximidade.</p></div><div data-k="form"></div>
+ <div class="lg-sec"><h2>Por que criar uma conta</h2><div class="lg-grid">
+  ${it('cloud','Tudo salvo na nuvem','Perfil, @, tema e preferências ficam guardados. Se o app atualizar, nada se perde.')}
+  ${it('phone','Seus aparelhos, um só perfil','Entre no celular, no PC ou no navegador com o mesmo e-mail e tudo volta sozinho.')}
+  ${it('tag','Suas tags te acompanham','As tags liberadas na sua conta seguem você em qualquer aparelho.')}
+  ${it('shield','@ só seu','Ninguém consegue usar o mesmo @ que você com outra conta.')}</div></div>
+ <div class="lg-sec"><h2>O que você encontra no app</h2><div class="lg-grid">
+  ${it('chat','Chat em tempo real','Canal Geral, mensagens com @, imagens, áudios e arquivos.')}
+  ${it('mic','Calls de voz','Voz normal ou por proximidade com o MineHost, com tela e câmera compartilhadas.')}
+  ${it('users','Presença dos amigos','Veja quem está online e entre na call com um toque.')}</div></div>
+ <div class="lg-sec"><h2>Como começar</h2><div class="lg-grid">
+  ${st(1,'Crie sua conta','E-mail e uma senha com pelo menos 6 caracteres.')}
+  ${st(2,'Monte seu perfil','Escolha nome, @, jogo e sua tag.')}
+  ${st(3,'Entre na conversa','Chame os amigos e comece uma call.')}</div></div>
+ <div class="lg-sec"><h2>Privacidade</h2><div class="lg-grid">
+  ${it('lock','Sua senha é protegida','O login usa o Firebase (Google). A senha não fica visível nem para o Resenha.')}
+  ${it('cloud','O chat fica no aparelho','O histórico de mensagens não vai para a nuvem, só o seu perfil e as preferências.')}</div></div>
+ <div class="lg-foot">Quer só dar uma olhada? Dá para entrar sem conta, mas o perfil fica apenas neste aparelho.<br>Ao entrar você concorda com as regras.</div>`;
+ box.querySelector('[data-k="form"]').append(authForm(async()=>{await sleep(200);location.reload()}));
+ const sk=document.createElement('button');sk.className='lg-ghost';sk.textContent='Continuar sem conta';
  sk.onclick=()=>{try{sessionStorage.setItem('mc_skiplogin','1')}catch(e){}o.remove();done()};
- box.append(sk);o.append(box);document.body.append(o)}
+ const orr=document.createElement('div');orr.className='lg-or';orr.textContent='ou';
+ box.querySelector('[data-k="form"]').append(orr,sk);o.append(box);document.body.append(o)}
 
 /* depois de entrar pelo menu (já existe um perfil neste aparelho): decide entre nuvem e aparelho, sem perder nada */
 async function afterLoginMenu(){

@@ -2,13 +2,13 @@
 
 Tudo no GitHub, sem Netlify e sem chaves:
 
-- `docs/`    landing page (index.html). GitHub Pages publica em https://esj24122017-cyber.github.io/Resenha-call/
-- `docs/app/` o app web (index.html + assets.zip), em .../Resenha-call/app/
+- `docs/`    landing page (index.html). GitHub Pages publica em https://resenhaax.github.io/
+- `docs/app/` o app web (index.html + assets.zip), em .../app/
 - `app/`     app Android (APK)
 - `desktop/` app de Windows (Tauri: ~5 MB, bandeja do sistema, roda em segundo plano)
 
 Downloads (gerados sozinhos a cada commit):
-- APK:       https://github.com/esj24122017-cyber/Resenha-call/releases/latest/download/Resenha.apk
+- APK:       https://github.com/resenhaax/resenhaax.github.io/releases/latest/download/Resenha.apk
 - Instalador Windows: .../releases/latest/download/Resenha-Setup.exe
 - Windows sem instalar: .../releases/latest/download/Resenha-PC.exe
 
@@ -36,7 +36,7 @@ Sem git instalado: no GitHub, **Add file → Upload files**, arraste o conteúdo
 ## Se der 404 no GitHub
 
 1. Settings → Pages → Branch `main`, pasta `/docs` (site e app web).
-2. O nome do repositório precisa bater com `REPO` em `docs/index.html` e `Atualizador.java` (hoje: `esj24122017-cyber/Resenha-call`).
+2. O nome do repositório precisa bater com `REPO` em `docs/index.html` e `Atualizador.java` (hoje: `resenhaax/resenhaax.github.io`).
 3. O repositório precisa ser público (privado = 404 para quem não está logado).
 4. Actions → o build precisa terminar verde: só então existe o release `latest` com os arquivos.
 
@@ -75,3 +75,14 @@ Sem git instalado: no GitHub, **Add file → Upload files**, arraste o conteúdo
 
 - **Login real (Firebase)**, opcional: veja `FIREBASE.md` e `firebase/firestore.rules`. Sem configurar, nada muda.
 - **Atualização sem perda**: grava tudo (aparelho e nuvem) antes de reiniciar; perfil antigo é migrado; vigia de inicialização limpa só o cache se o app não abrir 3 vezes.
+
+## Correções (v14)
+
+- **Carimbo antes do APK**: o `apk.yml` ganhou o job `stamp`, que carimba e grava o commit antes de montar o APK, o `.exe` e o release. Antes, o APK saía com carimbo velho depois de editar o `index.html` e sumia da lista dos amigos. O `stamp.yml` virou só manual.
+- **Firebase já preenchido** no `docs/app/index.html` (projeto `app-servidor-25e6d`), versão do app 14 e novo carimbo.
+- **FIREBASE.md** reescrito: explica o porquê de cada passo, cobre o console novo (Regras ficam em Firestore → Segurança) e traz tabela de erros.
+
+## Correções (v15 e v16)
+
+- **v15 — novo endereço**: o site passou a ser `https://resenhaax.github.io/` (app em `/app/`) e o repositório é `resenhaax/resenhaax.github.io`. O link antigo foi trocado em `docs/`, `Atualizador.java`, `main.rs` e no MineHost. Instale o APK e o `.exe` novos uma vez.
+- **v16 — tela de login nova**: abas Entrar / Criar conta, campos com ícones, mostrar senha, força da senha, confirmação de senha, erros em destaque e seções explicativas (por que criar conta, o que tem no app, como começar, privacidade). A lógica de login não mudou.

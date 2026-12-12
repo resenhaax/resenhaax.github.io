@@ -1,53 +1,95 @@
-# Login real e dados na nuvem (Firebase) — passo a passo
+# Login real e dados na nuvem (Firebase) — passo a passo (v14)
 
-Sem fazer nada disto o app continua funcionando local, como sempre. Estes passos ligam o login.
+Sem fazer nada disto o app continua funcionando **local**, como sempre. Estes passos ligam o login.
+Tempo: 20 a 30 minutos. Cada passo diz **o que fazer** e **por quê**.
 
-## No site do Firebase (uma vez, uns 10 minutos)
+## Conceitos (leia uma vez)
 
-1. Abra https://console.firebase.google.com → **Adicionar projeto** (pode desligar o Google Analytics).
+- **Authentication** = a "portaria": confirma *quem é você* (e-mail e senha). Não guarda perfil nem tags.
+- **Firestore Database** = o "arquivo": guarda os dados (perfil, tags, @ reservados, banimentos).
+- **Regras do Firestore** = o "porteiro do arquivo": dizem *quem lê e escreve o quê*.
+- **firebaseConfig** = o "endereço" do seu projeto, que o app usa para achá-lo.
+- **Carimbo** = chave aleatória + assinatura SHA-256 do código do app. Quem tem código alterado ou versão antiga some da sala.
+
+## Parte A — No Firebase (https://console.firebase.google.com)
+
+1. **Adicionar projeto** (pode desligar o Google Analytics). *Por quê:* o projeto é a "casa" de contas e dados; o Resenha não usa Analytics.
 2. **Build → Authentication → Vamos começar → Método de login → E-mail/senha → Ativar → Salvar.**
+   *Por quê:* todos os métodos de login vêm desligados. Sem este, a tela mostra "Login por e-mail/senha não está ligado".
+   E-mail/senha não exige cadastrar domínios autorizados.
 3. **Build → Firestore Database → Criar banco de dados →** modo **produção** → região `southamerica-east1` (São Paulo).
-4. Aba **Regras** do Firestore: apague tudo, cole o conteúdo de `firebase/firestore.rules` e clique **Publicar**.
-5. Engrenagem → **Configurações do projeto → Seus apps → ícone `</>` (Web)** → registre o app (qualquer nome, sem Hosting).
-   Vai aparecer um `firebaseConfig = { apiKey: "...", ... }`.
+   *Por quê:* o modo teste deixa o banco aberto e expira em 30 dias; produção nasce fechado e você libera só o necessário no passo 4.
+   A região não pode ser trocada depois.
+4. **Firestore → aba Segurança → Regras** (no console antigo era uma aba chamada "Regras"): apague tudo, cole o conteúdo de
+   `firebase/firestore.rules` e clique **Publicar**.
+   *Por quê:* como o banco nasceu fechado, sem isto o cadastro falha com "permissão insuficiente".
+   - Perfil e pacote da conta (`data/users/{uid}/...`): só o dono lê e escreve.
+   - @ (`users`) e nome (`names`): logados leem; só o dono cria, muda ou apaga.
+   - Banimentos (`bans`): logados leem; só o administrador escreve (passo 12).
+5. Engrenagem → **Configurações do projeto → Seus apps → ícone `</>` (Web)** → registre o app (qualquer nome, **sem** Hosting).
+   Vai aparecer um `firebaseConfig`. *A apiKey web não é segredo:* quem protege os dados são as Regras.
 
-## No código (uma vez)
+## Parte B — No código e no GitHub
 
-6. Abra `docs/app/index.html` e procure `@@FIREBASE` (fica nas primeiras linhas). Preencha o bloco `fb-config` com os valores copiados,
-   **com aspas duplas** (é JSON):
+6. Extraia o zip **dentro da pasta clonada do repositório**, substituindo os arquivos, e rode `ATUALIZAR.bat`
+   (Linux/Mac/Termux: `./atualizar.sh`). O zip v14 já traz os dois yml novos em `.github/workflows/`.
+7. Abra `docs/app/index.html`, procure `@@FIREBASE` e preencha o bloco `fb-config` **em JSON, com aspas duplas**:
 
-   `{"apiKey":"AIza...","authDomain":"seu-projeto.firebaseapp.com","projectId":"seu-projeto","storageBucket":"seu-projeto.appspot.com","messagingSenderId":"123","appId":"1:123:web:abc","salvarChat":false}`
+   `{"apiKey":"AIza...","authDomain":"seu-projeto.firebaseapp.com","projectId":"seu-projeto","storageBucket":"seu-projeto.firebasestorage.app","messagingSenderId":"123","appId":"1:123:web:abc","salvarChat":false}`
 
-7. Faça o commit (ou `ATUALIZAR.bat`). O GitHub carimba o app sozinho e o site, o APK e o app de Windows são refeitos.
-   **No celular, instale o APK novo uma vez** (o APK leva uma cópia do app dentro dele).
+   O Firebase mostra JavaScript (`apiKey: "..."`); o app quer JSON (`"apiKey":"..."`). Não cole `measurementId`, `import` nem `getAnalytics`.
+   `salvarChat:false` mantém o histórico do chat só no aparelho.
+8. Faça o commit (ou `ATUALIZAR.bat`). O commit dispara o GitHub Actions.
+9. Abra **Actions** e espere ficar verde. Só depois o site e o APK novos valem.
+10. **Settings → Actions → General → Workflow permissions → Read and write.**
+    *Por quê:* o passo de carimbo grava um commit; com "Read only" ele falha.
 
-## Depois de publicar
+## Por que o apk.yml mudou
 
-8. Abra o app → menu ⋮ → **Conta (login)** → **Criar conta** (e-mail + senha).
-9. Firebase → **Authentication → Usuários** → copie o **UID** da sua conta → cole em `firebase/firestore.rules` no lugar de
-   `COLE_AQUI_O_UID_DO_ADMIN` → **Publicar** de novo nas Regras do Firestore. (Só você poderá gravar banimentos.)
-10. Em outro aparelho: abra o app → **Entrar** com o mesmo e-mail → perfil, tags e preferências voltam sozinhos.
+O app confere o próprio código contra o carimbo gravado no `index.html`. Ao colar o `fb-config` (passo 7), o carimbo antigo fica inválido.
+No fluxo antigo, o `apk.yml` montava o APK com o carimbo velho enquanto o `stamp.yml` carimbava depois, tarde demais.
+Resultado: o APK se achava "alterado" e sumia da lista dos amigos.
+
+- `apk.yml`: ganhou o job `stamp`, que carimba e grava o commit **antes**; APK, `.exe` e release usam esse commit.
+- `stamp.yml`: virou só manual (Actions → Run workflow).
+- O app de Windows abre o site publicado; só o APK leva uma cópia do app dentro dele.
+
+## Parte C — Testar e virar administrador
+
+11. Abra o site em **aba anônima** → **Criar conta**. Depois, menu ⋮ → **Conta (login)** mostra seu e-mail.
+12. Firebase → **Authentication → Usuários** → copie o **UID** → cole em `firebase/firestore.rules` no lugar de
+    `COLE_AQUI_O_UID_DO_ADMIN` → **Publicar** de novo em Firestore → Segurança (Regras).
+    *Por quê:* o UID só existe depois de criar a conta. O UID nunca muda; o e-mail pode mudar.
+13. Em outro aparelho: **Entrar** com o mesmo e-mail → perfil e tags voltam.
+14. No celular, instale o APK novo **uma vez** (ele leva uma cópia do app dentro).
+
+## Se der erro
+
+| O que aparece | Causa | Solução |
+|---|---|---|
+| "Login por e-mail/senha não está ligado" | método não ativado | passo 2 |
+| "A chave (apiKey) está errada" | config colada errada ou sem aspas duplas | passo 7 |
+| "permissão insuficiente" (console do navegador) | regras não publicadas ou banco não criado | passos 3 e 4 |
+| App abre sem tela de login | `fb-config` vazio ou JSON inválido | passo 7 |
+| Passo `stamp` vermelho | permissão do Actions em "Read only" | passo 10 |
+| APK some da lista dos amigos | APK montado com carimbo velho | confirme o `apk.yml` novo e rode o build de novo |
 
 ## O que fica salvo na conta
 
-- Perfil (nome, @, jogo, tema, tag) em `data/users/{uid}/profile`, sem a foto (a foto fica em `users/@seu_nome`).
-- "Pacote da conta" em `data/users/{uid}/meta`: id do aparelho (as tags do admin seguem a conta), tags assinadas e preferências.
-- O @ e o nome ficam presos à conta: ninguém usa o mesmo @ com outra conta.
-- Histórico do chat **não** vai para a nuvem. Para ligar, troque `"salvarChat":false` por `true` (cada mensagem vira um documento; veja os limites abaixo).
+- Perfil (nome, @, jogo, tema, tag) em `data/users/{uid}/profile`, sem a foto.
+- "Pacote da conta" em `data/users/{uid}/meta`: id do aparelho, tags assinadas e preferências.
+- @ e nome ficam presos à conta.
+- Histórico do chat **não** vai para a nuvem; para ligar, troque `"salvarChat":false` por `true`.
 
 ## Atualizações sem perder nada
 
-- O app confere versão nova a cada 60 s. Se você não está em call, escrevendo nem respondendo, ele atualiza sozinho.
-  Se estiver, mostra a faixa "Atualizar agora" e atualiza quando você terminar.
-- **Antes de reiniciar** ele grava tudo (aparelho + nuvem). O perfil de versões antigas é migrado (campos novos ganham valor padrão).
+- O app confere versão nova a cada 60 s. Se você não está em call, escrevendo nem respondendo, atualiza sozinho; senão mostra "Atualizar agora".
+- Antes de reiniciar ele grava tudo (aparelho + nuvem) e migra perfis antigos.
 - Se uma versão ruim impedir o app de abrir 3 vezes seguidas, o vigia limpa só o cache e recarrega uma vez (nunca apaga a conta).
-- Celular (APK): a atualização é por download do APK novo (o app avisa). Windows e navegador: automática.
+- APK: atualização por download do APK novo. Windows e navegador: automática.
 
 ## Limites e cuidados
 
-- Plano gratuito (Spark): 50 mil leituras e 20 mil gravações por dia. Cada aparelho lê a lista de `users` ao abrir; para grupos
-  de amigos sobra. Com `salvarChat` ligado, cada aparelho lê as últimas 60 mensagens ao abrir.
-- A `apiKey` do Firebase web não é segredo (a proteção está nas Regras). Se restringir a chave por site, inclua
-  `esj24122017-cyber.github.io`, `appassets.androidplatform.net` e `tauri.localhost`; o mais simples é não restringir.
-- Login por e-mail/senha não precisa cadastrar domínios autorizados.
+- Plano gratuito (Spark): 50 mil leituras e 20 mil gravações por dia. Sobra para grupos de amigos.
+- Se restringir a apiKey por site, inclua `resenhaax.github.io`, `appassets.androidplatform.net` e `tauri.localhost`; o mais simples é não restringir.
 - Quem esquecer a senha usa "Esqueci a senha" na tela de login.

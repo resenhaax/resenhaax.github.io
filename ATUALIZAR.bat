@@ -14,13 +14,32 @@ if not exist ".git" (
   pause & exit /b 1
 )
 
-rem apaga arquivos antigos que nao existem mais nesta versao (evita erro de recurso duplicado no build)
+rem sobras de versoes antigas (extrair o zip por cima nao apaga nada)
 del /q "app\src\main\res\drawable\ic_bg.xml" 2>nul
 del /q "docs\logo.svg" 2>nul
+del /q "RELATORIO-v18.md" 2>nul
+del /q "RELATORIO-v19.md" 2>nul
+del /q "branding\resenha\android-background-1024.png" 2>nul
+del /q "branding\resenha\android-foreground-1024.png" 2>nul
+del /q "branding\resenha\android-background-432.png" 2>nul
+del /q "branding\resenha\android-foreground-432.png" 2>nul
+del /q "branding\resenha\android-monochrome-432.png" 2>nul
+del /q "branding\resenha\glyph-branco-1024.png" 2>nul
+del /q "branding\resenha\icon-rounded-1024.png" 2>nul
+del /q "branding\resenha\play-store-512.png" 2>nul
+del /q "branding\resenha\windows.ico" 2>nul
+rmdir /s /q "branding\ecoa" 2>nul
+rmdir /s /q "branding\minehost" 2>nul
 
-where node >nul 2>nul && node stamp.js
+where node >nul 2>nul
+if not errorlevel 1 (
+  node tools\sync-auth.js
+  node tools\check-js.js
+  if errorlevel 1 ( echo Erro de sintaxe no JavaScript. Corrija antes de enviar. & pause & exit /b 1 )
+  node stamp.js
+)
 git add -A
-git commit -m "Atualiza Resenha: logos novas, notificacoes, atualizacao automatica e mais velocidade"
+git commit -m "Atualiza Resenha"
 git pull --rebase --autostash
 git push -u origin HEAD
 if errorlevel 1 (

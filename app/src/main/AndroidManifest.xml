@@ -16,6 +16,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- atualizar o próprio app: baixa o APK novo e entrega ao instalador do Android -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!-- Android 11+: só enxerga os apps listados aqui (Minecraft e launchers) -->
     <queries>
@@ -54,6 +56,11 @@
             android:theme="@android:style/Theme.NoDisplay"
             android:excludeFromRecents="true"
             android:taskAffinity="" />
+
+        <!-- resultado do instalador depois de baixar o APK novo -->
+        <receiver
+            android:name=".InstalarReceiver"
+            android:exported="false" />
 
         <service
             android:name=".KeepAliveService"

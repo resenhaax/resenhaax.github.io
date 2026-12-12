@@ -5,9 +5,9 @@
 <script>/* anti-embutir: se outra página puser o Resenha dentro de um quadro (clickjacking), some e sai do quadro */try{if(top!==self){document.documentElement.style.display='none';top.location.replace(self.location.href)}}catch(e){document.documentElement.style.display='none'}</script>
 <title>Resenha</title>
 <meta name="claude:search" content="Resenha: chat em tempo real no estilo Discord para jogadores de Minecraft: canal Geral, presença online, calls de voz normal e por proximidade (MineHost), áudio, imagens e arquivos. Uma tag pixelada por usuário feita a partir dos emojis do aparelho, seletor com todos os emojis e criação de perfil em uma página só.">
-<meta name="app-version" content="18">
-<meta name="app-key" content="ea71099a034e2402683d3bed">
-<meta name="app-hash" content="73c2cbc49aaa3dd8318ff3cb5c3bfbd7b180b951f34d56ef29c106565d2a136a">
+<meta name="app-version" content="19">
+<meta name="app-key" content="bc6fa2c51a4041a3a336a688">
+<meta name="app-hash" content="cf7b578283d57d932c0ab13ab3df30ed83c8043d78b06160deb955f48a15d2c7">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <!-- @@FIREBASE — para ligar o login real: cole aqui os dados do seu projeto (Firebase Console → Configurações do projeto → Seus apps → Web). Vazio = app local, como sempre foi. Passo a passo: FIREBASE.md -->
 <script type="application/json" id="fb-config">{"apiKey":"AIzaSyBA64kFgOM-9hc3WJAvabmOtTpz6S4VIhs","authDomain":"app-servidor-25e6d.firebaseapp.com","projectId":"app-servidor-25e6d","storageBucket":"app-servidor-25e6d.firebasestorage.app","messagingSenderId":"997469554671","appId":"1:997469554671:web:421dd4778287ce69cd981a","salvarChat":false}</script>
@@ -698,6 +698,8 @@ let TS=[],muted=0,LI;
 function allow(){const n=Date.now();if(n<muted)return toast('Aguarde '+Math.ceil((muted-n)/1e3)+'s'),0;TS=TS.filter(t=>n-t<LM.win);if(TS.length&&n-TS[TS.length-1]<LM.gap)return 0;if(TS.length>=LM.burst){muted=n+LM.mute;return toast('Calma! Silenciado por '+LM.mute/1e3+'s'),0}TS.push(n);return 1}
 function clean(t){const w=CFG.ui.filtro;return w.length?t.replace(new RegExp('('+w.join('|')+')','gi'),m=>'*'.repeat(m.length)):t}
 function valid(m){return m&&typeof m.id=='string'&&m.id.length<30&&/^[\w.:-]+$/.test(m.id)&&(m.type!='file'||typeof m.fn=='string'&&m.fn.length<200)&&typeof m.u=='string'&&/^[a-z0-9_.]{2,20}$/.test(m.u)&&(['text','img','audio','file'].includes(m.type)||(m.type=='call'&&['n','p'].includes(m.cm)))&&typeof m.t=='number'&&(!m.x||String(m.x).length<=LM.txt)&&(!m.src||(typeof m.src=='string'&&m.src.length<=LM.mb*1.4&&m.src.startsWith('data:')))}
+/* mesma conta (mesmo uid do login) em outro aparelho ou guia NÃO é conflito de @: só é conflito quando a outra pessoa é diferente */
+window.sameAcc=(a,b)=>!!(a&&b&&a.uid&&b.uid&&a.uid===b.uid);
 function block(msg){if(BLK)return;BLK=1;$('#blk').hidden=false;$('#blkx').textContent=msg;try{RM&&RM.presence({u:null,call:null})}catch(e){}hang(1)}
 function lock(){const T=()=>{try{return JSON.parse(localStorage.getItem('mc_lock')||'0')}catch(e){return 0}};let iv;const other=c=>c&&c.tab!=TAB&&Date.now()-c.ts<4000;if(other(T()))return block('Este app já está aberto em outra guia deste navegador.');
 const beat=()=>{if(other(T())){block('Este app já está aberto em outra guia deste navegador.');clearInterval(iv);return}try{localStorage.setItem('mc_lock',JSON.stringify({tab:TAB,ts:Date.now()}))}catch(e){}};beat();iv=setInterval(beat,1500);addEventListener('pagehide',()=>{const c=T();if(c&&c.tab==TAB)localStorage.removeItem('mc_lock')})}
@@ -821,7 +823,7 @@ function avPack(){const o={};let n=0,z=0;for(let i=S.m.length-1;i>=0&&n<12;i--){
 function avRx(e){if(e.isMe||!e.data||typeof e.data!='object')return;let c=0;Object.entries(e.data).slice(0,12).forEach(([u,a])=>{if(/^[a-z0-9_.]{2,20}$/.test(u)&&avOk(a)&&a.length<16000&&!(U[u]&&U[u].av)){U[u]={...(U[u]||{}),av:a};c=1}});if(c){document.querySelectorAll('img.av[data-u]').forEach(i=>{const a=av(i.dataset.u);if(i.getAttribute('src')!=a)i.src=a});save()}}
 function online(){if(RM&&RM.p2p){if(RM.ok===0&&RM.fails>=2&&!window._dn){window._dn=1;toast('Sem conexão com a sala. Tentando reconectar…')}else if(RM.ok&&window._dn){window._dn=0;toast('Reconectado à sala')}}const on=new Set(),cn=PEERS.filter(p=>p.presence&&p.presence.call).length;PEERS.forEach(p=>p.presence&&p.presence.u&&on.add(p.presence.u));if(S.p.teste=='1')BOTS.forEach(b=>on.add(b.u));$('#sub').textContent=(RM?(RM.ok===0?(RM.fails>=2?'sem conexão ('+(RM.err||'rede')+') · tentando de novo…':RM.fails==1?'reconectando…':(RM.st||'conectando')+'…'):on.size+' online'+(RM.p2p?' · P2P':'')):'modo local')+(cn?' · '+cn+' na ligação':'')+' · sala '+SEED.slice(0,4).toUpperCase()}
 function onPeers(c){PEERS=c.peers;PEERS.forEach(p=>{const q=p.presence;if(q&&q.u&&q.av&&avOk(q.av))U[q.u]={av:q.av,mc:q.mc,ed:q.ed,tags:q.tags}});document.querySelectorAll('img.av[data-u]').forEach(i=>{const a=av(i.dataset.u);if(i.getAttribute('src')!=a)i.src=a});const me=PEERS.find(p=>p.isMe);let nw=0;
-if(me&&me.presence&&me.presence.u&&PEERS.some(p=>!p.isMe&&p.presence&&p.presence.u==S.p.user&&(p.presence.t<me.presence.t||(p.presence.t==me.presence.t&&p.peer<me.peer))))return block('Seu @ já está conectado em outra guia ou aparelho.');
+if(me&&me.presence&&me.presence.u&&PEERS.some(p=>!p.isMe&&p.presence&&p.presence.u==S.p.user&&!sameAcc(p.presence,me.presence)&&(p.presence.t<me.presence.t||(p.presence.t==me.presence.t&&p.peer<me.peer))))return block('Seu @ já está conectado em outra guia ou aparelho.');
 const now={};PEERS.forEach(p=>{const u=p.presence&&p.presence.u;if(u&&!p.isMe){now[p.peer]=u;if(!KNOWN[p.peer])nw=1}});
 /* Reconexão gera um peer novo para o mesmo @: o aviso é por @ e só sai se a pessoa sumir por mais de 25 s */
 const LEFT=(window.__LEFT=window.__LEFT||{}),antes=new Set(Object.values(KNOWN)),agora=new Set(Object.values(now));
@@ -1026,7 +1028,7 @@ $('#avb').onclick=()=>{const x=$('#fi');x.accept='image/*';x.value='';x.onchange
 CFG.tags.forEach(t=>{const b=document.createElement('button');b.className='tgb'+(d.tags[0]==t.id?' on':'');b.append(tagCv(t.id),t.nome);b.onclick=()=>{d.tags=[t.id];$('#tgr').querySelectorAll('.tgb').forEach(x=>x.classList.toggle('on',x==b));prv()};$('#tgr').append(b)});
 $('#fs').append(field({type:'settings'},d));$('#fr').append(rulesNode());prv();
 $('#go').onclick=async()=>{if(!d.nome.trim())return toast('Digite seu nome');if(!/^[a-z0-9_.]{2,20}$/.test(d.user))return toast('Digite um @ com 2 a 20 letras');if(!d.mcB&&!d.mcJ)return toast('Informe pelo menos um nick do jogo');if(!d.tags.length)return toast('Escolha uma tag');
-if(d.user!==P.user){const pe=(RM&&RM.peers?RM.peers():PEERS)||[];if(pe.some(q=>!q.isMe&&q.presence&&q.presence.u==d.user))return toast('Esse @ já está em uso por alguém online')}
+if(d.user!==P.user){const pe=(RM&&RM.peers?RM.peers():PEERS)||[];if(pe.some(q=>!q.isMe&&q.presence&&q.presence.u==d.user&&!(uid&&q.presence.uid===uid)))return toast('Esse @ já está em uso por alguém online')}
 const g=$('#go');g.disabled=true;const tmo=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);try{await tmo(NET,2500);const r=await tmo(window.claimAccount(d.user,d.nome,P),4000);if(r){g.disabled=false;return toast(r)}}catch(e){}g.disabled=false;
 const edit=!!P.user;S.p={...d,mc:d.mcB||d.mcJ,edition:d.mcB?'Bedrock':'Java',avatar:d.avatar||defAv(d.user)};save();T.hidden=true;theme(S.p.theme);if(edit){U[S.p.user]={...(U[S.p.user]||{}),av:S.p.avatar,tags:S.p.tags,mc:S.p.mc,ed:S.p.edition};try{window._sync()}catch(e){console.warn('sync perfil',e)}T.hidden=true;try{header()}catch(e){}document.querySelectorAll('img.av[data-u]').forEach(i=>i.src=av(i.dataset.u));const ot=(P.tags||[])[0]||'',nt=(S.p.tags||[])[0]||'';localStorage.setItem('tag_last',nt);if(nt&&ot!==nt)send({type:'text',x:'\u2063TAG:'+nt});toast('Perfil atualizado')}else start()}}
 /* @@JS_V8 — tags nítidas com partículas únicas, call minimizável, PC, gravação, links */
@@ -1210,7 +1212,7 @@ window._sync=sync;window._apply=apply;window._ID=ID;const send0=send;send=o=>sen
 const peers0=onPeers;onPeers=c=>{const by=new Map();
 for(const p of c.peers){const q=p.presence||{},k=q.pid||p.peer,o=by.get(k);if(!o||p.isMe||(!o.isMe&&(q.t||0)>(o.presence?.t||0)))by.set(k,p)}
 const list=[...by.values()],me=list.find(p=>p.isMe);
-if(me&&list.some(p=>!p.isMe&&p.presence?.pid&&p.presence.u==S.p.user&&((p.presence.t||0)<(me.presence?.t||0)||((p.presence.t||0)==(me.presence?.t||0)&&p.presence.pid<ID)))){S.p.user=S.p.user.slice(0,15)+'_'+ID.slice(0,4);toast('Esse @ já estava em uso. Agora você é @'+S.p.user);sync()}
+if(me&&list.some(p=>!p.isMe&&p.presence?.pid&&p.presence.u==S.p.user&&!sameAcc(p.presence,me.presence)&&((p.presence.t||0)<(me.presence?.t||0)||((p.presence.t||0)==(me.presence?.t||0)&&p.presence.pid<ID)))){S.p.user=S.p.user.slice(0,15)+'_'+ID.slice(0,4);toast('Esse @ já estava em uso. Agora você é @'+S.p.user);sync()}
 peers0({...c,peers:list});side();
 for(const p of list){const q=p.presence;if(!p.isMe&&q?.pid&&q.pid!=ID&&okU(q.u))apply(q.pid,q.u,(Array.isArray(q.tags)?q.tags:[]).filter(t=>CFG.tags.some(x=>x.id==t)).slice(0,1))}};
 const more0=moreAct;moreAct=async i=>{if(i.id!='redo')return more0(i);S.p=null;localStorage.removeItem('mc_p');clearTimeout(st);S.U=U;try{localStorage.setItem('mc2',await zip({...S,m:S.m.filter(m=>!m.bot)}));location.reload()}catch(e){toast('Não consegui refazer o cadastro')}};
@@ -2021,8 +2023,14 @@ function overlay(){
  if(q('#v10up'))return;const o=D.createElement('div');o.id='v10up';
  let lg='';try{lg=logo(64)}catch(e){}o.innerHTML=lg+'<b>Atualizando…</b><small>O app reinicia já na versão nova</small>';D.body.append(o);
 }
+let OTA=0;
 async function apply(L){
- if(inApp()){T('Baixando a nova versão do app…');try{window.open(APK,'_blank')}catch(e){location.href=APK}return}
+ /* APK: o app nativo baixa os arquivos novos e avisa (__otaPronta); aí reinicia já trocado. Sem a ponte nova, cai no download do APK */
+ if(inApp()&&!OTA){
+  try{sessionStorage.setItem('v10t',JSON.stringify({v:L?L.v:0,k:L?L.k:'',t:Date.now()}))}catch(e){}
+  T('Baixando a nova versão do app…');
+  try{if(window.ResenhaApp.baixarAtualizacao){window.ResenhaApp.baixarAtualizacao();return}}catch(e){}
+  try{window.open(APK,'_blank')}catch(e){location.href=APK}return}
  overlay();try{save()}catch(e){}
  try{await Promise.race([window.flushAll?window.flushAll():0,new Promise(r=>setTimeout(r,3500))])}catch(e){}
  try{sessionStorage.setItem('v10t',JSON.stringify({v:L?L.v:0,k:L?L.k:'',t:Date.now()}))}catch(e){}
@@ -2039,13 +2047,15 @@ async function check(auto,manual){
    let tried=null;try{tried=JSON.parse(sessionStorage.getItem('v10t')||'null')}catch(e){}
    const loop=tried&&tried.v==L.v&&tried.k==L.k&&Date.now()-tried.t<90000; /* já tentou há pouco: não entra em loop se o cache da hospedagem atrasar */
    if(manual||(auto&&safe()&&!loop)){await apply(L)}
-   else bar(inApp()?'Nova versão do Resenha: baixe e instale por cima.':'Nova versão disponível. Atualize para continuar na mesma versão dos amigos.',()=>apply(L));
-  }else if(manual)T('Você já está na versão mais recente (v'+VER+').');
+   else bar(inApp()?'Nova versão do Resenha disponível.':'Nova versão disponível. Atualize para continuar na mesma versão dos amigos.',()=>apply(L));
+  }else if(manual){T('Você já está na versão mais recente (v'+VER+').');try{if(inApp()&&window.ResenhaApp.verificarAtualizacao)window.ResenhaApp.verificarAtualizacao()}catch(e){}}
  }catch(e){if(manual)T('Não consegui verificar agora. Tente de novo.')}
  finally{busy=0}
 }
 function update(manual){return check(1,!!manual)}
 V10.update=update;V10.check=check;
+/* o app Android chama isto quando os arquivos novos já estão no aparelho */
+window.__otaPronta=V10.otaPronta=()=>{OTA=1;if(safe())apply(null);else bar('Atualização baixada. Toque para reiniciar já na versão nova.',()=>apply(null))};
 setTimeout(()=>check(1),2000);setTimeout(measure,2500);
 setInterval(()=>{if(!D.hidden)check(1)},60000);
 D.addEventListener('visibilitychange',()=>{if(!D.hidden)check(1)});addEventListener('online',()=>check(1));

@@ -93,3 +93,15 @@ Resultado: o APK se achava "alterado" e sumia da lista dos amigos.
 - Plano gratuito (Spark): 50 mil leituras e 20 mil gravações por dia. Sobra para grupos de amigos.
 - Se restringir a apiKey por site, inclua `resenhaax.github.io`, `appassets.androidplatform.net` e `tauri.localhost`; o mais simples é não restringir.
 - Quem esquecer a senha usa "Esqueci a senha" na tela de login.
+
+
+## Regras a publicar (v18) — passo a passo curto
+
+1. Abra `firebase/firestore.rules` deste projeto e copie **tudo**.
+2. Console do Firebase → **Firestore Database** → aba **Regras** (no console novo: Firestore → Segurança → Regras).
+3. Apague o que estiver lá, cole, e troque `COLE_AQUI_O_UID_DO_ADMIN` pelo UID da sua conta (Authentication → Usuários → coluna "UID do usuário").
+4. Clique em **Publicar**. Vale na hora.
+
+O que a v18 passa a exigir: conta com e-mail confirmado; só o dono mexe no próprio perfil e @; mensagens com tamanho limitado e assinadas pelo dono do @;
+**app versão 18 ou maior** (cliente antigo não manda `v` e perde a gravação); tudo que não está listado é negado.
+Para barrar versões mais antigas no futuro, troque o `18` em `versaoOk()` e publique de novo.

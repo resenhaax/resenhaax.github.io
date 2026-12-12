@@ -176,7 +176,11 @@ def run():
           ok(f'[{v}] Firestore permission-denied: caixa visível com mensagem e o que fazer','Sem permissão no banco' in t and 'regras do Firestore' in t,t[:120]);shot(pg,f'{v}-firestore-negado')
           pg.click('.ra-banner summary');ok(f'[{v}] Firestore negado: detalhes técnicos',('permission-denied' in pg.inner_text('.ra-banner pre')))
           o=noover(pg);ok(f'[{v}] aviso do Firestore: sem transbordar',o['scroll'] and not o['bad'],o)
-          pg.click('.ra-bx');pg.locator('#hdr button').last.click();pg.wait_for_selector('text=Registro de erros',timeout=4000);pg.click('text=Registro de erros')
+          pg.click('.ra-bx')
+          if pg.locator('text=Salvar escolhas').count():pg.click('text=Salvar escolhas')  # assistente de primeiro uso cobre o cabeçalho
+          pg.locator('#hdr button').last.click()
+          if pg.locator('text=Registro de erros').count()==0 and pg.get_by_text('Dados',exact=True).count():pg.get_by_text('Dados',exact=True).first.click()  # configurações têm abas
+          pg.wait_for_selector('text=Registro de erros',timeout=4000);pg.click('text=Registro de erros')
           pg.wait_for_selector('.ra-log .it',timeout=4000);n=pg.locator('.ra-log .it').count();ok(f'[{v}] Registro de erros lista os erros guardados ({n})',n>=1 and n<=20)
           shot(pg,f'{v}-registro-erros');o=noover(pg);ok(f'[{v}] Registro de erros: sem transbordar',o['scroll'] and not o['bad'],o)
           pg.click('text=Copiar tudo');pg.wait_for_selector('text=Copiado',timeout=3000);clip=pg.evaluate("navigator.clipboard.readText()");ok(f'[{v}] "Copiar tudo" copia o registro','permission-denied' in clip,clip[:60])

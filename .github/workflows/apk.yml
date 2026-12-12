@@ -62,6 +62,7 @@ jobs:
             echo "$KS_B64" | base64 -d > "$KS"
             PASS="$KS_PASS_SECRET"
           else
+            echo "::warning title=APK com chave temporária::Sem os Secrets KEYSTORE_B64 e KEYSTORE_PASSWORD cada build sai com uma chave diferente e o Android NÃO instala a atualização por cima (precisa desinstalar). Veja o README, seção Atualizações."
             PASS="resenha-temp-pass"
             keytool -genkeypair -keystore "$KS" -storepass "$PASS" -keypass "$PASS" \
               -alias resenha -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Resenha"

@@ -22,16 +22,19 @@ Settings → Actions → General → Workflow permissions → Read and write.
    (Ele apaga arquivos antigos, faz `git add -A`, commit, pull e push.)
 3. Abra **Actions** no GitHub e espere o build ficar verde. Depois disso os links de download e as atualizações automáticas já valem.
 
-Sem git instalado: no GitHub, **Add file → Upload files**, arraste o conteúdo da pasta (em lotes de até 100 arquivos), apague manualmente `app/src/main/res/drawable/ic_bg.xml` e `docs/logo.svg` se existirem, e faça o commit.
+Sem git instalado: no GitHub, **Add file → Upload files**, arraste o conteúdo da pasta (em lotes de até 100 arquivos) e faça o commit. Depois apague no site as sobras antigas (lista em "Limpeza" abaixo).
 
 ## Atualizações e notificações
 
-- **Web / PC / APK**: o app web confere a versão a cada 3 min lendo só o começo do `index.html` (antes baixava ~400 KB por minuto).
-- **APK**: avisa por notificação quando sai versão nova (consulta o GitHub a cada 3 h) e abre o download. Mensagens e chamadas em segundo plano viram notificações.
-- **Windows**: mostra uma faixa "Nova versão disponível" e notificações nativas do Windows para mensagens.
-- Para o APK atualizar **por cima** sem desinstalar, crie a chave fixa (uma vez) e salve nos Secrets:
+- **Web / PC**: o app confere a versão a cada 60 s (lendo só ~3 KB) e reinicia sozinho já na versão nova.
+- **Celular (APK)**, duas camadas, as duas automáticas:
+  1. **App web**: o APK baixa `index.html` + `assets.zip` do site para a memória interna e passa a usar essa cópia. Pronto o download, o app reinicia sozinho (se você não está em call nem digitando) ou mostra "Atualização baixada". Na próxima abertura já está tudo trocado. Não precisa instalar nada.
+  2. **APK novo** (parte nativa): quando o GitHub tem um build maior que o instalado, o app baixa o APK direto para o instalador do Android. Na primeira vez o Android pede para permitir "instalar apps desta fonte" e confirmar; depois, no Android 12+, atualiza sem perguntar.
+     Configurações → Aplicativo → **Atualizar agora** força as duas verificações.
+- **Obrigatório para o APK atualizar por cima**: assinar sempre com a mesma chave. Sem isso cada build sai com chave diferente e o Android recusa (aparece a notificação "Não consegui atualizar sozinho"). Crie a chave uma vez e salve nos Secrets do repositório (Settings → Secrets and variables → Actions):
   `keytool -genkeypair -keystore resenha.jks -alias resenha -keyalg RSA -keysize 2048 -validity 10000`
-  `base64 -w0 resenha.jks` → Secret `KEYSTORE_B64`; a senha → Secret `KEYSTORE_PASSWORD`.
+  `base64 -w0 resenha.jks` → Secret `KEYSTORE_B64`; a senha → Secret `KEYSTORE_PASSWORD`. Guarde o `resenha.jks` (nunca suba no repositório). Quem já instalou com chave temporária precisa desinstalar e instalar uma última vez.
+- **Notificações**: mensagens e chamadas em segundo plano viram notificações (APK e Windows).
 
 ## Se der 404 no GitHub
 
@@ -42,7 +45,7 @@ Sem git instalado: no GitHub, **Add file → Upload files**, arraste o conteúdo
 
 ## Logos
 
-`branding/<nome>/`: família de ícones (todos feitos do mesmo bloco 3D de Minecraft): Resenha = bloco com balão (azul/ciano), MineHost = blocos empilhados como servidor (grafite + verde), Ecoa = bloco de voz com ecos (laranja/magenta/violeta). Arquivos: `icon-1024.png`, `icon-rounded-1024.png`, `play-store-512.png`, `android-background/foreground/monochrome-432.png`, `windows.ico`, `glyph-branco.svg` (vetor).
+`branding/resenha/`: só os originais da logo (`icon-1024.png` e `glyph-branco.svg`). Os ícones usados de verdade já estão em `app/src/main/res/` e `desktop/src-tauri/icons/`.
 
 ## Correções (v8)
 
@@ -86,3 +89,14 @@ Sem git instalado: no GitHub, **Add file → Upload files**, arraste o conteúdo
 
 - **v15 — novo endereço**: o site passou a ser `https://resenhaax.github.io/` (app em `/app/`) e o repositório é `resenhaax/resenhaax.github.io`. O link antigo foi trocado em `docs/`, `Atualizador.java`, `main.rs` e no MineHost. Instale o APK e o `.exe` novos uma vez.
 - **v16 — tela de login nova**: abas Entrar / Criar conta, campos com ícones, mostrar senha, força da senha, confirmação de senha, erros em destaque e seções explicativas (por que criar conta, o que tem no app, como começar, privacidade). A lógica de login não mudou.
+
+## v19
+
+- **Celular: atualização de verdade** (veja "Atualizações" acima). Antes o APK só abria o link do APK no navegador e nada era trocado.
+- **Mesma conta em vários aparelhos**: o mesmo login (mesmo `uid`) em celular, PC e outras guias deixou de ser tratado como "@ já em uso". Antes o segundo aparelho era bloqueado ("já está conectado em outra guia ou aparelho") ou ganhava um @ novo com sufixo. Duas pessoas diferentes com o mesmo @ continuam barradas.
+- **APK**: abrir `/app/` (com barra no fim) agora funciona; a cópia baixada do site é descartada quando o APK é atualizado.
+- **Limpeza**: removidos `branding/ecoa`, `branding/minehost`, ícones duplicados de `branding/resenha` e os relatórios `RELATORIO-v18/v19.md`.
+
+## Limpeza (apagar no GitHub, se ainda existirem)
+
+`RELATORIO-v18.md`, `RELATORIO-v19.md`, `branding/ecoa/`, `branding/minehost/`, em `branding/resenha/` tudo menos `icon-1024.png` e `glyph-branco.svg`, `app/src/main/res/drawable/ic_bg.xml`, `docs/logo.svg`. O `ATUALIZAR.bat` / `atualizar.sh` já apagam isso sozinhos antes de enviar.

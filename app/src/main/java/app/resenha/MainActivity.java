@@ -30,6 +30,8 @@ import android.webkit.WebViewClient;
 import android.widget.Toast;
 
 import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -44,6 +46,9 @@ public class MainActivity extends Activity {
     static final String HOST = "appassets.androidplatform.net";
     static final String HOME = "https://" + HOST + "/app/index.html";
     private static final int RQ_MIC = 1, RQ_NOTIF = 2, RQ_ARQ = 3, RQ_TELA = 4;
+
+    /** true enquanto o app está na tela (o instalador só pode abrir sua tela de confirmação nesse caso). */
+    static volatile boolean visivel;
 
     private WebView web;
     private PermissionRequest micPendente;
@@ -81,6 +86,7 @@ public class MainActivity extends Activity {
             }
         });
 
+        Atualizador.limparSeApkNovo(this); // APK novo = vale o app web que veio nele
         web.loadUrl(HOME);
 
         if (Build.VERSION.SDK_INT >= 33
@@ -92,9 +98,31 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        visivel = true;
         iniciarServico(); // só pode ser iniciado com o app visível
-        Atualizador.verificar(this, false);
+        Atualizador.verificar(this, false, ouvinteAtualizacao);
     }
+
+    @Override
+    protected void onPause() {
+        visivel = false;
+        super.onPause();
+    }
+
+    /** Avisos da atualização: Toast nativo; arquivos novos prontos = o app web decide quando reiniciar. */
+    private final Atualizador.Ouvinte ouvinteAtualizacao = new Atualizador.Ouvinte() {
+        @Override
+        public void aviso(final String texto) {
+            runOnUiThread(() -> Toast.makeText(MainActivity.this, texto, Toast.LENGTH_LONG).show());
+        }
+
+        @Override
+        public void webPronta() {
+            runOnUiThread(() -> {
+                if (web != null) web.evaluateJavascript("window.__otaPronta&&window.__otaPronta()", null);
+            });
+        }
+    };
 
     private void iniciarServico() {
         try { startForegroundService(new Intent(this, KeepAliveService.class)); } catch (Exception ignored) {}
@@ -188,10 +216,13 @@ public class MainActivity extends Activity {
     }
 
     private WebResourceResponse servir(String caminho) {
-        String p = (caminho == null || caminho.equals("/")) ? "index.html" : caminho.substring(1);
+        String p = (caminho == null || caminho.equals("/")) ? "app/index.html" : caminho.substring(1);
+        if (p.endsWith("/")) p += "index.html"; // /app/ também abre o app
         if (p.contains("..")) return resposta404();
         try {
-            InputStream in = getAssets().open(p);
+            // cópia mais nova baixada do site (atualização sem reinstalar) tem prioridade sobre a que veio no APK
+            File ota = p.startsWith("app/") ? Atualizador.arquivoWeb(this, p.substring(4)) : null;
+            InputStream in = ota != null ? new FileInputStream(ota) : getAssets().open(p);
             String mime = mime(p);
             boolean texto = mime.startsWith("text/") || mime.contains("json");
             HashMap<String, String> h = new HashMap<>();
@@ -348,9 +379,21 @@ public class MainActivity extends Activity {
             } catch (Exception ignored) {}
         }
 
+        /** Procura app web novo e APK novo agora (ignora o intervalo). */
         @JavascriptInterface
         public void verificarAtualizacao() {
-            Atualizador.verificar(MainActivity.this, true);
+            Atualizador.verificar(MainActivity.this, true, ouvinteAtualizacao);
+        }
+
+        /** O app web achou versão nova no site: baixa os arquivos; ao terminar chama window.__otaPronta(). */
+        @JavascriptInterface
+        public void baixarAtualizacao() {
+            Atualizador.verificar(MainActivity.this, true, ouvinteAtualizacao);
+        }
+
+        @JavascriptInterface
+        public int versaoApk() {
+            return (int) Atualizador.codigoInstalado(MainActivity.this);
         }
 
         @JavascriptInterface

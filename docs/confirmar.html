@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Confirmação — Resenha</title>
+<meta name="theme-color" content="#141414">
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap">
+<style>:root{--bg:#141414;--sf:#222;--tx:#f1f1f3;--mu:#9a9aa5;--ac:#1f6bff;--bd:#363636;--ok:#3ba55d;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;display:grid;place-items:center;padding:20px;background:var(--bg);color:var(--tx);font:16px/1.6 'Plus Jakarta Sans',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.card{width:100%;max-width:400px;background:#1a1a1a;border:1px solid var(--bd);border-radius:26px;padding:36px 26px;text-align:center;box-shadow:none}
+.br{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:800;margin-bottom:26px}
+.br img{width:30px;height:30px;border-radius:8px}
+.ic{width:72px;height:72px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;font-size:32px;background:var(--sf);border:1px solid var(--bd)}
+.ic.ok{background:#3ba55d22;border-color:var(--ok);color:var(--ok)}.ic.bad{background:#e5484d22;border-color:#e5484d;color:#e5484d}
+.ic.ld{border-top-color:var(--ac);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+h1{font-size:24px;line-height:1.2;font-weight:800;letter-spacing:-.02em}
+p{color:var(--mu);font-size:14px;margin-top:10px}
+.btn{display:block;width:100%;margin-top:22px;font:inherit;font-weight:700;border:0;border-radius:14px;padding:14px;background:var(--ac);color:#fff;text-decoration:none;cursor:pointer;box-shadow:none}
+.btn:hover{background:#4752d9}.btn:disabled{opacity:.5}
+label{display:block;text-align:left;font-size:13px;color:var(--mu);margin-top:16px}
+input{display:block;width:100%;margin-top:6px;font:inherit;font-size:16px;color:var(--tx);background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:13px 14px}
+input:focus{outline:0;border-color:var(--ac)}
+.er{color:#e5484d;font-size:13px;margin-top:12px}.er:empty{display:none}
+:focus-visible{outline:3px solid #7b86f7;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main class="card">
+ <div class="br"><img src="logo.png" alt="" onerror="this.remove()">Resenha</div>
+ <div id="v"><div class="ic ld"></div><h1>Verificando…</h1><p>Só um instante.</p></div>
+</main>
+<script>
+(()=>{
+const CFG={"apiKey":"AIzaSyBA64kFgOM-9hc3WJAvabmOtTpz6S4VIhs","authDomain":"app-servidor-25e6d.firebaseapp.com","projectId":"app-servidor-25e6d","storageBucket":"app-servidor-25e6d.firebasestorage.app","messagingSenderId":"997469554671","appId":"1:997469554671:web:421dd4778287ce69cd981a"};
+const SDK='https://www.gstatic.com/firebasejs/10.12.5/',$=s=>document.querySelector(s),v=$('#v');
+const q=new URLSearchParams(location.search),mode=q.get('mode'),code=q.get('oobCode');
+const js=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no({code:'sdk'});document.head.append(s)});
+const view=(cls,ic,t,p,btn)=>{v.innerHTML='<div class="ic '+cls+'">'+ic+'</div><h1>'+t+'</h1><p>'+p+'</p>'+(btn||'')};
+const home='<a class="btn" href="./">Abrir o Resenha</a>';
+const bad=e=>{const c=e&&e.code;
+ if(c=='auth/expired-action-code'||c=='auth/invalid-action-code')return view('bad','✕','Link vencido ou já usado','Esse link não vale mais. Se você já confirmou, é só entrar. Se não, volte ao Resenha e toque em Reenviar e-mail.',home);
+ if(c=='auth/network-request-failed'||c=='sdk')return view('bad','✕','Sem conexão','Não consegui falar com o servidor. Confira a internet, desative bloqueadores ou VPN e recarregue a página.','<button class="btn" onclick="location.reload()">Tentar de novo</button>');
+ view('bad','✕','Algo deu errado','Não foi possível concluir ('+(c||'erro')+'). Volte ao Resenha e peça um novo e-mail.',home)};
+(async()=>{
+ if(!code||!/^(verifyEmail|resetPassword)$/.test(mode||''))return view('bad','?','Link não reconhecido','Abra o link direto do e-mail que enviamos. Se não encontrar, peça outro no Resenha.',home);
+ try{
+  await js(SDK+'firebase-app-compat.js');await js(SDK+'firebase-auth-compat.js');
+  firebase.initializeApp(CFG);const au=firebase.auth();au.languageCode='pt-BR';
+  if(mode=='verifyEmail'){
+   await au.applyActionCode(code);
+   return view('ok','✓','E-mail confirmado!','Tudo certo. Volte ao Resenha: se a tela de confirmação ainda estiver aberta, ela libera sozinha.','<a class="btn" href="./">Entrar no Resenha</a>');
+  }
+  const em=await au.verifyPasswordResetCode(code);
+  v.innerHTML='<div class="ic">🔑</div><h1>Nova senha</h1><p></p><label>Nova senha<input id="p" type="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres"></label><label>Repita a senha<input id="p2" type="password" autocomplete="new-password"></label><p class="er" id="er" role="alert"></p><button class="btn" id="go">Salvar nova senha</button>';
+  v.querySelector('p').textContent='Conta: '+em;
+  const go=$('#go'),er=t=>$('#er').textContent=t||'';
+  const send=async()=>{er();const a=$('#p').value;
+   if(a.length<6)return er('A senha precisa ter 6 caracteres ou mais.');
+   if(a!==$('#p2').value)return er('As senhas não são iguais.');
+   go.disabled=true;
+   try{await au.confirmPasswordReset(code,a);view('ok','✓','Senha alterada','Agora é só entrar com a nova senha.','<a class="btn" href="./">Entrar no Resenha</a>')}
+   catch(x){go.disabled=false;if(x.code=='auth/weak-password')er('Senha fraca. Use 6 caracteres ou mais.');else bad(x)}};
+  go.onclick=send;v.onkeydown=k=>{if(k.key=='Enter')send()};$('#p').focus();
+ }catch(e){bad(e)}
+})();
+})();
+</script>
+</body>
+</html>

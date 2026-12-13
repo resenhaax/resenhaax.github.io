@@ -113,12 +113,12 @@ async function copyText(t){
 .lg-lead{margin:0;color:var(--mu,#9aa3b5);font-size:13.5px;line-height:1.45}
 .lg-f{display:flex;flex-direction:column;gap:5px}.lg-f label{font-size:12.5px;font-weight:600;color:var(--mu,#9aa3b5)}
 .lg-in{display:flex;align-items:center;gap:8px;border:1px solid var(--bd,#2c3140);background:var(--bg,#12151d);border-radius:12px;padding:0 12px;color:var(--mu,#9aa3b5)}
-.lg-in:focus-within{border-color:var(--ac,#5865f2);color:var(--ac,#5865f2)}
+.lg-in:focus-within{border-color:var(--ac,#1f6bff);color:var(--ac,#1f6bff)}
 .lg-in input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--tx,#fff);font:inherit;font-size:16px;padding:13px 0}
 .lg-in button{border:0;background:transparent;color:inherit;cursor:pointer;padding:4px;display:flex}
 .lg-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:2px}.lg-bar i{height:4px;border-radius:2px;background:var(--bd,#2c3140)}
 .lg-hint{font-size:12px;color:var(--mu,#9aa3b5)}
-.lg-go{border:0;border-radius:12px;background:var(--ac,#5865f2);color:var(--act,#fff);font:inherit;font-weight:700;font-size:16px;padding:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
+.lg-go{border:0;border-radius:12px;background:var(--ac,#1f6bff);color:var(--act,#fff);font:inherit;font-weight:700;font-size:16px;padding:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
 .lg-go:disabled{opacity:.6;cursor:default}.lg-link{border:0;background:transparent;color:var(--tx,#fff);text-decoration:underline;text-underline-offset:3px;font:inherit;font-size:13.5px;cursor:pointer;padding:6px;align-self:center;text-align:center;display:inline-flex;align-items:center;gap:6px}
 .lg-link:disabled{opacity:.6;cursor:default}
 .lg-ghost{border:1px solid var(--bd,#2c3140);background:transparent;color:var(--tx,#fff);border-radius:12px;font:inherit;padding:12px;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:center;gap:8px}
@@ -134,7 +134,7 @@ async function copyText(t){
 .ra-err pre{margin:6px 0 0;padding:8px;border-radius:8px;background:var(--bg,#12151d);color:var(--tx,#fff);font:12px/1.4 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:170px;overflow:auto}
 .ra-ok{display:flex;gap:8px;align-items:flex-start;background:color-mix(in srgb,#3ba55d 14%,transparent);border:1px solid color-mix(in srgb,#3ba55d 45%,transparent);color:var(--tx,#fff);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.4}
 .ra-ok[hidden]{display:none}.ra-ok svg{color:#3ba55d;margin-top:1px}
-.ra-ic{width:56px;height:56px;border-radius:50%;margin:2px auto 0;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--ac,#5865f2) 18%,transparent);color:var(--ac,#5865f2)}
+.ra-ic{width:56px;height:56px;border-radius:50%;margin:2px auto 0;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--ac,#1f6bff) 18%,transparent);color:var(--ac,#1f6bff)}
 .ra-v{display:flex;flex-direction:column;gap:12px;text-align:center}.ra-v h2{margin:0;font-size:21px}.ra-v p{margin:0;color:var(--mu,#9aa3b5);font-size:14px;line-height:1.45}
 .ra-mail{color:var(--tx,#fff)!important;font-size:15px!important;overflow-wrap:anywhere}.ra-spam{background:var(--sf2,#232838);border-radius:12px;padding:10px 12px}
 .ra-banner{position:fixed;left:0;right:0;bottom:calc(var(--ra-bottom,12px) + env(safe-area-inset-bottom,0px));z-index:2147483000;display:flex;justify-content:center;padding:0 10px;pointer-events:none}

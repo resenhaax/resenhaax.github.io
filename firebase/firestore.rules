@@ -65,6 +65,14 @@ service cloud.firestore {
       allow write: if entrou() && request.auth.uid == 'COLE_AQUI_O_UID_DO_ADMIN';
     }
 
+    // ---------- online agora (landing) ----------
+    // batimento anônimo: id aleatório + só o número "t". Leitura pública só serve para contar.
+    match /presenca/{p} {
+      allow read: if true;
+      allow create, update: if entrou() && p.size() <= 24
+        && request.resource.data.keys().hasOnly(['t']) && request.resource.data.t is number;
+    }
+
     // ---------- todo o resto: negado ----------
     match /{outro=**} {
       allow read, write: if false;

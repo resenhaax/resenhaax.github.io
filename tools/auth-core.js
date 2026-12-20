@@ -1,7 +1,7 @@
 /* ============================================================================
    Resenha — núcleo de login e erros (FONTE ÚNICA)
    Este arquivo é injetado por `node tools/sync-auth.js` no app (docs/app/index.html)
-   e na landing (docs/index.html), entre os marcadores AUTH_CORE_BEGIN e AUTH_CORE_END.
+   entre os marcadores AUTH_CORE_BEGIN e AUTH_CORE_END.
    NÃO edite o trecho dentro dos HTMLs: edite aqui e rode o script.
    Tudo em português simples. Nenhum erro passa em silêncio: vai para a tela e para o "Registro de erros".
    ============================================================================ */

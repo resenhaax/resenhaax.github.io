@@ -1,7 +1,7 @@
 /* Confere a sintaxe de TODOS os <script> de JavaScript dos HTMLs (inclusive os blocos text/plain do app).
    Uso: node tools/check-js.js [arquivo.html ...]   (padrão: app e landing) */
 const fs=require('fs'),vm=require('vm'),path=require('path');
-const files=process.argv.slice(2).length?process.argv.slice(2):['docs/app/index.html','docs/index.html'].filter(f=>fs.existsSync(path.join(__dirname,'..',f))).map(f=>path.join(__dirname,'..',f));
+const files=process.argv.slice(2).length?process.argv.slice(2):['docs/app/index.html'].filter(f=>fs.existsSync(path.join(__dirname,'..',f))).map(f=>path.join(__dirname,'..',f));
 let bad=0,n=0;
 for(const f of files){
  const t=fs.readFileSync(f,'utf8'),re=/<script([^>]*)>([\s\S]*?)<\/script>/g;let m;

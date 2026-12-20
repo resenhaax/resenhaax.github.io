@@ -5,7 +5,7 @@ const fs=require('fs'),path=require('path');
 const root=path.join(__dirname,'..'),core=fs.readFileSync(path.join(__dirname,'auth-core.js'),'utf8').replace(/\r\n/g,'\n').trimEnd();
 const B='/*@@AUTH_CORE_BEGIN*/',E='/*@@AUTH_CORE_END*/',check=process.argv[2]==='check';
 let bad=0;
-for(const f of ['docs/app/index.html','docs/index.html']){
+for(const f of ['docs/app/index.html']){
  const p=path.join(root,f);if(!fs.existsSync(p))continue;
  const t=fs.readFileSync(p,'utf8'),i=t.indexOf(B),j=t.indexOf(E);
  if(i<0||j<0){console.log('sem marcadores em',f);bad=1;continue}

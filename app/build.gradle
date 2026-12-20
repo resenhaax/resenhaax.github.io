@@ -40,7 +40,7 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 
-    // O APK embute só docs/app (o app web); a landing page (docs/index.html) fica de fora e não pesa no APK
+    // O APK embute só docs/app (o app web)
     sourceSets { main { assets.srcDirs = ["$buildDir/web"] } }
     androidResources { noCompress 'zip' }
     lint { abortOnError false; checkReleaseBuilds false }

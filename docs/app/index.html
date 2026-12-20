@@ -6,8 +6,8 @@
 <title>Resenha</title>
 <meta name="claude:search" content="Resenha: chat em tempo real no estilo Discord para jogadores de Minecraft: canal Geral, presença online, calls de voz normal e por proximidade (MineHost), áudio, imagens e arquivos. Uma tag pixelada por usuário feita a partir dos emojis do aparelho, seletor com todos os emojis e criação de perfil em uma página só.">
 <meta name="app-version" content="19">
-<meta name="app-key" content="6f04218d7427689cdd2c7a5f">
-<meta name="app-hash" content="a2902797662df930af6b5b460ade7add34363d2d45c204db4ac7e52a3a18501e">
+<meta name="app-key" content="7ffb5ceb801531a1074919e0">
+<meta name="app-hash" content="6edc9c45ad55461615eb8a5772271065b315ddf60434ccec2aa91e30f0f0d258">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <!-- @@FIREBASE — para ligar o login real: cole aqui os dados do seu projeto (Firebase Console → Configurações do projeto → Seus apps → Web). Vazio = app local, como sempre foi. Passo a passo: FIREBASE.md -->
 <script type="application/json" id="fb-config">{"apiKey":"AIzaSyBA64kFgOM-9hc3WJAvabmOtTpz6S4VIhs","authDomain":"app-servidor-25e6d.firebaseapp.com","projectId":"app-servidor-25e6d","storageBucket":"app-servidor-25e6d.firebasestorage.app","messagingSenderId":"997469554671","appId":"1:997469554671:web:421dd4778287ce69cd981a","salvarChat":false}</script>
@@ -2976,6 +2976,10 @@ body #call{left:0!important;z-index:45}
 .main25 #cg .ct{flex:1 0 140px;border-radius:14px;animation:none!important;transition:none!important;border-width:2px}.main25 #cg .ct.sp{border-color:#fff}.main25 #cg .cav{width:56px;height:56px}
 .main25 .cb{background:#1b1b1b;border-radius:16px;padding:10px;gap:10px;flex-wrap:wrap}.main25 .cbtn{width:48px;height:48px}.main25 .ch2 .cbtn{width:36px;height:36px}
 @media(max-width:999px){.rail25,.side25{display:none}}
+.main25{position:relative}.main25 .ch2{gap:6px}.main25 .ch2>span:first-of-type{flex:1;display:flex;align-items:center;gap:8px}.main25 .ch2 #bc25{margin:0}
+#cpop25{position:absolute;top:calc(46px + env(safe-area-inset-top));right:6px;z-index:30;display:grid;grid-template-columns:repeat(3,auto);gap:10px 14px;padding:12px;border-radius:16px;background:var(--sf,#1b1b1b);border:1px solid var(--bd,#ffffff1f);box-shadow:0 10px 30px #0006}
+#cpop25[hidden]{display:none}#cpop25 .it{display:flex;flex-direction:column;align-items:center;gap:4px;width:74px}#cpop25 .it small{font-size:11px;text-align:center;color:var(--mu,#aaa);line-height:1.2}
+#cpop25 .cbtn,.main25 #cpop25 .cbtn{width:48px;height:48px;margin:0;font-size:15px;font-weight:700}#bf25{display:grid!important}
 @media(max-width:560px){#call{padding:6px}.main25 .cb{gap:6px;padding:8px}.main25 .cbtn{width:42px;height:42px}#bf25{display:none}}
 </style>
 <script type="text/plain" class="app">
@@ -3069,7 +3073,17 @@ function monta(){const c=q('#call');if(!c||!INCALL||c.querySelector('.main25'))r
  main.append(head,stage,cg,cb);c.append(rail,side,main);
  const btn=(id,i,t)=>{const b=el_('button','cbtn',ic(i,22));b.id=id;b.title=t;b.setAttribute('aria-label',t);return b};
  const bc=btn('bc25','hash','Chat'),bf=btn('bf25','screen','Tela cheia');bf.innerHTML='⤢';
- cb.prepend(bc);cb.append(bf);bc.onclick=()=>minCall();bf.onclick=()=>{D.fullscreenElement?D.exitFullscreen():c.requestFullscreen&&c.requestFullscreen().catch(()=>{})};
+ bf.onclick=null;bc.onclick=()=>minCall();
+ /* ETAPA 2: atalho do chat no canto superior ESQUERDO; menu ☰ no canto superior DIREITO com as opções secundárias (os mesmos botões, com os mesmos comandos) */
+ bc.classList.add('bc-top');head.prepend(bc);
+ const mb=el_('button','cbtn',''),pop=el_('div','cpop25');mb.id='cm25';mb.textContent='☰';mb.title=mb.ariaLabel='Menu';pop.id='cpop25';pop.hidden=true;
+ const it=(b,l)=>{if(!b)return;const w=el_('div','it');b.title=b.title||l;w.append(b,el_('small','',l));pop.append(w)};
+ it(q('#d3'),'Áudio 2D / 3D / 3D+');it(q('#add'),'Adicionar');it(q('#cam'),'Câmera');it(q('#scr'),'Tela');it(bf,'Tela cheia');it(q('#cmin'),'Minimizar');
+ const cf=btn('cfg25b','gear','Configurações');cf.onclick=()=>openSettings();it(cf,'Configurações');
+ const rt=head.lastElementChild;rt&&rt.append(mb);main.append(pop);
+ mb.onclick=e=>{e.stopPropagation();pop.hidden=!pop.hidden};pop.onclick=e=>{if(e.target.closest('button'))setTimeout(()=>pop.hidden=true,0)};
+ c.addEventListener('click',e=>{if(!pop.hidden&&!e.target.closest('#cpop25,#cm25'))pop.hidden=true});
+ bf.onclick=()=>{D.fullscreenElement?D.exitFullscreen():c.requestFullscreen&&c.requestFullscreen().catch(()=>{})};bf.onclick=()=>{D.fullscreenElement?D.exitFullscreen():c.requestFullscreen&&c.requestFullscreen().catch(()=>{})};
  c.onclick=e=>{const b=e.target.closest('.rail25 [data-a],.side25 [data-a]');if(!b)return;const a=b.dataset.a;if(a=='chat')minCall();else if(a=='mc'){minCall();const x=q('#pcs [data-a=mc]');x&&x.click()}else if(a=='add')invitePick();else if(a=='rules')sheet('Regras',rulesNode());else if(a=='prox'){if(window.SRV_ON){hang();callPick('p')}else toast('Ligue o servidor para usar proximidade')}};
  pinta()}
 function pinta(){const c=q('#call');if(!c||!INCALL)return;const side=c.querySelector('.side25'),st=c.querySelector('.stage25');if(!side||!st)return;const ps=parts();

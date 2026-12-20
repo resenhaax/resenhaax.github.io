@@ -6,8 +6,8 @@
 <title>Resenha</title>
 <meta name="claude:search" content="Resenha: chat em tempo real no estilo Discord para jogadores de Minecraft: canal Geral, presença online, calls de voz normal e por proximidade (MineHost), áudio, imagens e arquivos. Uma tag pixelada por usuário feita a partir dos emojis do aparelho, seletor com todos os emojis e criação de perfil em uma página só.">
 <meta name="app-version" content="19">
-<meta name="app-key" content="7ffb5ceb801531a1074919e0">
-<meta name="app-hash" content="6edc9c45ad55461615eb8a5772271065b315ddf60434ccec2aa91e30f0f0d258">
+<meta name="app-key" content="303aeae0dede26c7be825de5">
+<meta name="app-hash" content="a8503caeeccb2753fd5893226a8c2a147aaba7da374c4d71f5c31e70dea2e147">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <!-- @@FIREBASE — para ligar o login real: cole aqui os dados do seu projeto (Firebase Console → Configurações do projeto → Seus apps → Web). Vazio = app local, como sempre foi. Passo a passo: FIREBASE.md -->
 <script type="application/json" id="fb-config">{"apiKey":"AIzaSyBA64kFgOM-9hc3WJAvabmOtTpz6S4VIhs","authDomain":"app-servidor-25e6d.firebaseapp.com","projectId":"app-servidor-25e6d","storageBucket":"app-servidor-25e6d.firebasestorage.app","messagingSenderId":"997469554671","appId":"1:997469554671:web:421dd4778287ce69cd981a","salvarChat":false}</script>
@@ -571,7 +571,7 @@ function proxKeep(ac) {
 }
 // Áudio espacial: só 3 modos.  2D = igual nos dois lados · 3D = esquerda/direita (estéreo) · 3D+ = HRTF (frente, trás, lados e altura, com fones)
 const D3={mode:(()=>{let m='3d';try{m=localStorage.getItem('rs_3d')||'3d'}catch(e){}return({off:'2d',auto:'3d',suave:'3d',on:'3d',frente:'3d',amplo:'3dp','3dplus':'3dp'})[m]||m})(),ui:null,
-  M:[['2d','2D','2D','Som igual nos dois lados'],['3d','3D','3D','Esquerda e direita, como no jogo'],['3dp','3D+','3D+','HRTF: sente frente, trás e altura (use fones)']]};
+  M:[['2d','2D','2D','Som igual nos dois lados'],['3d','3D','3D','Esquerda e direita, como no jogo'],['3dp','3D+','3D+','HRTF + aprimorador de voz: frente, trás e altura (use fones)']]};
 if(!D3.M.some(x=>x[0]==D3.mode))D3.mode='3d';
 // azimute (0 = frente, +90 = direita, ±180 = atrás) e altura em graus; sem o campo novo do servidor, deduz do lado (pan)
 const d3Pos=m=>{let az=m.a,el=m.h||0;if(az==null||isNaN(az))az=Math.asin(Math.max(-1,Math.min(1,m.p/.85)))*180/Math.PI;return[az*Math.PI/180,el*Math.PI/180]};
@@ -605,7 +605,7 @@ function criarVozRemota(ac, stream) {
   const src = ac.createMediaStreamSource(stream), lp = new BiquadFilterNode(ac, { type: 'lowpass', frequency: 20000 }), pan = new StereoPannerNode(ac), vol = new GainNode(ac, { gain: (typeof PX != 'undefined' && PX) ? 0 : 1 }), out = proxSaida(ac);
   const alt = new BiquadFilterNode(ac, { type: 'highshelf', frequency: 4500, gain: 0 }), par = new BiquadFilterNode(ac, { type: 'peaking', frequency: 1800, Q: .6, gain: 0 });
   src.connect(lp).connect(alt).connect(par).connect(pan).connect(vol).connect(out);
-  let envio = null, extra = [], hr = null, rota = 'st';
+  let envio = null, extra = [], hr = null, rota = 'st', ap = null;
   if (!MOB) { // eco/caverna: só no PC (no celular gasta bateria e CPU à toa)
     envio = new GainNode(ac, { gain: 0 });
     try { vol.connect(envio).connect(rvBus(ac).inp); extra = [envio] } // reverb compartilhado: 1 convolução para todas as vozes
@@ -613,8 +613,12 @@ function criarVozRemota(ac, stream) {
   }
   // 3D+: o PannerNode em modo HRTF só existe (e só gasta CPU) enquanto o modo 3D+ está ligado
   const girar = r => { if (r === rota) return; try {
-    if (r === 'hr') { if (!hr) hr = new PannerNode(ac, { panningModel: 'HRTF', distanceModel: 'inverse', refDistance: 1, maxDistance: 10000, rolloffFactor: 0, coneInnerAngle: 360, coneOuterAngle: 0, coneOuterGain: 0 }); par.disconnect(pan); par.connect(hr); hr.connect(vol) }
-    else { if (hr) { par.disconnect(hr); hr.disconnect() } par.connect(pan) } rota = r } catch (e) {} };
+    if (r === 'hr') { if (!hr) { hr = new PannerNode(ac, { panningModel: 'HRTF', distanceModel: 'inverse', refDistance: 1, maxDistance: 10000, rolloffFactor: 0, coneInnerAngle: 360, coneOuterAngle: 0, coneOuterGain: 0 });
+      // APRIMORADOR DE VOZ (parte do 3D+): tira ronco, realça a inteligibilidade (presença) e dá um pouco de ar, com compressão leve e sem estourar
+      ap = { hp: new BiquadFilterNode(ac, { type: 'highpass', frequency: 90, Q: .7 }), pr: new BiquadFilterNode(ac, { type: 'peaking', frequency: 3000, Q: .9, gain: 3 }), ar: new BiquadFilterNode(ac, { type: 'highshelf', frequency: 8500, gain: 2 }), cp: new DynamicsCompressorNode(ac, { threshold: -26, knee: 20, ratio: 2.5, attack: .01, release: .25 }) };
+      ap.hp.connect(ap.pr); ap.pr.connect(ap.ar); ap.ar.connect(ap.cp) }
+      par.disconnect(pan); par.connect(ap.hp); ap.cp.connect(hr); hr.connect(vol) }
+    else { if (hr) { par.disconnect(ap.hp); ap.cp.disconnect(); hr.disconnect() } par.connect(pan) } rota = r } catch (e) {} };
   const lugar = (az, el, t, d) => { // fonte a 1 m do ouvinte (o volume por distância já vem do MineHost); ouvinte olha para -Z, +X é a direita
     const R = 1 + Math.min(6, (d || 0) * .12), x = R * Math.sin(az) * Math.cos(el), y = R * Math.sin(el), z = -R * Math.cos(az) * Math.cos(el);
     if (hr.positionX) { hr.positionX.setTargetAtTime(x, t, .05); hr.positionY.setTargetAtTime(y, t, .05); hr.positionZ.setTargetAtTime(z, t, .05) } else hr.setPosition(x, y, z) };
@@ -629,7 +633,7 @@ function criarVozRemota(ac, stream) {
       const alvo = 1200 * Math.log2(Math.max(380, m ? m.c : 20000) / 20000); lp.detune.setTargetAtTime(alvo, t, alvo < (lp._a || 0) ? .07 : .26); lp._a = alvo;
       if (envio) { const rv = m && m.r ? Math.min(.55, m.e * .6) : 0; envio.gain.setTargetAtTime(rv, t, .45); if (m) try { rvBus(ac).usar(m.r) } catch (e) {} }
     },
-    parar() { [src, lp, alt, par, pan, vol, hr, ...extra].forEach(n => { try { n && n.disconnect() } catch (e) {} }); tag.srcObject = null }
+    parar() { [src, lp, alt, par, pan, vol, hr, ...(ap ? Object.values(ap) : []), ...extra].forEach(n => { try { n && n.disconnect() } catch (e) {} }); tag.srcObject = null }
   };
 }
 /* ===================== fim @@JS_PROX ===================== */
@@ -954,8 +958,8 @@ CI=setInterval(()=>{t++;$('#ct').textContent=String(t/60|0).padStart(2,'0')+':'+
 const base=LS.getAudioTracks().length?level(LS):()=>0;LV.me=()=>MUTED?0:base();if(S.p.teste=='1')BOTS.forEach((b,i)=>LV[b.u]=()=>((Date.now()/1000+i*3)%8<3)?.25+Math.random()*.5:0);
 $('#mu').onclick=e=>{MUTED=MUTED?0:1;MIC?MIC.mudo(MUTED):LS.getAudioTracks().forEach(a=>a.enabled=!MUTED);e.currentTarget.classList.toggle('on',!!MUTED);e.currentTarget.innerHTML=ic(MUTED?'mute':'mic',24);RM&&RM.presence({mute:MUTED});callUi()};
 $('#add').onclick=()=>invitePick();
-{const b=$('#d3');if(b){const cur=()=>D3.M.find(x=>x[0]==D3.mode)||D3.M[1];D3.ui=()=>{const c=cur();b.textContent=c[2];b.classList.toggle('on',D3.mode!='2d');b.title='Áudio: '+c[1]};D3.ui();
-b.onclick=()=>{const w=document.createElement('div');w.className='cpk';D3.M.forEach(([k,t,l,d])=>{const x=document.createElement('button');x.className='btn'+(k==D3.mode?' pr':'');x.innerHTML=`<span class="ci" style="font-weight:800;font-size:14px;min-width:34px">${l}</span><span><b>${t}</b><small>${d}</small></span>`;x.onclick=()=>{D3.mode=k;try{localStorage.setItem('rs_3d',k)}catch(e){}D3.ui();$('#sheet').hidden=true;toast('Áudio: '+t);try{proxTick()}catch(e){}};w.append(x)});sheet('Áudio espacial',w)}}}$('#scr').onclick=()=>vid('scr');$('#cam').onclick=()=>vid('cam');$('#hg').onclick=()=>hang();
+{const b=$('#d3');if(b){const cur=()=>D3.M.find(x=>x[0]==D3.mode)||D3.M[1];D3.ui=()=>{const c=cur();b.textContent=c[2];b.dataset.m=D3.mode;b.classList.toggle('on',D3.mode!='2d');b.title='Áudio: '+c[1]};D3.ui();
+b.onclick=()=>{const w=document.createElement('div');w.className='cpk';D3.M.forEach(([k,t,l,d])=>{const x=document.createElement('button');x.className='btn'+(k==D3.mode?' pr':'');x.dataset.m=k;x.innerHTML=`<span class="ci" style="font-weight:800;font-size:14px;min-width:34px">${l}</span><span><b>${t}</b><small>${d}</small></span>`;x.onclick=()=>{D3.mode=k;try{localStorage.setItem('rs_3d',k)}catch(e){}D3.ui();$('#sheet').hidden=true;toast('Áudio: '+t);try{proxTick()}catch(e){}};w.append(x)});sheet('Áudio espacial',w)}}}$('#scr').onclick=()=>vid('scr');$('#cam').onclick=()=>vid('cam');$('#hg').onclick=()=>hang();
 SPI=setInterval(()=>document.querySelectorAll('#cg .ct').forEach(x=>x.classList.toggle('sp',(LV[x.dataset.k]?LV[x.dataset.k]():0)>.12)),MOB?350:150);
 WD=setInterval(watch,2000);AC.onstatechange=()=>{if(INCALL&&AC.state!='running')AC.resume().catch(()=>{})};window._pxNick=0;
 callUi();if(RM){try{await RM.presence({call:CM,mute:0,pn:CM=='p'?PN:null});for(const p of PEERS)if(!p.isMe&&sameCall(p.peer))await mkpc(p.peer,true)}catch(e){console.warn('call',e)}}
@@ -2978,6 +2982,14 @@ body #call{left:0!important;z-index:45}
 @media(max-width:999px){.rail25,.side25{display:none}}
 .main25{position:relative}.main25 .ch2{gap:6px}.main25 .ch2>span:first-of-type{flex:1;display:flex;align-items:center;gap:8px}.main25 .ch2 #bc25{margin:0}
 #cpop25{position:absolute;top:calc(46px + env(safe-area-inset-top));right:6px;z-index:30;display:grid;grid-template-columns:repeat(3,auto);gap:10px 14px;padding:12px;border-radius:16px;background:var(--sf,#1b1b1b);border:1px solid var(--bd,#ffffff1f);box-shadow:0 10px 30px #0006}
+/* 2D e 3D: preto sobre cinza-claro. Só o 3D+ ganha o brilho RGB (discreto) */
+#d3[data-m="2d"],#d3[data-m="3d"],.cpk .btn[data-m="2d"] .ci,.cpk .btn[data-m="3d"] .ci{background:#d6d6d8!important;color:#000!important}
+.cpk .btn[data-m="2d"] .ci,.cpk .btn[data-m="3d"] .ci,.cpk .btn[data-m="3dp"] .ci{display:grid;place-items:center;border-radius:10px;padding:6px 8px}
+#d3[data-m="3dp"]{position:relative;isolation:isolate;background:#0e0e12!important;color:#fff!important;box-shadow:0 0 10px #8a5cff40}
+#d3[data-m="3dp"]::before{content:"";position:absolute;inset:-2px;border-radius:50%;z-index:-2;background:conic-gradient(#ff3b6b,#ffb020,#35f08f,#2bb8ff,#9b5cff,#ff3b6b);animation:rgbspin 7s linear infinite;opacity:.9}
+#d3[data-m="3dp"]::after{content:"";position:absolute;inset:1.5px;border-radius:50%;background:#0e0e12;z-index:-1}
+.cpk .btn[data-m="3dp"] .ci{background:#0e0e12;border-radius:10px;color:transparent;background-image:linear-gradient(90deg,#ff3b6b,#ffb020,#35f08f,#2bb8ff,#9b5cff,#ff3b6b);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;animation:rgbtxt 6s linear infinite;box-shadow:inset 0 0 0 1px #ffffff22}
+@keyframes rgbspin{to{transform:rotate(360deg)}}@keyframes rgbtxt{to{background-position:200% 0}}
 #cpop25[hidden]{display:none}#cpop25 .it{display:flex;flex-direction:column;align-items:center;gap:4px;width:74px}#cpop25 .it small{font-size:11px;text-align:center;color:var(--mu,#aaa);line-height:1.2}
 #cpop25 .cbtn,.main25 #cpop25 .cbtn{width:48px;height:48px;margin:0;font-size:15px;font-weight:700}#bf25{display:grid!important}
 @media(max-width:560px){#call{padding:6px}.main25 .cb{gap:6px;padding:8px}.main25 .cbtn{width:42px;height:42px}#bf25{display:none}}

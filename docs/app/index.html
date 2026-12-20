@@ -6,8 +6,8 @@
 <title>Resenha</title>
 <meta name="claude:search" content="Resenha: chat em tempo real no estilo Discord para jogadores de Minecraft: canal Geral, presença online, calls de voz normal e por proximidade (MineHost), áudio, imagens e arquivos. Uma tag pixelada por usuário feita a partir dos emojis do aparelho, seletor com todos os emojis e criação de perfil em uma página só.">
 <meta name="app-version" content="19">
-<meta name="app-key" content="3a9f6800eedf0c0cf8ccc2c8">
-<meta name="app-hash" content="5a50796b6be02e283de061dff7728a2ad32429606db8378ed7e97abceb4318cf">
+<meta name="app-key" content="6f04218d7427689cdd2c7a5f">
+<meta name="app-hash" content="a2902797662df930af6b5b460ade7add34363d2d45c204db4ac7e52a3a18501e">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <!-- @@FIREBASE — para ligar o login real: cole aqui os dados do seu projeto (Firebase Console → Configurações do projeto → Seus apps → Web). Vazio = app local, como sempre foi. Passo a passo: FIREBASE.md -->
 <script type="application/json" id="fb-config">{"apiKey":"AIzaSyBA64kFgOM-9hc3WJAvabmOtTpz6S4VIhs","authDomain":"app-servidor-25e6d.firebaseapp.com","projectId":"app-servidor-25e6d","storageBucket":"app-servidor-25e6d.firebasestorage.app","messagingSenderId":"997469554671","appId":"1:997469554671:web:421dd4778287ce69cd981a","salvarChat":false}</script>
@@ -212,6 +212,11 @@ body,button,input,textarea{font-family:'Plus Jakarta Sans',system-ui,sans-serif;
 .ou{display:flex;gap:8px;align-items:center;padding:4px 8px;font-size:14px}.ou .av{width:30px;height:30px}
 #pcs{display:flex;flex-direction:column;gap:4px;position:fixed;inset:0 auto 0 0;width:min(290px,84vw);background:var(--sf);border-right:1px solid var(--bd);padding:calc(16px + env(safe-area-inset-top,0px)) 12px 16px;overflow:auto;z-index:43;transform:translateX(-102%);visibility:hidden;transition:transform .2s,visibility .2s}#pcs.on{transform:none;visibility:visible}
 .mcb{background:none;border:0;color:inherit;font-size:24px;min-width:44px;height:44px;flex:none;position:relative}.mcb[data-n]::after,#pcs .ch[data-n]::after{content:attr(data-n);background:#e5484d;color:#fff;border-radius:9px;font:700 11px sans-serif;padding:2px 6px}.mcb[data-n]::after{position:absolute;top:2px;right:0}#pcs .ch[data-n]::after{margin-left:auto}
+/* canal Servidor: bolinha azul piscando = servidor ligado; desligado = canal travado */
+#pcs .chsrv:not(.off)::before{content:"";order:4;margin-left:auto;width:9px;height:9px;border-radius:50%;background:#1f6bff;box-shadow:0 0 0 0 #1f6bff99;animation:srvpulse 1.4s ease-in-out infinite;flex:none}
+@keyframes srvpulse{0%,100%{opacity:1;box-shadow:0 0 0 0 #1f6bff99}50%{opacity:.35;box-shadow:0 0 0 6px #1f6bff00}}
+#pcs .ch.off,#pcs .ch:disabled{opacity:.4;cursor:not-allowed}
+@media(prefers-reduced-motion:reduce){#pcs .chsrv:not(.off)::before{animation:none}}
 #mcbk{position:fixed;inset:0;background:#0008;z-index:42}#mcbk[hidden]{display:none}
 .mcm #plus,.mcm #emo{display:none!important}#app.mcm>.top #sub,.mcm #app>.top #sub{display:none!important}
 @media(min-width:900px){#pcs{width:260px;z-index:5;transform:none;visibility:visible;transition:none}.mcb,#mcbk{display:none!important}
@@ -835,7 +840,14 @@ const c=ix(x=>tx(x,'\u2063SRV:')),o=ix(x=>tx(x,'\u2063SRVOFF:')),mo=ix(x=>x.type
 return pin.concat(L).map(m=>m.src&&m.src.length>3e4?{...m,src:null}:m)}
 function avPack(){const o={};let n=0,z=0;for(let i=S.m.length-1;i>=0&&n<12;i--){const u=S.m[i].u;if(o[u]||!S.p||u==S.p.user)continue;const a=U[u]&&U[u].av;if(avOk(a)&&a.length<16000&&z+a.length<120000){o[u]=a;n++;z+=a.length}}return o}
 function avRx(e){if(e.isMe||!e.data||typeof e.data!='object')return;let c=0;Object.entries(e.data).slice(0,12).forEach(([u,a])=>{if(/^[a-z0-9_.]{2,20}$/.test(u)&&avOk(a)&&a.length<16000&&!(U[u]&&U[u].av)){U[u]={...(U[u]||{}),av:a};c=1}});if(c){document.querySelectorAll('img.av[data-u]').forEach(i=>{const a=av(i.dataset.u);if(i.getAttribute('src')!=a)i.src=a});save()}}
-function online(){if(RM&&RM.p2p){if(RM.ok===0&&RM.fails>=2&&!window._dn){window._dn=1;toast('Sem conexão com a sala. Tentando reconectar…')}else if(RM.ok&&window._dn){window._dn=0;toast('Reconectado à sala')}}const on=new Set(),cn=PEERS.filter(p=>p.presence&&p.presence.call).length;PEERS.forEach(p=>p.presence&&p.presence.u&&on.add(p.presence.u));if(S.p.teste=='1')BOTS.forEach(b=>on.add(b.u));$('#sub').textContent=(RM?(RM.ok===0?(RM.fails>=2?'sem conexão ('+(RM.err||'rede')+') · tentando de novo…':RM.fails==1?'reconectando…':(RM.st||'conectando')+'…'):on.size+' online'+(RM.p2p?' · P2P':'')):'modo local')+(cn?' · '+cn+' na ligação':'')+' · sala '+SEED.slice(0,4).toUpperCase()}
+/* ESTADO DO SERVIDOR: uma fonte só (SRVST.on). SRV_ON é apenas um espelho de leitura. */
+function srvOn(){return !!(window.SRVST&&SRVST.on)}
+/* tipo de call do canal aberto: canal Servidor = proximidade (p); Geral = normal (n) */
+function callKind(){return window.CHN=='mc'?'p':'n'}
+/* pessoas (sem mim) numa call do tipo k; proximidade só conta com o servidor ligado */
+function callPeers(k){if(k=='p'&&!srvOn())return[];return(PEERS||[]).filter(p=>!p.isMe&&p.presence&&p.presence.call==k)}
+function callCount(k){return callPeers(k).length+(typeof INCALL!='undefined'&&INCALL&&CM==k?1:0)}
+function online(){if(RM&&RM.p2p){if(RM.ok===0&&RM.fails>=2&&!window._dn){window._dn=1;toast('Sem conexão com a sala. Tentando reconectar…')}else if(RM.ok&&window._dn){window._dn=0;toast('Reconectado à sala')}}const on=new Set(),cn=callCount(callKind());PEERS.forEach(p=>p.presence&&p.presence.u&&on.add(p.presence.u));if(S.p.teste=='1')BOTS.forEach(b=>on.add(b.u));$('#sub').textContent=(RM?(RM.ok===0?(RM.fails>=2?'sem conexão ('+(RM.err||'rede')+') · tentando de novo…':RM.fails==1?'reconectando…':(RM.st||'conectando')+'…'):on.size+' online'+(RM.p2p?' · P2P':'')):'modo local')+(cn?' · '+cn+' na ligação':'')+' · sala '+SEED.slice(0,4).toUpperCase()}
 function onPeers(c){PEERS=c.peers;PEERS.forEach(p=>{const q=p.presence;if(q&&q.u&&q.av&&avOk(q.av))U[q.u]={av:q.av,mc:q.mc,ed:q.ed,tags:q.tags}});document.querySelectorAll('img.av[data-u]').forEach(i=>{const a=av(i.dataset.u);if(i.getAttribute('src')!=a)i.src=a});const me=PEERS.find(p=>p.isMe);let nw=0;
 if(me&&me.presence&&me.presence.u&&PEERS.some(p=>!p.isMe&&p.presence&&p.presence.u==S.p.user&&!sameAcc(p.presence,me.presence)&&(p.presence.t<me.presence.t||(p.presence.t==me.presence.t&&p.peer<me.peer))))return block('Seu @ já está conectado em outra guia ou aparelho.');
 const now={};PEERS.forEach(p=>{const u=p.presence&&p.presence.u;if(u&&!p.isMe){now[p.peer]=u;if(!KNOWN[p.peer])nw=1}});
@@ -996,7 +1008,7 @@ function proxTick(){if(CM!='p'||!PX)return;try{dimTick(PX,PN)}catch(e){}if(PX.pl
 function mhCfg(){const q=new URLSearchParams(location.search);if(q.get('prox'))localStorage.setItem('mc_mh',JSON.stringify({porta:q.get('prox'),chave:q.get('k')}));try{return JSON.parse(localStorage.getItem('mc_mh'))}catch(e){return null}}
 function callMenu(){const w=document.createElement('div');w.className='cpk';[['n','phone','Call normal','Todo mundo do #Geral junto.'],['p','radar','Call por proximidade','Você só ouve e vê quem está perto de você no jogo.']].filter(x=>x[0]!='p'||(window.SRVST&&SRVST.on)).forEach(([m,i,t,d])=>{const b=document.createElement('button');b.className='btn';b.innerHTML=`<span class="ci">${ic(i,24)}</span><span><b>${t}</b><small>${d}</small></span>`;b.onclick=()=>callPick(m);w.append(b)});sheet('Iniciar call',w)}
 function callPick(m){if(INCALL){if(CM==m)return openCall();hang()}go(m)}/* a versão completa (nick e edição do jogo) fica em @@JS_SRV */
-async function go(m){$('#sheet').hidden=true;const first=!PEERS.some(p=>!p.isMe&&p.presence&&p.presence.call==m);CM=m;await startCall();if(!INCALL)return;
+async function go(m){$('#sheet').hidden=true;if(m=='p'&&!srvOn())return toast('O servidor está desligado');const first=!PEERS.some(p=>!p.isMe&&p.presence&&p.presence.call==m);CM=m;await startCall();if(!INCALL)return;
 if(first&&!(m=='p'&&window.SRV_ON))send({type:'call',cm:m})}
 /* @@JS_V5 — emojis completos, teclado, cores de nome */
 const EGRP=[['clock','Recentes'],['smile','Pessoas',[[0x1F600,0x1F64F],[0x1F910,0x1F92F],[0x1F970,0x1F97F],[0x1F44A,0x1F4AA],[0x1F9D0,0x1F9DF],[0x1FAE0,0x1FAF8]]],['leaf','Natureza',[[0x1F400,0x1F43F],[0x1F980,0x1F9AE],[0x1F330,0x1F344],[0x1F300,0x1F320]]],['food','Comida',[[0x1F345,0x1F37F],[0x1F950,0x1F96F],[0x1F32D,0x1F32F],[0x1FAD0,0x1FADB]]],['ball','Atividades',[[0x1F380,0x1F3CA],[0x1F93A,0x1F94F],[0x1F3CF,0x1F3F0]]],['car','Viagem',[[0x1F680,0x1F6FC],[0x1F3D4,0x1F3DF]]],['bulb','Objetos',[[0x1F4A0,0x1F4FF],[0x1F500,0x1F53D],[0x1F9E0,0x1F9FF],[0x1FA70,0x1FAAF]]],['sym','Símbolos',[[0x1F493,0x1F49F],[0x1F9E1,0x1F9E1],[0x2600,0x27BF],[0x1F534,0x1F53D],[0x1F7E0,0x1F7EB]]]];
@@ -1459,7 +1471,7 @@ const st1=start;start=(...a)=>{const r=st1(...a);setTimeout(()=>{try{if(!S.p)ret
 (()=>{const MK='\u2063SRV:',q=new URLSearchParams(location.search),K='mc_srv';
 const cfg=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return{}}};
 if(q.get('j')||q.get('b'))localStorage.setItem(K,JSON.stringify({n:q.get('n')||'Servidor',j:q.get('j')||'',b:q.get('b')||''}));
-const HOST=!!(q.get('prox')&&q.get('k'));window.SRV_ON=0;
+const HOST=!!(q.get('prox')&&q.get('k'));Object.defineProperty(window,'SRV_ON',{get:()=>srvOn()?1:0,set(v){},configurable:true});
 const cp=(t,b)=>{navigator.clipboard?.writeText(t).then(()=>{toast('Copiado: '+t);if(b){const o=b.textContent;b.textContent='Copiado!';setTimeout(()=>b.textContent=o,1500)}})};
 const split=s=>{const m=String(s).trim().match(/^\[?([^\]]+?)\]?(?::(\d+))?$/);return m?[m[1],m[2]]:[s,'']};
 const MKO='\u2063SRVOFF:';
@@ -1476,7 +1488,11 @@ row('Java',d.j,()=>{cp(d.j);sheet('Adicionar no Java',Object.assign(document.cre
 row('Bedrock',d.b,()=>{const[ho,po]=split(d.b);location.href='minecraft://?addExternalServer='+encodeURIComponent(d.n||'Servidor')+'|'+ho+':'+(po||19132)});
 const go=document.createElement('button');go.className='btn pr';go.innerHTML=ic('radar',18)+' Entrar na call por proximidade';go.onclick=e=>{e.stopPropagation();callPick('p')};bd.append(go);return w}
 const el2=el;el=(m,p)=>{if(m.type=='text'&&typeof m.x=='string'&&m.x.startsWith(MKO)){let o={};try{o=JSON.parse(m.x.slice(MKO.length))}catch(e){}const n=document.createElement('div');n.className='sys srvoff';n.dataset.id=m.id;n.textContent=(o.n||'Servidor')+' encerrado · '+hm(m.t);return n}if(m.type=='text'&&typeof m.x=='string'&&m.x.startsWith(MK)){try{const c=card(JSON.parse(m.x.slice(MK.length)),m),d=el2(Object.assign({},m,{x:' '}),p),b=d.querySelector('.bub');if(b){[...b.childNodes].forEach(n=>{if(!(n.nodeType==1&&n.matches('.nm,.ft')))n.remove()});b.insertBefore(c,b.querySelector('.ft'));d.classList.add('srvrow');return d}}catch(e){}}return el2(m,p)};
-const inc2=incoming;incoming=m=>{inc2(m);if(m&&typeof m.x=='string'&&(m.x.startsWith(MK)||m.x.startsWith(MKO)))setTimeout(srvRefresh,60);if(m&&typeof m.x=='string'&&m.x.startsWith(MK)){window.SRV_ON=1;try{const d=JSON.parse(m.x.slice(MK.length));localStorage.setItem(K,JSON.stringify(d))}catch(e){}}};
+/* quem é o dono do servidor: quem publica srvh na sala (lembrado entre visitas) */
+const HU='mc_hostu',hostUsers=()=>{let a=[];try{a=JSON.parse(localStorage.getItem(HU))||[]}catch(e){}if(!Array.isArray(a))a=[];const v=(PEERS||[]).filter(p=>p.presence&&p.presence.srvh&&p.presence.u).map(p=>p.presence.u);const n=[...new Set([...v,...a])].slice(0,5);if(v.some(u=>!a.includes(u)))try{localStorage.setItem(HU,JSON.stringify(n))}catch(e){}return n};
+const fromHost=m=>HOST?m.u==(S.p&&S.p.user):hostUsers().includes(m.u);
+const isSrvMsg=m=>m&&m.type=='text'&&typeof m.x=='string'&&(m.x.startsWith(MK)||m.x.startsWith(MKO));
+const inc2=incoming;incoming=m=>{if(isSrvMsg(m)&&!fromHost(m))return;inc2(m);if(m&&typeof m.x=='string'&&(m.x.startsWith(MK)||m.x.startsWith(MKO)))setTimeout(srvRefresh,60);if(m&&typeof m.x=='string'&&m.x.startsWith(MK)){try{const d=JSON.parse(m.x.slice(MK.length));localStorage.setItem(K,JSON.stringify(d))}catch(e){}}};
 /* entrar: nome + versão; porta/chave só no host */
 callPick=function(m){if(INCALL){if(CM==m)return openCall();hang()}if(m=='n')return go('n');
 const w=document.createElement('div');w.className='cpk';const ed=S.p.edition||'Java';
@@ -1527,15 +1543,15 @@ Object.keys(PC).forEach(pid=>{const pc=PC[pid];if(!pc)return;{const w=!pc._px3g,
 const pn=pres(pid).pn,k=pn&&pxk(PX.players,pn),o=k&&PX3.F.pl.find(p=>PX3.R.names[p.id]===k);if(!o||pc.connectionState!='connected'){if(pc._px3g){pc._px3g=0;px3Snd(pc,true)}return}
 const same=(PX3.R.worlds[o.w]||{}).n===(PX3.R.worlds[mi.w]||{}).n,d=same?Math.hypot(o.x-mi.x,o.y-mi.y,o.z-mi.z):1e9,lim=PX3.F.voice,now=Date.now();
 if(d<lim+3){pc._px3far=0;if(pc._px3g){pc._px3g=0;px3Snd(pc,true)}}else if(d>lim+6){pc._px3far=pc._px3far||now;if(!pc._px3g&&now-pc._px3far>1500){pc._px3g=1;px3Snd(pc,false)}}else if(!pc._px3g)pc._px3far=0})},500);
-const srvOff=why=>{window.SRV_ON=0;PX=null;lastT=0;px3Reset();window._pxz='';if(typeof INCALL!='undefined'&&INCALL&&CM=='p'){try{hang()}catch(e){}toast(why||'Servidor desligado: call encerrada')}};
+const srvOff=why=>{PX=null;lastT=0;px3Reset();window._pxz='';if(typeof INCALL!='undefined'&&INCALL&&CM=='p'){try{hang()}catch(e){}toast(why||'Servidor desligado: call encerrada')}};
 const AK='srv_ann_'+(q.get('k')||''),announce=()=>{if(hasOpen())return;const s=cfg();send({type:'text',x:MK+JSON.stringify({n:s.n||'Servidor',j:s.j||'',b:s.b||''})})};
 let offT=0;const srvOffMark=on=>{if(!HOST)return;clearTimeout(offT);if(on)return;offT=setTimeout(()=>{if(window.SRVST&&!SRVST.on&&hasOpen())send({type:'text',x:MKO+JSON.stringify({n:cfg().n||'Servidor'})})},20000)};
 const setSrv=(on,emit)=>{const was=window.SRVST&&SRVST.on;if(!!was!==!!on)rlog(on?'servidor ligado':'servidor desligado');window.SRVST={on,since:(was===on&&SRVST.since)||Date.now(),at:Date.now()};try{document.body.classList.toggle('srv-on',!!on)}catch(e){}if(on&&HOST&&!was){window._annDone=1;setTimeout(announce,100)}if(emit&&RM)RM.emit('srv',{on,since:SRVST.since,pk:HOST?PK:''});if(was&&!on)srvOff();if(was!==on)srvRefresh();srvOffMark(on)};
 const st2=start;start=(...a)=>{const r=st2(...a);Promise.resolve(NET).then(async()=>{
-RM&&RM.on('srv',e=>{if(HOST||!e||!e.data)return;try{const k=String(e.data.pk||'').trim();if(/^[\w-]{80,100}$/.test(k)&&k!==PK&&(PEERS||[]).some(p=>p.peer==e.peer&&p.presence&&p.presence.srvh)&&(!PK||badSig>=8)){PK=k;VK=null;badSig=0;lastT=0;localStorage.setItem('mc_pk',k)}}catch(x){}setSrv(!!e.data.on,0);SRVST.since=e.data.since||SRVST.since});
+const srvRx=window.srvRx=e=>{if(HOST||!e||e.isMe||!e.data)return;/* só o host (quem publica srvh) pode ligar/desligar o servidor para os outros */if(!(PEERS||[]).some(p=>p.peer==e.peer&&p.presence&&p.presence.srvh))return;try{const k=String(e.data.pk||'').trim();if(/^[\w-]{80,100}$/.test(k)&&k!==PK&&(!PK||badSig>=8)){PK=k;VK=null;badSig=0;lastT=0;localStorage.setItem('mc_pk',k)}}catch(x){}setSrv(!!e.data.on,0);const sn=+e.data.since;SRVST.since=Number.isFinite(sn)&&sn>0?sn:SRVST.since};RM&&RM.on('srv',srvRx);
 RM&&RM.on('px',e=>{rxPx(e)});RM&&RM.presence({px3:PX3.on?1:0});RM&&RM.on('px3',e=>{rx3(e)});RM&&RM.on('pxr',e=>{rxr(e)});
 if(!HOST){/* host sumiu da sala (guia fechada/sem internet) = servidor fora */let miss=0;setInterval(()=>{if(!window.SRVST||!SRVST.on){miss=0;return}const h=(PEERS||[]).some(p=>!p.isMe&&p.presence&&p.presence.srvh);if(h){miss=0;SRVST.at=Date.now()}else if(++miss>=15)setSrv(false,0)},400);return}
-window.SRV_ON=1;const c=mhCfg();if(!c||!c.porta)return;RM&&RM.presence({srvh:1});
+const c=mhCfg();if(!c||!c.porta)return;RM&&RM.presence({srvh:1});
 const src=`let b,k,on=1,go=0,who='',last='',fast=0,bad=0,pz=0,sse=0;const A={cache:'no-store',targetAddressSpace:'loopback'};onmessage=e=>{const d=e.data;if(d.stop){on=0;return}if('pause' in d)pz=d.pause;if('who' in d)who=d.who;if('fast' in d)fast=d.fast;if('sse' in d)sse=d.sse;if(d.b&&!go){go=1;b=d.b;k=d.k;loop();sp()}};
 async function loop(){if(!on)return;if(pz){setTimeout(loop,1000);return}try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),1500);let r;try{r=await fetch(b+'/prox?k='+k,Object.assign({signal:ac.signal},A))}finally{clearTimeout(tm)}if(r.status==401){postMessage({err:'Chave inválida'});setTimeout(loop,5000);return}if(r.status==429){bad=0;postMessage({alive:1});setTimeout(loop,150);return}if(!r.ok)throw 0;bad=0;const t=await r.text();if(t!==last){last=t;postMessage({t})}else postMessage({alive:1})}catch(e){if(++bad>=6)postMessage({down:1})}setTimeout(loop,bad>=3?Math.min(10000,600*2**(bad-3)):sse?1000:fast?80:bad?300:400)}
 async function sp(){if(!on)return;if(pz||bad>=3){setTimeout(sp,2000);return}if(who&&fast)try{await fetch(b+'/speak?k='+k+'&n='+encodeURIComponent(who),A)}catch(e){}setTimeout(sp,150)}`;
@@ -1581,7 +1597,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>.srvc{margin:4px 0 2px;widt
 <script type="text/plain" class="app">
 /* @@JS_FIX9 — barra de call, horas no hover, teclado, apagar tudo */
 (()=>{
-const css=`#cbar{display:none;align-items:center;gap:8px;padding:9px 14px;background:#1f6bff;color:#fff;font-weight:600;font-size:14px;cursor:pointer;flex:none}#cbar.on{display:flex}#cbar svg{flex:none}
+const css=`#cbar{display:none;align-items:center;gap:8px;padding:9px 14px;background:#1f6bff;color:#fff;font-weight:600;font-size:14px;cursor:pointer;flex:none}#cbar.on{display:flex}#cbar svg{flex:none}#cbar>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #list .row[data-call]{display:none!important}
 @media(hover:hover){#list .row time{opacity:0;transition:opacity .15s}#list .row:hover time{opacity:1}}
 #bar~*:not(.tst):not(#sheet):not(.menu):not(.page):not(#call):not(#epn){display:none!important}
@@ -1590,11 +1606,18 @@ html,body{overscroll-behavior:none}`;document.head.insertAdjacentHTML('beforeend
 const el3=el;el=(m,p)=>{const d=el3(m,p);if(m.type=='call')d.dataset.call=1;return d};try{S.p&&draw()}catch(e){}
 const bar=document.createElement('div');bar.id='cbar';const tp=$('#app>.top');tp&&tp.after(bar);let t0=0,mode='n';
 const setB=html=>{if(bar._h!==html){bar._h=html;bar.innerHTML=html}};const fmt=s=>{const m=Math.floor(s/60),x=s%60;return m+' min '+String(x).padStart(2,'0')+' s'};
-setInterval(()=>{const ps=(typeof PEERS!='undefined'&&PEERS||[]).filter(p=>p.presence&&(p.presence.call=='n'||(p.presence.call=='p'&&window.SRVST&&SRVST.on)));const n=ps.length+(INCALL&&!ps.some(p=>p.isMe)?1:0);
-const sv=window.SRVST&&SRVST.on;if(!n){t0=0;if(sv){mode='p';setB(ic('radar',18)+`<span>Call por proximidade aberta · servidor ligado há ${fmt(Math.floor((Date.now()-SRVST.since)/1000))} · toque para entrar</span><b>Entrar</b>`);bar.classList.add('on')}else bar.classList.remove('on');return}mode=INCALL?CM:(ps[0].presence.call);
-if(!t0){const c=[...S.m].reverse().find(m=>m.type=='call'&&m.cm==mode);t0=c&&Date.now()-c.t<6*3600e3?c.t:Date.now()}
-const s=Math.max(0,Math.floor((Date.now()-t0)/1000));setB(ic(mode=='p'?'radar':'phone',18)+`<span>${INCALL?'Você está em call':'Call ativa'}${mode=='p'?' por proximidade':''} · ${n} ${n==1?'pessoa':'pessoas'} · ${fmt(s)}</span><b>${INCALL?'Voltar':'Entrar'}</b>`);bar.classList.add('on')},1000);
-bar.onclick=()=>INCALL?openCall():callPick(mode);
+setInterval(()=>{const kind=callKind(),sv=srvOn(),mine=typeof INCALL!='undefined'&&INCALL;
+/* a barra mostra UM tipo de call, o do canal aberto: Geral = normal, canal Servidor = proximidade (só com servidor ligado).
+   Único extra: se EU estou numa call de proximidade e vejo o Geral, aparece só o atalho para voltar a ela (sem contar ninguém). */
+let k=kind,volta=0;if(mine&&kind=='n'&&CM=='p'){k='p';volta=1}if(k=='p'&&!sv){bar._k='';bar.classList.remove('on');window.CBAR=null;return}
+const ps=callPeers(k),me=mine&&CM==k,n=ps.length+(me?1:0);
+if(volta){bar._k='v';mode=k;window.CBAR=k;setB(ic('radar',18)+`<span>Você está em call por proximidade · toque para voltar</span><b>Voltar</b>`);bar.classList.add('on');return}
+if(bar._k!==k){bar._k=k;t0=0}mode=k;window.CBAR=k;
+if(!n){t0=0;if(k=='p'){setB(ic('radar',18)+`<span>Call por proximidade aberta · servidor ligado há ${fmt(Math.floor((Date.now()-SRVST.since)/1000))} · toque para entrar</span><b>Entrar</b>`);bar.classList.add('on')}else bar.classList.remove('on');return}
+if(!t0){const c=[...S.m].reverse().find(m=>m.type=='call'&&m.cm==k);t0=c&&Date.now()-c.t<6*3600e3?c.t:Date.now()}
+const s=Math.max(0,Math.floor((Date.now()-t0)/1000));const us=ps.map(p=>p.presence.u).filter(Boolean);if(me&&S.p&&!us.includes(S.p.user))us.push(S.p.user);/* bolinhas: só quem está na call deste tipo (desenhadas junto com a barra, sem piscar) */
+setB(ic(k=='p'?'radar':'phone',18)+`<span>${me?'Você está em call':'Call ativa'}${k=='p'?' por proximidade':''} · ${n} ${n==1?'pessoa':'pessoas'} · ${fmt(s)}</span>${window.stackAv?stackAv(us):''}<b>${me?'Voltar':'Entrar'}</b>`);bar.classList.add('on')},1000);
+bar.onclick=()=>INCALL&&CM==mode?openCall():callPick(mode);
 /* teclado: a página não sobe, só o chat se ajusta */
 const L=$('#list'),fix=()=>{const nb=L.scrollHeight-L.scrollTop-L.clientHeight<120;window.scrollTo(0,0);document.scrollingElement&&(document.scrollingElement.scrollTop=0);if(nb)L.scrollTop=L.scrollHeight};
 $('#inp').addEventListener('focus',()=>setTimeout(fix,60));window.visualViewport&&visualViewport.addEventListener('resize',fix);window.addEventListener('scroll',()=>{if(window.scrollY)window.scrollTo(0,0)});
@@ -1720,7 +1743,7 @@ async function conectar(m,btn){
   if(!RM&&S.p.teste!='1')return toast('Sem conexão com a sala. Verifique a internet e recarregue');
   if(RM&&RM.p2p&&RM.ok===0&&S.p.teste!='1'){say('Conectando à sala…');for(let i=0;i<24&&RM.ok===0;i++)await sleep(250);if(RM.ok===0)toast('Sala ainda sem conexão: seguindo e tentando em segundo plano')}
   if(m=='p'){say('Procurando o servidor…');
-   if(!HOSTQ){for(let i=0;i<12&&!window.SRVST;i++)await sleep(250);if(window.SRVST&&!SRVST.on&&Date.now()-(SRVST.at||0)>1500)return toast('O servidor está desligado')}
+   for(let i=0;i<12&&!window.SRVST;i++)await sleep(250);if(!srvOn())return toast('O servidor está desligado');
    if(!nickOk())return toast('Digite seu nick do jogo');
    const n=String(S.p.mc).trim().replace(/ /g,'_');S.p.mc=n.replace(/^\./,'');save();PN=n}
   say('Conectando…');await go(m,null);
@@ -1851,6 +1874,7 @@ function put(a){const l=L(),near=l&&CHN=='mc'&&l.scrollHeight-l.scrollTop-l.clie
 function titulo(){const gn=$('#gn'),G=CFG.ui.grupo||'Geral';if(!gn)return;gn.innerHTML=CHN=='mc'?ic('cube',18)+'<span>'+esc(to?'Privado · '+to:'Servidor')+'</span>':ic('hash',18)+'<span>'+esc(G)+'</span>'}
 function fraseBarra(){const c=document.getElementById('ced'),t=CHN=='mc'?(to?'Mensagem para '+to:'Mensagem no servidor'):(phG||'Mensagem em #Geral');if(c)c.dataset.ph=t;$('#inp').placeholder=t}
 function canal(c,priv){
+  if(c=='mc'&&!srvOn()){toast('O servidor está desligado');if(CHN=='mc')canal('g');return}
   if(c=='mc'){if(CHN!='mc'){const c0=document.getElementById('ced');phG=c0?c0.dataset.ph:'';clearReply();CHN='mc';document.body.classList.add('mcm');un=0}to=priv||'';
     $('#rep').hidden=!to;if(to)$('#repx').textContent='Privado para '+to+' · toque no X para voltar ao público';titulo();fraseBarra();redraw()}
   else if(CHN=='mc'){CHN='g';to='';document.body.classList.remove('mcm');$('#rep').hidden=true;titulo();fraseBarra();draw();unG=0}
@@ -1861,14 +1885,14 @@ function badge(){const t=CHN=='mc'?unG:un;document.querySelectorAll('.mcb').forE
 /* o menu (o mesmo no PC e no celular) */
 function render(force){if(!aside)return;
   const on=(PEERS||[]).filter(x=>x.presence&&x.presence.u).map(x=>x.presence.u);if(S.p&&S.p.teste=='1')BOTS.forEach(b=>on.push(b.u));
-  const s=[CHN,to,un,unG,online.join(),on.map(u=>u+av(u).length).join('|'),hasHost()].join('~');if(!force&&aside._s===s)return;aside._s=s;
+  const s=[CHN,to,un,unG,online.join(),on.map(u=>u+av(u).length).join('|'),hasHost(),srvOn()].join('~');if(!force&&aside._s===s)return;aside._s=s;
   const G=CFG.ui.grupo||'Geral',n=(c,v)=>v?' data-n="'+Math.min(v,99)+'"':'';
   aside.innerHTML=`<div class="br">${logo(26)}<b>Resenha</b></div><small>CANAIS</small>
 <button class="ch${CHN=='g'?' on':''}" data-a="g"${n(0,unG)}>${ic('hash',18)} ${esc(G)}</button>
-<button class="ch${CHN=='mc'&&!to?' on':''}" data-a="mc"${n(0,un)}>${ic('cube',18)} Servidor</button>
+<button class="ch chsrv${CHN=='mc'&&!to?' on':''}${srvOn()?'':' off'}" data-a="mc"${n(0,un)}${srvOn()?'':' disabled aria-disabled="true" title="Servidor desligado"'}>${ic('cube',18)} Servidor</button>
 <small>VOZ</small><button class="ch" data-a="call" data-c="n">${ic('phone',18)} Call</button><button class="ch pxonly" data-a="call" data-c="p">${ic('radar',18)} Proximidade</button>
 <button class="ch" data-a="members">${window.stackAv?stackAv([...new Set([S.p.user,...on])]):''} ${new Set([S.p.user,...on]).size} online</button>
-<small>NO JOGO — ${online.length}</small>${online.map(u=>`<button class="ch${CHN=='mc'&&to==u?' on':''}" data-a="pm" data-v="${esc(u)}"><img class="av" style="width:24px;height:24px" src="https://mc-heads.net/avatar/${encodeURIComponent(u)}/32" onerror="this.style.visibility='hidden'"> ${esc(u)}</button>`).join('')||'<div class="ou mu">Ninguém no jogo</div>'}`}
+<small>NO JOGO — ${online.length}</small>${online.map(u=>`<button class="ch${CHN=='mc'&&to==u?' on':''}${srvOn()?'':' off'}" data-a="pm" data-v="${esc(u)}"${srvOn()?'':' disabled'}><img class="av" style="width:24px;height:24px" src="https://mc-heads.net/avatar/${encodeURIComponent(u)}/32" onerror="this.style.visibility='hidden'"> ${esc(u)}</button>`).join('')||'<div class="ou mu">Ninguém no jogo</div>'}`}
 function montar(){if(montado)return true;const top=document.querySelector('#app .top');if(!top)return false;montado=1;
   aside=document.createElement('aside');aside.id='pcs';back=h('div');back.id='mcbk';back.hidden=true;back.onclick=()=>gaveta(false);document.body.append(aside,back);
   aside.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(a=='members'){gaveta(false);moreAct({id:'members'})}else if(a=='g')canal('g');else if(a=='mc')canal('mc','');else if(a=='pm')canal('mc',b.dataset.v);else if(a=='call'){if(!pcw())gaveta(false);callPick(b.dataset.c)}};
@@ -1876,7 +1900,7 @@ function montar(){if(montado)return true;const top=document.querySelector('#app 
   let x0=null;addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX<28?t.clientX:null},{passive:true});addEventListener('touchend',e=>{if(x0!=null&&e.changedTouches[0].clientX-x0>60&&!pcw())gaveta(true);x0=null},{passive:true});
   render(true);return true}
 /* enviar para o jogo (usa a mesma barra do Geral) */
-async function go(){const i=$('#inp'),x=i.value.replace(/:r\d{1,3}:/g,'').trim(),t=to;if(!x)return;if(x.length>200)return toast('Máximo 200 letras no chat do jogo');
+async function go(){const i=$('#inp'),x=i.value.replace(/:r\d{1,3}:/g,'').trim(),t=to;if(!x)return;if(!srvOn()){canal('g');return toast('O servidor está desligado')}if(x.length>200)return toast('Máximo 200 letras no chat do jogo');
   if(host){if(!await say(S.p.user,x,t))return toast('Não enviado: servidor desligado, jogador saiu ou envio rápido demais.')}
   else{if(!RM||!hasHost())return toast('O dono do servidor não está conectado.');RM.emit('say',{x,to:t})}
   i.value='';ui();if(t)put([{id:'p'+Date.now(),t:Date.now(),u:S.p.user,x:'(para '+t+') '+x,r:1}])}
@@ -1889,7 +1913,7 @@ function abrirSSE(){if(esA||!window.EventSource||Date.now()<sseNext||LNA.blocked
 es.onopen=()=>{sse=1;sseT=Date.now();sseFail=0};es.onerror=()=>{sse=0;try{es.close()}catch(x){}if(esA===es)esA=null;sseFail++;sseNext=Date.now()+Math.min(30000,1000*2**Math.min(sseFail,5))};es.addEventListener('ping',()=>{sseT=Date.now()});
 es.addEventListener('chat',e=>{sseT=Date.now();sse=1;try{const j=JSON.parse(e.data),novo=(j.l||[]).filter(m=>!seen.has(m.id)),on=j.on||[],n=(PEERS||[]).length;data(j);
 if(RM){if(n!=peers){peers=n;RM.emit('mc',{l:log.slice(-40),on})}else if(novo.length||on.join()!=last)RM.emit('mc',{l:novo,on})}last=on.join()}catch(x){}})}catch(x){esA=null}}
-setInterval(async()=>{if(busy||typeof S=='undefined'||!S.p||!montar())return;revisar();render();
+setInterval(async()=>{if(busy||typeof S=='undefined'||!S.p||!montar())return;if(CHN=='mc'&&!srvOn()){canal('g');toast('Servidor desligado: voltei para o Geral')}revisar();render();
 if(RM&&!hooked){hooked=1;RM.on('mc',e=>{if(!host&&!e.isMe&&(PEERS||[]).some(p=>p.peer==e.peer&&p.presence&&p.presence.srvh))data(e.data)});
 RM.on('say',e=>{if(!host||e.isMe||!e.data||typeof e.data.x!='string')return;const p=(PEERS||[]).find(p=>p.peer==e.peer);if(p&&p.presence&&p.presence.u)say(p.presence.u,e.data.x.slice(0,200),String(e.data.to||'').slice(0,40))})}
 if(!host||localStorage.getItem('rs_chatjogo')=='0')return;abrirSSE();if(sse&&Date.now()-sseT<25000)return;busy=1;try{const j=await api('/api/chat',{});if(j.l){const novo=j.l.filter(m=>!seen.has(m.id)),on=j.on||[],n=(PEERS||[]).length;data(j);
@@ -3014,7 +3038,7 @@ const more0=moreAct;moreAct=i=>i.id=='settings'?openSettings():more0(i);
 let R=null,ringA=null,falsa=null;
 const emCall=m=>{const s=new Set([m.u]);PEERS.forEach(p=>{if(p.presence&&p.presence.call==m.cm&&p.presence.u)s.add(p.presence.u)});(m.outros||[]).forEach(u=>s.add(u));return[...s].filter(u=>u!=S.p.user)};
 function para(){if(!R)return;clearTimeout(R.t);R=null;ringA&&ringA.pause();ringA=null;q('#ring25')&&q('#ring25').remove();q('#top25')&&q('#top25').remove()}
-function tocar(m){if(R||INCALL||BLK)return;R={m,t:setTimeout(()=>{para();toast('Ligação perdida de @'+m.u)},30000)};
+function tocar(m){if(R||INCALL||BLK)return;if(m.cm=='p'&&!srvOn())return;R={m,t:setTimeout(()=>{para();toast('Ligação perdida de @'+m.u)},30000)};
  try{if(window.__SND&&__SND.ring_classic){ringA=new Audio(__SND.ring_classic);ringA.loop=true;ringA.play().catch(()=>{})}}catch(e){}
  try{navigator.vibrate&&navigator.vibrate([300,200,300])}catch(e){}grande()}
 function liga(w){w.querySelector('[data-no]').onclick=()=>{para();if(falsa&&!INCALL)fimFalsa()};w.querySelector('[data-ok]').onclick=async()=>{const m=R.m;para();await callPick(m.cm)}}
@@ -3065,7 +3089,7 @@ const start0=startCall;startCall=async()=>{para();FOCO=null;await start0();monta
 setInterval(()=>{if(!S.p)return;const on=new Set(PEERS.map(p=>p.presence&&p.presence.u).filter(Boolean));on.add(S.p.user);if(S.p.teste=='1')BOTS.forEach(b=>on.add(b.u));
  let chip=q('#on25');const top=q('#app>.top'),hdr=q('#hdr');if(!chip&&top&&hdr){chip=el_('button');chip.id='on25';chip.onclick=()=>moreAct({id:'members'});top.insertBefore(chip,hdr)}
  const h=`${stackAv([...on])}<span>${on.size}</span>`;if(chip&&chip._h!==h){chip._h=h;chip.innerHTML=h;chip.setAttribute('aria-label',on.size+' online')}
- const bar=q('#cbar');if(bar&&bar.classList.contains('on')&&!bar.querySelector('.stk')){const us=PEERS.filter(p=>p.presence&&p.presence.call&&p.presence.u).map(p=>p.presence.u);if(INCALL)parts().forEach(p=>us.includes(p.u)||us.push(p.u));const b=bar.querySelector('b');b&&b.insertAdjacentHTML('beforebegin',stackAv(us))}
+ const bar=q('#cbar');if(bar&&bar.classList.contains('on')&&!bar.querySelector('.stk')&&window.CBAR&&bar._k!='v'){const kk=window.CBAR,us=PEERS.filter(p=>p.presence&&p.presence.call==kk&&p.presence.u&&(kk!='p'||srvOn())).map(p=>p.presence.u);if(INCALL&&CM==kk)parts().forEach(p=>us.includes(p.u)||us.push(p.u));const b=bar.querySelector('b');b&&b.insertAdjacentHTML('beforebegin',stackAv(us))}
  if(INCALL)pinta();
  if(!q('#app').hidden&&q('#tut').hidden)perguntar()},800);
 aplicaJogo();if(S.p&&S.p.tm=='system')aplicaTema();
@@ -3120,7 +3144,7 @@ function desenha(){const r=q('#pf25');if(!r)return;const me=!quem,u=quem||S.p.us
 const m0=moreAct;moreAct=i=>i.id=='profile'?openProfile():m0(i);
 D.addEventListener('click',e=>{const m=e.target.closest('#sheet .mb b');if(m){q('#sheet').hidden=true;openProfile(m.textContent.replace(/^@/,''))}else if(e.target.closest('#me25'))openProfile()});
 let pub=0;setInterval(()=>{if(!S.p||q('#app').hidden)return;if(!pub&&RM){pub=1;publica()}
- const h=q('#app>.top h1');if(h){let i=q('#inf25');if(!i){i=E('small','inf25');h.append(i)}const n=PEERS.filter(p=>p.presence&&p.presence.call).length||(INCALL?parts().length:0);const t=(n?`Call ativa com ${n}`:'Ninguém em call')+' · '+(window.SRV_ON?'servidor ligado':'servidor desligado');if(i.textContent!=t)i.textContent=t}
+ const h=q('#app>.top h1');if(h){let i=q('#inf25');if(!i){i=E('small','inf25');h.append(i)}const kd=callKind(),n=callPeers(kd).length||(INCALL&&CM==kd?parts().length:0);const t=(n?`Call ativa com ${n}`:'Ninguém em call')+' · '+(srvOn()?'servidor ligado':'servidor desligado');if(i.textContent!=t)i.textContent=t}
  const s=q('#pcs');if(s&&!q('#me25')){const b=E('button','me25',`<img src="${esc(av(S.p.user))}" alt=""><span>@${esc(S.p.user)}<small>Ver perfil</small></span>`);s.append(b)}},700);
 })();
 

@@ -140,3 +140,11 @@ Cada cliente calcula só a sua própria linha do mix (port de `_px_mix`). Extrap
 Push via SSE `/api/pxstream`. Desligar: `MINEHOST_PX3=0` (servidor), `localStorage.rs_px3='0'` (cliente), `rs_px3gate='0'` (gate de áudio).
 Gate de áudio: para de enviar o mic a quem está além de voz+6 blocos por 1,5 s; volta em voz+3.
 O texto legado v2 continua sendo emitido só se houver par sem `presence.px3`.
+
+
+## Cartão do servidor, mod e arquivos (v2.2)
+
+- **Histórico fixado:** quem entra na sala recebe as últimas 20 mensagens **mais** o último cartão "servidor ligou" (e o aviso de encerrado, se houver) e a última mensagem de mod, mesmo que já tenham saído dessa janela de 20.
+- **Aviso do servidor:** o host sempre tenta anunciar ao ligar o servidor; o que evita cartão repetido é só `hasOpen()` (antes havia também uma trava em `sessionStorage` que impedia o aviso depois de recarregar o host).
+- **Mod:** a mensagem do chat não carrega mais o `.jar` (`{type:'file', fn, sz, mod:{n,d,mc,id,sg}}`, sem `src`). Ao tocar em "Baixar mod", o app envia `modreq {id}` pela sala; o host responde com `modc {id,i,n,d}` (pedaços de 40 000 caracteres, no máx. 1 resposta a cada 5 s por mod). O app remonta o `data:`, confere `sg` (ECDSA sobre `MOD|fn|src`) com a chave pública da sala e só então salva.
+- **Android:** downloads `data:` (mod e arquivos do chat) vão pela ponte nativa `ResenhaApp.salvar` para `Downloads/Resenha`; o `DownloadListener` também trata `data:` como reserva.

@@ -83,6 +83,15 @@ public class MainActivity extends Activity {
         web.setDownloadListener((url, ua, cd, mime, len) -> {
             if (url.startsWith("http")) {
                 try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) {}
+            } else if (url.startsWith("data:")) {
+                // arquivo do chat (data:...;base64,...): antes era ignorado e o download não fazia nada
+                int v = url.indexOf(',');
+                if (v > 0) {
+                    String cab = url.substring(5, v), nome = "arquivo";
+                    java.util.regex.Matcher mt = java.util.regex.Pattern.compile("filename\\*?=\"?([^\";]+)").matcher(cd == null ? "" : cd);
+                    if (mt.find()) nome = mt.group(1);
+                    if (cab.endsWith(";base64")) new Bridge().salvar(nome, cab.substring(0, cab.length() - 7), url.substring(v + 1));
+                }
             }
         });
 

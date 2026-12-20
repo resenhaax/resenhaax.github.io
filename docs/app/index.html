@@ -6,8 +6,8 @@
 <title>Resenha</title>
 <meta name="claude:search" content="Resenha: chat em tempo real no estilo Discord para jogadores de Minecraft: canal Geral, presença online, calls de voz normal e por proximidade (MineHost), áudio, imagens e arquivos. Uma tag pixelada por usuário feita a partir dos emojis do aparelho, seletor com todos os emojis e criação de perfil em uma página só.">
 <meta name="app-version" content="19">
-<meta name="app-key" content="c52be116bf303a23176e5321">
-<meta name="app-hash" content="2cf5faf215be2b71862813f7f3d42f1ec570466fc1b9cd9bb1f67d9daf16a208">
+<meta name="app-key" content="3a9f6800eedf0c0cf8ccc2c8">
+<meta name="app-hash" content="5a50796b6be02e283de061dff7728a2ad32429606db8378ed7e97abceb4318cf">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <!-- @@FIREBASE — para ligar o login real: cole aqui os dados do seu projeto (Firebase Console → Configurações do projeto → Seus apps → Web). Vazio = app local, como sempre foi. Passo a passo: FIREBASE.md -->
 <script type="application/json" id="fb-config">{"apiKey":"AIzaSyBA64kFgOM-9hc3WJAvabmOtTpz6S4VIhs","authDomain":"app-servidor-25e6d.firebaseapp.com","projectId":"app-servidor-25e6d","storageBucket":"app-servidor-25e6d.firebasestorage.app","messagingSenderId":"997469554671","appId":"1:997469554671:web:421dd4778287ce69cd981a","salvarChat":false}</script>
@@ -829,6 +829,10 @@ return X}
 async function net(){const c=window.claude;if(c&&c.use){const g=n=>c.use(n).catch(()=>null);[RM,DB]=await Promise.all([g('room'),g('db')]);const us=await g('user');try{uid=us?await us.id():null}catch(e){}}
 if(!RM){for(let i=0;i<3&&!RM;i++){try{await loadPeer();RM=p2p()}catch(e){console.warn('PeerJS',e);if(i<2)await new Promise(r=>setTimeout(r,1500*(i+1)))}}if(!RM)addEventListener('online',()=>location.reload(),{once:true});if(!RM)setTimeout(()=>toast('Não consegui carregar o P2P (internet ou bloqueio). Verifique a conexão e recarregue.'),1500)}}
 let KNOWN={},live=0;
+function histPack(){const L=S.m.slice(-20),ix=f=>{for(let i=S.m.length-1;i>=0;i--){const x=S.m[i];if(f(x))return i}return -1},tx=(x,k)=>x&&x.type=='text'&&typeof x.x=='string'&&x.x.startsWith(k);
+const c=ix(x=>tx(x,'\u2063SRV:')),o=ix(x=>tx(x,'\u2063SRVOFF:')),mo=ix(x=>x.type=='file'&&x.mod),pin=[];
+[c,o>c?o:-1,mo].forEach(i=>{const x=i>=0&&S.m[i];if(x&&!L.includes(x))pin.push(x)});
+return pin.concat(L).map(m=>m.src&&m.src.length>3e4?{...m,src:null}:m)}
 function avPack(){const o={};let n=0,z=0;for(let i=S.m.length-1;i>=0&&n<12;i--){const u=S.m[i].u;if(o[u]||!S.p||u==S.p.user)continue;const a=U[u]&&U[u].av;if(avOk(a)&&a.length<16000&&z+a.length<120000){o[u]=a;n++;z+=a.length}}return o}
 function avRx(e){if(e.isMe||!e.data||typeof e.data!='object')return;let c=0;Object.entries(e.data).slice(0,12).forEach(([u,a])=>{if(/^[a-z0-9_.]{2,20}$/.test(u)&&avOk(a)&&a.length<16000&&!(U[u]&&U[u].av)){U[u]={...(U[u]||{}),av:a};c=1}});if(c){document.querySelectorAll('img.av[data-u]').forEach(i=>{const a=av(i.dataset.u);if(i.getAttribute('src')!=a)i.src=a});save()}}
 function online(){if(RM&&RM.p2p){if(RM.ok===0&&RM.fails>=2&&!window._dn){window._dn=1;toast('Sem conexão com a sala. Tentando reconectar…')}else if(RM.ok&&window._dn){window._dn=0;toast('Reconectado à sala')}}const on=new Set(),cn=PEERS.filter(p=>p.presence&&p.presence.call).length;PEERS.forEach(p=>p.presence&&p.presence.u&&on.add(p.presence.u));if(S.p.teste=='1')BOTS.forEach(b=>on.add(b.u));$('#sub').textContent=(RM?(RM.ok===0?(RM.fails>=2?'sem conexão ('+(RM.err||'rede')+') · tentando de novo…':RM.fails==1?'reconectando…':(RM.st||'conectando')+'…'):on.size+' online'+(RM.p2p?' · P2P':'')):'modo local')+(cn?' · '+cn+' na ligação':'')+' · sala '+SEED.slice(0,4).toUpperCase()}
@@ -839,7 +843,7 @@ const now={};PEERS.forEach(p=>{const u=p.presence&&p.presence.u;if(u&&!p.isMe){n
 const LEFT=(window.__LEFT=window.__LEFT||{}),antes=new Set(Object.values(KNOWN)),agora=new Set(Object.values(now));
 agora.forEach(u=>{if(antes.has(u))return;if(LEFT[u]){clearTimeout(LEFT[u]);delete LEFT[u];return}if(live)note('@'+u+' entrou')});
 antes.forEach(u=>{if(agora.has(u)||LEFT[u])return;LEFT[u]=setTimeout(()=>{delete LEFT[u];if(!Object.values(KNOWN).includes(u)&&live)note('@'+u+' saiu')},25000)});
-if(nw&&RM.p2p){setTimeout(()=>RM.emit('hist',S.m.slice(-20).map(m=>m.src&&m.src.length>3e4?{...m,src:null}:m)),800);setTimeout(()=>RM.emit('avs',avPack()),1300)}
+if(nw&&RM.p2p){setTimeout(()=>RM.emit('hist',histPack()),800);setTimeout(()=>RM.emit('avs',avPack()),1300)}
 KNOWN=now;online();if(INCALL)callUi()}
 async function netStart(){await NET;if(DB){const d=DB.collection('users').doc(S.p.user);try{const s=await d.get();if(s.exists&&s.data().uid&&s.data().uid!==(uid||localStorage.getItem('mc_id')))return block('O @ '+S.p.user+' pertence a outra conta.')}catch(e){}
 d.set({uid:uid||localStorage.getItem('mc_id'),av:S.p.avatar,mc:S.p.mc,ed:S.p.edition,tags:S.p.tags}).catch(()=>{});
@@ -1526,7 +1530,7 @@ if(d<lim+3){pc._px3far=0;if(pc._px3g){pc._px3g=0;px3Snd(pc,true)}}else if(d>lim+
 const srvOff=why=>{window.SRV_ON=0;PX=null;lastT=0;px3Reset();window._pxz='';if(typeof INCALL!='undefined'&&INCALL&&CM=='p'){try{hang()}catch(e){}toast(why||'Servidor desligado: call encerrada')}};
 const AK='srv_ann_'+(q.get('k')||''),announce=()=>{if(hasOpen())return;const s=cfg();send({type:'text',x:MK+JSON.stringify({n:s.n||'Servidor',j:s.j||'',b:s.b||''})})};
 let offT=0;const srvOffMark=on=>{if(!HOST)return;clearTimeout(offT);if(on)return;offT=setTimeout(()=>{if(window.SRVST&&!SRVST.on&&hasOpen())send({type:'text',x:MKO+JSON.stringify({n:cfg().n||'Servidor'})})},20000)};
-const setSrv=(on,emit)=>{const was=window.SRVST&&SRVST.on;if(!!was!==!!on)rlog(on?'servidor ligado':'servidor desligado');window.SRVST={on,since:(was===on&&SRVST.since)||Date.now(),at:Date.now()};try{document.body.classList.toggle('srv-on',!!on)}catch(e){}if(on&&HOST&&!was){if(!window._annDone){window._annDone=1;if(!sessionStorage.getItem(AK))setTimeout(announce,100);sessionStorage.setItem(AK,1)}else setTimeout(announce,100)}if(emit&&RM)RM.emit('srv',{on,since:SRVST.since,pk:HOST?PK:''});if(was&&!on)srvOff();if(was!==on)srvRefresh();srvOffMark(on)};
+const setSrv=(on,emit)=>{const was=window.SRVST&&SRVST.on;if(!!was!==!!on)rlog(on?'servidor ligado':'servidor desligado');window.SRVST={on,since:(was===on&&SRVST.since)||Date.now(),at:Date.now()};try{document.body.classList.toggle('srv-on',!!on)}catch(e){}if(on&&HOST&&!was){window._annDone=1;setTimeout(announce,100)}if(emit&&RM)RM.emit('srv',{on,since:SRVST.since,pk:HOST?PK:''});if(was&&!on)srvOff();if(was!==on)srvRefresh();srvOffMark(on)};
 const st2=start;start=(...a)=>{const r=st2(...a);Promise.resolve(NET).then(async()=>{
 RM&&RM.on('srv',e=>{if(HOST||!e||!e.data)return;try{const k=String(e.data.pk||'').trim();if(/^[\w-]{80,100}$/.test(k)&&k!==PK&&(PEERS||[]).some(p=>p.peer==e.peer&&p.presence&&p.presence.srvh)&&(!PK||badSig>=8)){PK=k;VK=null;badSig=0;lastT=0;localStorage.setItem('mc_pk',k)}}catch(x){}setSrv(!!e.data.on,0);SRVST.since=e.data.since||SRVST.since});
 RM&&RM.on('px',e=>{rxPx(e)});RM&&RM.presence({px3:PX3.on?1:0});RM&&RM.on('px3',e=>{rx3(e)});RM&&RM.on('pxr',e=>{rxr(e)});
@@ -1780,13 +1784,30 @@ else if(MUTED&&byGame&&!g){byGame=0}}catch(e){}}},150)})();
 (()=>{const ICO="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABc0lEQVR4nO2aIU7FQBRFfwkW9zGtQ+NJcCgElg2wAjaARLEWFMnXOFbABhBVyL+Aov9rMi+TN+U0ffe4pu3Mzc19rzNtu77vp11izmgBNDKAFkBz7l0wjmNogmEYQvd780fHT58AGUALoOnsOsDWXOsaXltPSJ8AGUALoOmmaTrpAV4NXb7eFc//vnwWz6+tx6RPgAygBdC4ewFb8/urffkGc73XEyy1z3l7XNsT0idABtACaGY9oLrmDbPrnXWDxavp1qRPgAygBdC464Cbt4/QBIfH29D9S5M+ATKAFkDj9gDL93g8Ob4eLpqJIUifABlAC6Cp7gFezdsesXbSJ0AG0AJoZj3AvsM7mP38w/tXccCf5/vieLunsqCl9/+W9AmQAbQAGn0bDM2+AWQALYBG/whFxGwBGUALoJn1AIv+Fd44MoAWQOP2gCit1wGtSZ8AGUALoKn+LuDx3+/0oqRPgAygBdAsvg5YO+kTIANoATR/Zd1rE/9b+aEAAAAASUVORK5CYII=",st=document.createElement('style');
 st.textContent='.modc{margin:10px auto;width:min(420px,92%);border:1px solid #3fb97a;border-radius:12px;padding:12px;display:grid;grid-template-columns:48px 1fr;gap:6px 12px;text-align:left}.modc img{width:48px;height:48px;image-rendering:pixelated;border-radius:8px}.modc small{display:block;opacity:.75}.modc .btn{grid-column:1/-1;text-align:center;text-decoration:none}';document.head.append(st);
 const bytes=s=>Uint8Array.from(atob(String(s).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
-async function ok(m){try{const k=await crypto.subtle.importKey('raw',bytes(localStorage.getItem('mc_pk')),{name:'ECDSA',namedCurve:'P-256'},false,['verify']);return await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},k,bytes(m.mod.sg),new TextEncoder().encode('MOD|'+m.fn+'|'+m.src))}catch(e){return false}}
-const el3=el;el=(m,p)=>{if(!(m.type=='file'&&m.mod&&m.src))return el3(m,p);const d=document.createElement('div'),x=m.mod;d.className='modc';d.dataset.id=m.id;
-d.innerHTML=`<img src="${ICO}" alt=""><div><b>${esc(x.n||'Mod')}</b><small>${esc(x.d||'')}</small><small>Fabric · Minecraft ${esc(x.mc||'')} · ${esc(m.sz||'')} · precisa do Fabric API</small></div><a class="btn pr">Verificando…</a>`;
-const a=d.querySelector('a');ok(m).then(v=>{if(v){a.href=m.src;a.download=m.fn;a.textContent='Baixar mod'}else a.textContent='Não verificado: não baixe'});return d};
-const q=new URLSearchParams(location.search);if(q.get('prox')&&q.get('k'))setInterval(async()=>{try{if(!S.p||!(window.SRVST&&SRVST.on))return;
+const q=new URLSearchParams(location.search),HX=!!(q.get('prox')&&q.get('k')),MC={},MS={},CH=40000;
+const mid=m=>String(m.mod&&m.mod.id||'').replace(/[^\w-]/g,'').slice(0,40);
+async function ok(m,src){try{const k=await crypto.subtle.importKey('raw',bytes(localStorage.getItem('mc_pk')),{name:'ECDSA',namedCurve:'P-256'},false,['verify']);return await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},k,bytes(m.mod.sg),new TextEncoder().encode('MOD|'+m.fn+'|'+src))}catch(e){return false}}
+/* no app do celular o <a download> com data: não faz nada: entrega pela ponte nativa (Downloads/Resenha) */
+const salvarSrc=(fn,src)=>{const mm=/^data:([^;,]*);base64,([\s\S]*)$/.exec(src);if(window.ResenhaApp&&ResenhaApp.salvar&&mm){ResenhaApp.salvar(fn,mm[1]||'application/octet-stream',mm[2]);return}const a=document.createElement('a');a.href=src;a.download=fn;document.body.append(a);a.click();a.remove()};
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[download]');if(!a||!window.ResenhaApp||!ResenhaApp.salvar)return;const mm=/^data:([^;,]*);base64,([\s\S]*)$/.exec(a.getAttribute('href')||'');if(!mm)return;e.preventDefault();e.stopPropagation();try{ResenhaApp.salvar(a.download||'arquivo',mm[1]||'application/octet-stream',mm[2])}catch(x){}},true);
+/* pede o arquivo ao host: ele manda em pedaços pela sala (a mensagem do chat não carrega mais o .jar, então entra no histórico e chega a quem entrou depois) */
+const pedir=m=>new Promise(res=>{const id=mid(m);if(MS[id])return res(MS[id]);const c=MC[id]||(MC[id]={});if(c.src)return res(c.src);if(c.res){c.res.push(res);return}
+ c.res=[res];c.parts=[];c.n=0;c.got=0;const fim=s=>{clearTimeout(c.tm);const r=c.res||[];c.res=null;if(s)c.src=s;r.forEach(f=>f(s||''))};c.fim=fim;c.tm=setTimeout(()=>fim(''),30000);
+ try{RM.emit('modreq',{id})}catch(e){fim('')}});
+const reg=()=>{RM.on('modc',e=>{const d=e&&e.data;if(!d||typeof d.id!='string'||typeof d.d!='string'||d.d.length>CH+100)return;const c=MC[d.id];if(!c||!c.res||!(d.n>0&&d.n<=600)||!(d.i>=0&&d.i<d.n))return;
+ if(c.n!==d.n){c.n=d.n;c.parts=[];c.got=0}if(c.parts[d.i]==null){c.parts[d.i]=d.d;c.got++}if(c.got==c.n)c.fim(c.parts.join(''))});
+ RM.on('modreq',e=>{const id=String(e&&e.data&&e.data.id||''),s=MS[id];if(!HX||!s)return;const n=Date.now();if(n-(MS['t'+id]||0)<5000)return;MS['t'+id]=n;const k=Math.ceil(s.length/CH);for(let i=0;i<k;i++)RM.emit('modc',{id,i,n:k,d:s.slice(i*CH,(i+1)*CH)})})};
+const iv=setInterval(()=>{if(RM&&RM.on){clearInterval(iv);reg()}},500);
+const el3=el;el=(m,p)=>{if(!(m.type=='file'&&m.mod&&typeof m.mod=='object'))return el3(m,p);const d=document.createElement('div'),x=m.mod,id=mid(m);d.className='modc';d.dataset.id=m.id;
+if(typeof m.src=='string'&&m.src.startsWith('data:')&&id&&!MC[id])MC[id]={src:m.src};
+d.innerHTML=`<img src="${ICO}" alt=""><div><b>${esc(x.n||'Mod')}</b><small>${esc(x.d||'')}</small><small>Fabric · Minecraft ${esc(x.mc||'')} · ${esc(m.sz||'')} · precisa do Fabric API</small></div><a class="btn pr" role="button">Baixar mod</a>`;
+const a=d.querySelector('a');a.onclick=async ev=>{ev.preventDefault();if(a.dataset.b)return;a.dataset.b=1;
+ try{a.textContent='Pedindo ao servidor…';const src=await pedir(m);if(!src){a.textContent='Servidor não respondeu. Tentar de novo';return}
+  a.textContent='Verificando…';if(!await ok(m,src)){a.textContent='Não verificado: não baixe';return}
+  salvarSrc(m.fn,src);a.textContent='Baixar mod de novo'}catch(e){a.textContent='Erro. Tentar de novo'}finally{delete a.dataset.b}};return d};
+if(HX)setInterval(async()=>{try{if(!S.p||!(window.SRVST&&SRVST.on))return;
 const j=await(await LNA.fetch('http://127.0.0.1:'+q.get('prox')+'/api/mod?k='+encodeURIComponent(q.get('k')),{cache:'no-store'})).json();
-if(!j.src||S.m.some(m=>m.mod&&m.mod.id==j.id))return;send({type:'file',fn:j.fn,sz:j.sz,src:j.src,mod:{n:j.n,d:j.d,mc:j.mc,id:j.id,sg:j.sg}})}catch(e){}},8000)})();
+if(!j.src||!j.id)return;MS[j.id]=j.src;if(S.m.some(m=>m.mod&&m.mod.id==j.id))return;send({type:'file',fn:j.fn,sz:j.sz,mod:{n:j.n,d:j.d,mc:j.mc,id:j.id,sg:j.sg}})}catch(e){}},8000)})();
 </script>
 <script type="text/plain" class="app">/* @@JS_CHAT_JOGO v2: UM menu lateral (PC e celular) + canal "Servidor" na mesma interface do Geral */
 (()=>{const q=new URLSearchParams(location.search),host=!!(q.get('prox')&&q.get('k')),seen=new Set;let hooked=0,un=0,unG=0,peers=0,online=[],to='',aside,back,sig='',ident='',phG='',montado=0;

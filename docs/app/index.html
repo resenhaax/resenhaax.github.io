@@ -4,10 +4,10 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* anti-embutir: se outra página puser o Resenha dentro de um quadro (clickjacking), some e sai do quadro */try{if(top!==self){document.documentElement.style.display='none';top.location.replace(self.location.href)}}catch(e){document.documentElement.style.display='none'}</script>
 <title>Resenha</title>
-<meta name="claude:search" content="Resenha: chat em tempo real no estilo Discord para jogadores de Minecraft: canal Geral, presença online, calls de voz normal e por proximidade (MineHost), áudio, imagens e arquivos. Uma tag pixelada por usuário feita a partir dos emojis do aparelho e seletor com todos os emojis. Sem conta e sem senha: abre direto e só pede um nome.">
+<meta name="claude:search" content="Resenha: chat em tempo real no estilo Discord para jogadores de Minecraft: canal Geral, presença online, calls de voz normal e por proximidade (MineHost), áudio, imagens e arquivos. Uma tag pixelada por usuário feita a partir dos emojis do aparelho e seletor com todos os emojis. Sem conta e sem senha: abre direto com a criação de perfil (nome, tag e nick do jogo).">
 <meta name="app-version" content="21">
-<meta name="app-key" content="1a213ff6a4be6a3729324726">
-<meta name="app-hash" content="952f72db44708af8468d93d48fb849daddec5dd45d2996cd6e70cfafc601dc9c">
+<meta name="app-key" content="c54b82169e9bdf5105ab1bd7">
+<meta name="app-hash" content="f91372fa08bc01099ae46f6f1ea79ba2df5f85e19ade4d994d05234271c201d3">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <script>
 /* @@VIGIA — se o app não abrir 3 vezes seguidas, limpa só o CACHE do navegador (nunca os dados da conta) e recarrega uma vez */
@@ -1037,19 +1037,38 @@ new MutationObserver(r=>r.forEach(x=>x.addedNodes.forEach(n=>{if(n.classList&&n.
 /* @@JS_V7 — página única de criação, toasts próprios */
 function toast(t){document.querySelectorAll('.tst').forEach(x=>x.remove());const bad=/inválid|não |indispon|digite|informe|escolha|uso|acima|silenci|bloque|máximo|precisa/i.test(t),e=document.createElement('div');e.className='tst'+(bad?' bad':'');e.innerHTML=`<span class="tsi">${bad?'!':'✓'}</span><span>${esc(t)}</span>`;document.body.append(e);setTimeout(()=>{e.classList.add('out');setTimeout(()=>e.remove(),220)},2600)}
 const slug=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,'_').replace(/[^a-z0-9_.]/g,'').slice(0,20);
-function tut(){const P=S.p||{},edit=!!P.user,T=$('#tut');T.hidden=false;T.style.zIndex='2147483000';T.style.pointerEvents='auto';document.querySelectorAll('.page,.menu,#sheet').forEach(x=>{if(x.id=='sheet')x.hidden=true;else x.remove()});
-T.innerHTML=`<div class="cr"><h2>${edit?'Editar perfil':'Resenha'}</h2>
-<label class="fl"><span>Seu nome</span><input class="in" id="fn" maxlength="24" placeholder="Como te chamam" autocomplete="off" autocapitalize="words"></label>
-${edit?`<div class="two"><label class="fl"><span>${ic('cube',14)} Bedrock</span><input class="in" id="fb" maxlength="16" placeholder="Nick (opcional)"></label><label class="fl"><span>${ic('cup',14)} Java</span><input class="in" id="fj" maxlength="16" placeholder="Nick (opcional)"></label></div>`:''}
-<button class="btn pr big" id="go">${edit?'Salvar':'Entrar'}</button></div>`;
-const fn=$('#fn'),mcB0=P.mcB??(P.edition=='Bedrock'?P.mc||'':''),mcJ0=P.mcJ??(P.edition=='Java'?P.mc||'':'');
-fn.value=P.nome||'';if(edit){$('#fb').value=mcB0;$('#fj').value=mcJ0}
-fn.onkeydown=e=>{if(e.key=='Enter')$('#go').click()};setTimeout(()=>{try{fn.focus()}catch(e){}},60);
-$('#go').onclick=()=>{const nome=fn.value.trim();if(!nome)return toast('Digite seu nome');
-let user=(edit&&slug(nome)==slug(P.nome||''))?P.user:slug(nome);if(user.length<2)user=(user||'user')+Math.random().toString(36).slice(2,6);
-if(user!==P.user){const pe=(RM&&RM.peers?RM.peers():PEERS)||[];if(pe.some(q=>!q.isMe&&q.presence&&q.presence.u==user&&!(uid&&q.presence.uid===uid)))return toast('Esse nome já está em uso por alguém online')}
-const mcB=edit?$('#fb').value.trim():mcB0,mcJ=edit?$('#fj').value.trim():mcJ0;
-S.p={theme:document.documentElement.dataset.theme||'light',btn:'lado',teste:'0',...P,nome,user,mcB,mcJ,mc:mcB||mcJ,edition:mcB?'Bedrock':(mcJ?'Java':(P.edition||'Java')),tags:(Array.isArray(P.tags)&&P.tags.length)?P.tags:['player'],avatar:P.avatar||defAv(user)};save();T.hidden=true;theme(S.p.theme);if(edit){U[S.p.user]={...(U[S.p.user]||{}),av:S.p.avatar,tags:S.p.tags,mc:S.p.mc,ed:S.p.edition};try{window._sync()}catch(e){console.warn('sync perfil',e)}T.hidden=true;try{header()}catch(e){}document.querySelectorAll('img.av[data-u]').forEach(i=>i.src=av(i.dataset.u));const ot=(P.tags||[])[0]||'',nt=(S.p.tags||[])[0]||'';localStorage.setItem('tag_last',nt);if(nt&&ot!==nt)send({type:'text',x:'\u2063TAG:'+nt});toast('Perfil atualizado')}else start()}}
+function tut(){const P=S.p||{},edit=!!P.user,d={theme:document.documentElement.dataset.theme||'light',btn:'lado',teste:'0',...P,nome:P.nome||'',user:P.user||'',mcB:P.mcB??(P.edition=='Bedrock'?P.mc||'':''),mcJ:P.mcJ??(P.edition=='Java'?P.mc||'':''),tags:(Array.isArray(P.tags)&&P.tags.length?P.tags:(!edit&&CFG.tags.some(t=>t.id=='player')?['player']:[])).slice(0,1)},T=$('#tut');let manual=edit;T.hidden=false;T.style.zIndex='2147483000';T.style.pointerEvents='auto';document.querySelectorAll('.page,.menu,#sheet').forEach(x=>{if(x.id=='sheet')x.hidden=true;else x.remove()});
+T.innerHTML=`<div class="cr ent"><div class="top"><h2>${edit?'Editar perfil':'Bem-vindo ao Resenha'}</h2><p>${edit?'Mude o que quiser. Fica salvo neste aparelho.':'Monte seu perfil e entre. Sem conta e sem senha.'}</p></div>
+<section class="card"><h3><i>1</i>Você</h3><div class="hd"><button class="avb" id="avb" type="button" aria-label="Escolher foto"><img class="pv" id="pv" alt=""><span class="avc">${ic('image',18)}</span></button><div class="hc">
+<label class="fl"><span>Nome</span><input class="in" id="fn" maxlength="24" placeholder="Como te chamam" autocomplete="off" autocapitalize="words"></label><small class="er" id="e_fn"></small>
+<label class="fl"><span>Usuário</span><div class="in at" id="w_fu"><b>@</b><input id="fu" maxlength="20" placeholder="gerado pelo nome" autocomplete="off" autocapitalize="none" spellcheck="false"></div></label><small class="er" id="e_fu"></small></div></div></section>
+<section class="card"><h3><i>2</i>No Minecraft</h3><p class="hint">Seu nick é como a call por proximidade te encontra no jogo. Informe pelo menos um.</p>
+<div class="two"><label class="fl"><span>${ic('cube',14)} Bedrock</span><input class="in" id="fb" maxlength="16" placeholder="Nick" autocomplete="off"></label><label class="fl"><span>${ic('cup',14)} Java</span><input class="in" id="fj" maxlength="16" placeholder="Nick" autocomplete="off"></label></div><small class="er" id="e_mc"></small></section>
+<section class="card"><h3><i>3</i>Sua tag</h3><div class="prv" id="prv"></div><div class="tgr" id="tgr"></div><small class="er" id="e_tg"></small></section>
+<section class="card more"><details class="fl"><summary>Aparência e preferências</summary><div id="fs"></div></details><details class="fl"><summary>Regras do chat</summary><div id="fr"></div></details></section>
+<div class="foot"><button class="btn pr big" id="go" type="button">${edit?'Salvar':'Entrar no Resenha'}</button><small class="mu">${edit?'Você pode editar de novo quando quiser.':'Ao entrar você concorda com as regras. Seu perfil fica neste aparelho.'}</small></div></div>`;
+const pv=$('#pv'),fn=$('#fn'),fu=$('#fu'),setAv=()=>pv.src=d.avatar||defAv(d.user||d.nome||'?');
+const prv=()=>{const p=$('#prv');p.innerHTML=`<img class="av" src="${pv.src}"><div><div class="nm"><span>@${esc(d.user||'usuario')}</span></div><span class="mu">Olá, pessoal! 👋</span></div>`;const g=d.tags[0]&&tagCv(d.tags[0]);g&&p.querySelector('.nm').append(g)};
+fn.value=d.nome;fu.value=d.user;$('#fb').value=d.mcB;$('#fj').value=d.mcJ;setAv();
+fn.oninput=()=>{d.nome=fn.value;if(!manual){fu.value=d.user=slug(fn.value)}if(!d.avatar)setAv();prv()};
+fu.oninput=()=>{manual=!!fu.value;fu.value=d.user=fu.value.toLowerCase().replace(/[^a-z0-9_.]/g,'');prv()};
+$('#fb').oninput=e=>d.mcB=e.target.value.trim();$('#fj').oninput=e=>d.mcJ=e.target.value.trim();
+$('#avb').onclick=()=>{const x=$('#fi');x.accept='image/*';x.value='';x.onchange=e=>{const f=e.target.files[0];if(!f)return;const ok=u=>{d.avatar=u;setAv();prv()};const fb=()=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,128/Math.max(im.width,im.height));c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.7))};im.onerror=()=>toast('Imagem inválida');im.src=r.result};r.readAsDataURL(f)};try{let done=0;avMake(f,u=>{done=1;ok(u)});setTimeout(()=>{if(!done)fb()},1500)}catch(e){fb()}};if(x.showPicker)try{x.showPicker()}catch(e){x.click()}else x.click()};
+CFG.tags.forEach(t=>{const b=document.createElement('button');b.className='tgb'+(d.tags[0]==t.id?' on':'');b.append(tagCv(t.id),t.nome);b.onclick=()=>{d.tags=[t.id];$('#tgr').querySelectorAll('.tgb').forEach(x=>x.classList.toggle('on',x==b));prv()};$('#tgr').append(b)});
+$('#fs').append(field({type:'settings'},d));$('#fr').append(rulesNode());prv();
+const clr=()=>{T.querySelectorAll('.er').forEach(x=>x.textContent='');T.querySelectorAll('.bad').forEach(x=>x.classList.remove('bad'))};
+const fail=(k,m,box,foc)=>{clr();$('#e_'+k).textContent=m;if(box)box.classList.add('bad');try{(foc||box).focus({preventScroll:true})}catch(x){}try{(box||$('#e_'+k)).scrollIntoView({block:'center',behavior:'smooth'})}catch(x){}};
+T.addEventListener('input',clr);T.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.tgb'))clr()});
+for(const x of['fn','fu','fb','fj'])$('#'+x).addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();$('#go').click()}});
+if(!edit&&!matchMedia('(pointer:coarse)').matches)setTimeout(()=>{try{fn.focus()}catch(e){}},80);
+$('#go').onclick=()=>{d.nome=fn.value.trim();
+if(!d.nome)return fail('fn','Digite seu nome',fn);
+if(!/^[a-z0-9_.]{2,20}$/.test(d.user))return fail('fu','Use de 2 a 20 letras, números, _ ou .',$('#w_fu'),fu);
+if(!d.mcB&&!d.mcJ)return fail('mc','Informe pelo menos um nick do jogo',null,$('#fb'));
+if(!d.tags.length)return fail('tg','Escolha uma tag',$('#tgr'));
+if(d.user!==P.user){const pe=(RM&&RM.peers?RM.peers():PEERS)||[];if(pe.some(q=>!q.isMe&&q.presence&&q.presence.u==d.user&&!(uid&&q.presence.uid===uid)))return fail('fu','Esse @ já está em uso por alguém online',$('#w_fu'),fu)}
+S.p={...d,mc:d.mcB||d.mcJ,edition:d.mcB?'Bedrock':'Java',avatar:d.avatar||defAv(d.user)};save();T.hidden=true;theme(S.p.theme);
+if(edit){U[S.p.user]={...(U[S.p.user]||{}),av:S.p.avatar,tags:S.p.tags,mc:S.p.mc,ed:S.p.edition};try{window._sync()}catch(e){console.warn('sync perfil',e)}T.hidden=true;try{header()}catch(e){}document.querySelectorAll('img.av[data-u]').forEach(i=>i.src=av(i.dataset.u));const ot=(P.tags||[])[0]||'',nt=(S.p.tags||[])[0]||'';localStorage.setItem('tag_last',nt);if(nt&&ot!==nt)send({type:'text',x:'\u2063TAG:'+nt});toast('Perfil atualizado')}else start()}}
 /* @@JS_V8 — tags nítidas com partículas únicas, call minimizável, PC, gravação, links */
 function logo(n=22){return `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-label="Resenha"><rect x="9" y="2.5" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5M8.5 21.5h7"/></svg>`}
 var EMC={},PFX;
@@ -2480,7 +2499,7 @@ function pagina(box){
  if(aba=='aparencia'){sec(box,'Tema','Escolha o tema do aplicativo.');const g=el_('div','temas');const at=S.p.tm=='system'?'system':S.p.theme;
   [['system','s','Padrão do sistema'],['light','l','Claro'],['dark','d','Escuro']].forEach(([v,k,n])=>{const b=el_('button',at==v?'on':'',`<span>${mini(k)}</span><b>${n}</b>`);b.setAttribute('aria-pressed',at==v);b.onclick=()=>{S.p.tm=v=='system'?v:'';if(v!='system')S.p.theme=v;aplicaTema();save();re()};g.append(b)});box.append(g);
   sec(box,'Envio');linha(box,'Botão de enviar acima','Fica acima da caixa de texto',S.p.btn=='acima',()=>{S.p.btn=S.p.btn=='acima'?'lado':'acima';ui();save();re()})}
- if(aba=='conta'){sec(box,'Seu perfil','@'+esc(S.p.user));linha(box,'Editar perfil','Foto, nome e nick do jogo',null,mais('profile'));linha(box,'Seu ID',esc(LS_('mc_id')||'—'),null,()=>navigator.clipboard&&navigator.clipboard.writeText(LS_('mc_id')||'').then(()=>toast('ID copiado')));linha(box,'Membros','Quem faz parte',null,mais('members'));linha(box,'Regras','Regras do servidor',null,mais('rules'))}
+ if(aba=='conta'){sec(box,'Seu perfil','@'+esc(S.p.user));linha(box,'Editar perfil','Foto, nome, tag e jogo',null,mais('profile'));linha(box,'Seu ID',esc(LS_('mc_id')||'—'),null,()=>navigator.clipboard&&navigator.clipboard.writeText(LS_('mc_id')||'').then(()=>toast('ID copiado')));linha(box,'Membros','Quem faz parte',null,mais('members'));linha(box,'Regras','Regras do servidor',null,mais('rules'))}
  if(aba=='chat'){sec(box,'Mensagens');linha(box,'Filtro inteligente','Esconde xingamentos e bullying neste aparelho',S.p.filtro!='0',()=>{S.p.filtro=S.p.filtro=='0'?'1':'0';draw();save();re()});linha(box,'Filtrar mensagens','Fotos, áudios, arquivos e links',null,()=>{fecha();window.filtrar&&filtrar()})}
  if(aba=='call'){sec(box,'Chamadas');linha(box,'Volume do som',window.V10?V10.volName():'Médio',null,()=>{window.V10&&V10.volNext&&V10.volNext();re()});
   sec(box,'Testar','Uma ligação simulada, sem chamar ninguém.');const b=el_('button','b25 pri','Fazer ligação falsa');b.onclick=()=>{fecha();ligacaoFalsa()};box.append(b)}
@@ -2588,6 +2607,20 @@ if(/[?&#]fake=1/.test(location.href)){const iv=setInterval(()=>{if(S.p&&!q('#app
 #pf25 .sp .m{display:flex;gap:10px}#pf25 .sp .m>div{flex:1;min-width:0}#pf25 .sg{font-weight:700}#pf25 .cv{width:60px;height:60px;flex:none;background:#000 center/cover}
 #pf25 .pbar{height:4px;background:#fff3;border-radius:4px;margin-top:10px;overflow:hidden}#pf25 .pbar b{display:block;height:100%;background:#fff;animation:pl25 60s linear infinite}@keyframes pl25{from{width:0}to{width:100%}}#pf25 .tm{display:flex;justify-content:space-between;font-size:12px}
 #pf25 .go{width:100%;margin-top:8px;padding:8px;background:color-mix(in srgb,var(--c),#d44 45%)}#pf25 .lk{display:block;margin-top:12px}
+/* @@CSS_V26 — tela de entrada/perfil melhorada */
+#tut .cr.ent{max-width:500px!important;gap:14px!important;padding:22px 16px 0!important;margin:0 auto!important;background:none!important;border:0!important;border-radius:0!important;text-align:left}
+#tut .ent .top{display:grid;gap:6px;text-align:center;padding:4px 0 2px}#tut .ent .top h2{margin:0;font-size:28px;letter-spacing:-.5px;text-align:center}#tut .ent .top p{margin:0;color:var(--mu);font-size:14.5px;line-height:1.4}
+#tut .ent .card{background:var(--sf);border:1px solid var(--bd);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+#tut .ent .card>h3{margin:0;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);display:flex;gap:8px;align-items:center}
+#tut .ent .card>h3 i{font-style:normal;flex:none;width:22px;height:22px;border-radius:50%;background:var(--ac);color:var(--act);display:grid;place-items:center;font-size:12px;letter-spacing:0}
+#tut .ent .hint{margin:0;color:var(--mu);font-size:13px;line-height:1.4}
+#tut .ent .in{background:var(--bg)}
+#tut .ent .in.bad,#tut .ent .tgr.bad{border-color:#e5484d!important;box-shadow:0 0 0 3px #e5484d33}#tut .ent .tgr.bad{border:1px solid #e5484d;border-radius:14px;padding:6px}
+#tut .ent .er{color:#e5484d;font-size:12.5px;font-weight:600;margin-top:-4px}#tut .ent .er:empty{display:none}
+#tut .ent .hc{gap:6px}
+#tut .ent .more{gap:4px}#tut .ent .more details+details{border-top:1px solid var(--bd);margin-top:6px;padding-top:6px}
+#tut .ent .foot{position:sticky;bottom:0;z-index:2;margin:0 -16px;padding:18px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 72%,transparent);display:grid;gap:8px;text-align:center}
+#tut .ent .foot .btn{width:100%;min-height:50px;font-size:16px}#tut .ent .foot .btn{background:var(--tx)!important;color:var(--bg)!important;border-color:var(--tx)!important}#tut .ent .foot small{font-size:12px}
 </style>
 <script type="text/plain" class="app">
 /* @@JS_V26 — diamante sólido no menu lateral, topo limpo, página de perfil */
@@ -2612,7 +2645,7 @@ function desenha(){const r=q('#pf25');if(!r)return;const me=!quem,u=quem||S.p.us
  <hr><h5>SOBRE MIM</h5>${ed?`<textarea data-f="sobre" maxlength="190" rows="3" aria-label="Sobre mim">${esc(d.sobre||'')}</textarea>`:`<p>${esc(d.sobre||(me?'Conte algo sobre você':'—'))}</p>`}
  <h5>MEMBRO DESDE</h5><p>◆ ${d.desde?esc(data(d.desde)):'—'}${(me?S.p.mc:o.mc)?` · ⛏ ${esc(me?S.p.mc:o.mc)}`:''}</p>
  ${ed||d.song?`<div class="sp"><h5>OUVINDO SPOTIFY</h5><div class="m"><button class="cv" data-a="cv" ${ed?'':'disabled'} aria-label="Capa do álbum" ${img(d.cover)?`style="background-image:url('${img(d.cover)}')"`:''}>${img(d.cover)?'':'♪'}</button><div>${f('song','Música',60,'sg')}${f('artist','Artista',60)}${f('album','Álbum',60)}${ed?f('dur','Duração em segundos',4):''}</div></div><div class="pbar"><b></b></div><div class="tm"><span>0:00</span><span>${mmss(dur)}</span></div>${d.song?`<button class="go" data-a="sp">Ouvir no Spotify</button>`:''}</div>`:''}
- ${ed?`<h5>COR DO TEMA</h5><input type="color" data-f="cor" value="${cor(d.cor)}" aria-label="Cor do tema"><button class="lk" data-a="old">Trocar nome ou nick do jogo</button>`:''}</div></div></article>`;
+ ${ed?`<h5>COR DO TEMA</h5><input type="color" data-f="cor" value="${cor(d.cor)}" aria-label="Cor do tema"><button class="lk" data-a="old">Editar nome, tag e jogo</button>`:''}</div></div></article>`;
  tags.forEach(t=>{const g=tagCv(t);g&&r.querySelector('.bdg').append(g)});
  r.querySelectorAll('[data-f]').forEach(i=>i.oninput=()=>{meu()[i.dataset.f]=i.value;if(i.type=='color')r.querySelector('article').style.setProperty('--c',i.value)});
  r.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a=='x'){if(ed)grava();r.remove()}else if(a=='ed'){if(ed)grava();ed^=1;desenha()}else if(a=='bn')foto(700,x=>{meu().banner=x;grava();desenha()});else if(a=='cv')foto(160,x=>{meu().cover=x;grava();desenha()});else if(a=='av')foto(128,x=>{S.p.avatar=x;U[S.p.user]={...U[S.p.user],av:x};grava();desenha()});else if(a=='sp')window.open('https://open.spotify.com/search/'+encodeURIComponent((d.song||'')+' '+(d.artist||'')),'_blank','noopener');else if(a=='old'){grava();r.remove();tut()}})}

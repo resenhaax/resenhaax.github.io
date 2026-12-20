@@ -4,13 +4,11 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* anti-embutir: se outra página puser o Resenha dentro de um quadro (clickjacking), some e sai do quadro */try{if(top!==self){document.documentElement.style.display='none';top.location.replace(self.location.href)}}catch(e){document.documentElement.style.display='none'}</script>
 <title>Resenha</title>
-<meta name="claude:search" content="Resenha: chat em tempo real no estilo Discord para jogadores de Minecraft: canal Geral, presença online, calls de voz normal e por proximidade (MineHost), áudio, imagens e arquivos. Uma tag pixelada por usuário feita a partir dos emojis do aparelho, seletor com todos os emojis e criação de perfil em uma página só.">
-<meta name="app-version" content="19">
-<meta name="app-key" content="303aeae0dede26c7be825de5">
-<meta name="app-hash" content="a8503caeeccb2753fd5893226a8c2a147aaba7da374c4d71f5c31e70dea2e147">
+<meta name="claude:search" content="Resenha: chat em tempo real no estilo Discord para jogadores de Minecraft: canal Geral, presença online, calls de voz normal e por proximidade (MineHost), áudio, imagens e arquivos. Uma tag pixelada por usuário feita a partir dos emojis do aparelho e seletor com todos os emojis. Sem conta e sem senha: abre direto e só pede um nome.">
+<meta name="app-version" content="21">
+<meta name="app-key" content="1a213ff6a4be6a3729324726">
+<meta name="app-hash" content="952f72db44708af8468d93d48fb849daddec5dd45d2996cd6e70cfafc601dc9c">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<!-- @@FIREBASE — para ligar o login real: cole aqui os dados do seu projeto (Firebase Console → Configurações do projeto → Seus apps → Web). Vazio = app local, como sempre foi. Passo a passo: FIREBASE.md -->
-<script type="application/json" id="fb-config">{"apiKey":"AIzaSyBA64kFgOM-9hc3WJAvabmOtTpz6S4VIhs","authDomain":"app-servidor-25e6d.firebaseapp.com","projectId":"app-servidor-25e6d","storageBucket":"app-servidor-25e6d.firebasestorage.app","messagingSenderId":"997469554671","appId":"1:997469554671:web:421dd4778287ce69cd981a","salvarChat":false}</script>
 <script>
 /* @@VIGIA — se o app não abrir 3 vezes seguidas, limpa só o CACHE do navegador (nunca os dados da conta) e recarrega uma vez */
 (function(){try{var L=localStorage,k='mc_boot',now=Date.now(),b;try{b=JSON.parse(L.getItem(k)||'null')}catch(e){b=null}
@@ -287,7 +285,7 @@ addEventListener('DOMContentLoaded',()=>{zap(document);document.body&&mo.observe
 <!-- @@CFG -->
 <script type="application/json" id="cfg-icons">{"gear":"M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2l1.8 2.6 3.1-.7.7 3.1L20.2 9l-1.3 3 1.3 3-2.6 1.8-.7 3.1-3.1-.7L12 22l-1.8-2.6-3.1.7-.7-3.1L3.8 15l1.3-3-1.3-3 2.6-1.8.7-3.1 3.1.7z","redo":"M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5","reply":"M10 8 5 12l5 4M5 12h9a5 5 0 0 1 5 5v1","min":"M6 9l6 6 6-6","radar":"M12 12m-1 0a1 1 0 1 0 2 0 1 1 0 1 0-2 0M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 19.1a10 10 0 0 1 0-14.2M19.1 4.9a10 10 0 0 1 0 14.2","sun":"M12 3v2M12 19v2M5 5l1.4 1.4M17.6 17.6 19 19M3 12h2M19 12h2M5 19l1.4-1.4M17.6 6.4 19 5M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z","moon":"M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z","arR":"M4 12h14M13 6l6 6-6 6","arU":"M12 20V5M6 11l6-6 6 6","plug":"M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0zM12 17v5","bot":"M5 9h14v10H5zM12 5v4M9 13v1M15 13v1M9 17h6","cube":"M12 2 21 7v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10","cup":"M4 8h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h2a2 2 0 0 1 0 4h-2M8 2v3M12 2v3","clock":"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2","leaf":"M5 19c0-9 6-14 15-14 0 9-5 15-14 15M5 19l7-7","food":"M4 11h16a8 8 0 0 1-16 0zM8 7c0-2 2-2 2-4M13 7c0-2 2-2 2-4","ball":"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18","car":"M3 16v-4l2-5h14l2 5v4zM3 16v2h3v-2M18 16v2h3v-2M7 13v.01M17 13v.01","bulb":"M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c1 1 1 2 1 3h6c0-1 0-2 1-3A6 6 0 0 0 12 3z","sym":"M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z","flag":"M5 21V4M5 4h11l-2 4 2 4H5","search":"M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4","phone":"M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z","dots":"M12 5v.01M12 12v.01M12 19v.01","plus":"M12 5v14M5 12h14","mic":"M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM19 10v2a7 7 0 0 1-14 0v-2M12 19v3","mute":"M1 1l22 22M9 9v3a3 3 0 0 0 5.1 2.1M15 9.3V5a3 3 0 0 0-5.9-.8M17 16.9A7 7 0 0 1 5 12v-2M12 19v3","send":"M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z","stop":"M6 6h12v12H6z","x":"M18 6L6 18M6 6l12 12","reply":"M9 14L4 9l5-5M4 9h10a6 6 0 0 1 6 6v3","copy":"M9 9h11v11H9zM5 15H4V4h11v1","users":"M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8","theme":"M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z","user":"M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z","trash":"M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6","image":"M3 3h18v18H3zM8.5 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM21 15l-5-5L5 21","file":"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6","hash":"M4 9h16M4 15h16M10 3L8 21M16 3l-2 18","rules":"M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z","smile":"M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01","video":"M23 7l-7 5 7 5zM1 5h15v14H1z","screen":"M2 3h20v14H2zM8 21h8M12 17v4","sliders":"M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"}</script>
 <script type="application/json" id="cfg-menus">{"header":[{"id":"call","icon":"phone","label":"Ligar"},{"id":"prox","icon":"radar","label":"Proximidade"},{"id":"more","icon":"dots","label":"Mais"}],
-"more":[{"id":"profile","icon":"user","label":"Editar perfil"},{"id":"settings","icon":"gear","label":"Configurações"},{"id":"members","icon":"users","label":"Membros"},{"id":"rules","icon":"rules","label":"Regras"},{"id":"redo","icon":"redo","label":"Refazer cadastro"},{"id":"clear","icon":"trash","label":"Limpar neste aparelho"}],
+"more":[{"id":"profile","icon":"user","label":"Editar perfil"},{"id":"settings","icon":"gear","label":"Configurações"},{"id":"members","icon":"users","label":"Membros"},{"id":"rules","icon":"rules","label":"Regras"},{"id":"redo","icon":"redo","label":"Trocar de nome"},{"id":"clear","icon":"trash","label":"Limpar neste aparelho"}],
 "attach":[{"id":"img","icon":"image","label":"Imagem","accept":"image/*"},{"id":"file","icon":"file","label":"Arquivo","accept":"*/*"}],
 "react":["👍","❤️","😂","😮","😢","🔥"]}</script>
 <script type="application/json" id="cfg-tutorial">[
@@ -1039,28 +1037,19 @@ new MutationObserver(r=>r.forEach(x=>x.addedNodes.forEach(n=>{if(n.classList&&n.
 /* @@JS_V7 — página única de criação, toasts próprios */
 function toast(t){document.querySelectorAll('.tst').forEach(x=>x.remove());const bad=/inválid|não |indispon|digite|informe|escolha|uso|acima|silenci|bloque|máximo|precisa/i.test(t),e=document.createElement('div');e.className='tst'+(bad?' bad':'');e.innerHTML=`<span class="tsi">${bad?'!':'✓'}</span><span>${esc(t)}</span>`;document.body.append(e);setTimeout(()=>{e.classList.add('out');setTimeout(()=>e.remove(),220)},2600)}
 const slug=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,'_').replace(/[^a-z0-9_.]/g,'').slice(0,20);
-function tut(){const P=S.p||{},d={theme:document.documentElement.dataset.theme||'light',btn:'lado',teste:'0',...P,nome:P.nome||'',user:P.user||'',mcB:P.mcB??(P.edition=='Bedrock'?P.mc||'':''),mcJ:P.mcJ??(P.edition=='Java'?P.mc||'':''),tags:(Array.isArray(P.tags)?P.tags:[]).slice(0,1)},T=$('#tut');let manual=!!P.user;T.hidden=false;T.style.zIndex='2147483000';T.style.pointerEvents='auto';document.querySelectorAll('.page,.menu,#sheet').forEach(x=>{if(x.id=='sheet')x.hidden=true;else x.remove()});
-T.innerHTML=`<div class="cr"><div class="hd"><button class="avb" id="avb"><img class="pv" id="pv"><span class="avc">${ic('image',18)}</span></button><div class="hc"><h2>${P.user?'Editar perfil':'Criar perfil'}</h2>
-<label class="fl"><span>Nome</span><input class="in" id="fn" maxlength="24" placeholder="Como te chamam"></label>
-<label class="fl"><span>Usuário</span><div class="in at"><b>@</b><input id="fu" maxlength="20" placeholder="gerado pelo nome"></div></label></div></div>
-<div class="two"><label class="fl"><span>${ic('cube',14)} Bedrock</span><input class="in" id="fb" maxlength="16" placeholder="Nick"></label><label class="fl"><span>${ic('cup',14)} Java</span><input class="in" id="fj" maxlength="16" placeholder="Nick"></label></div>
-<div class="fl"><span>Sua tag</span><div class="prv" id="prv"></div><div class="tgr" id="tgr"></div></div>
-<details class="fl"><summary>Aparência e preferências</summary><div id="fs"></div></details>
-<details class="fl"><summary>Regras do chat</summary><div id="fr"></div></details>
-<button class="btn pr big" id="go">${P.user?'Salvar':'Entrar no Resenha'}</button><small class="mu" style="text-align:center">Ao entrar você concorda com as regras.</small></div>`;
-const pv=$('#pv'),fn=$('#fn'),fu=$('#fu'),setAv=()=>pv.src=d.avatar||defAv(d.user||d.nome||'?');
-const prv=()=>{const p=$('#prv');p.innerHTML=`<img class="av" src="${pv.src}"><div><div class="nm"><span>@${esc(d.user||'usuario')}</span></div><span class="mu">Olá, pessoal! 👋</span></div>`;const g=d.tags[0]&&tagCv(d.tags[0]);g&&p.querySelector('.nm').append(g)};
-fn.value=d.nome;fu.value=d.user;$('#fb').value=d.mcB;$('#fj').value=d.mcJ;setAv();
-fn.oninput=()=>{d.nome=fn.value;if(!manual){fu.value=d.user=slug(fn.value)}if(!d.avatar)setAv();prv()};
-fu.oninput=()=>{manual=!!fu.value;fu.value=d.user=fu.value.toLowerCase().replace(/[^a-z0-9_.]/g,'');prv()};
-$('#fb').oninput=e=>d.mcB=e.target.value.trim();$('#fj').oninput=e=>d.mcJ=e.target.value.trim();
-$('#avb').onclick=()=>{const x=$('#fi');x.accept='image/*';x.value='';x.onchange=e=>{const f=e.target.files[0];if(!f)return;const ok=u=>{d.avatar=u;setAv();prv()};const fb=()=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,128/Math.max(im.width,im.height));c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.7))};im.onerror=()=>toast('Imagem inválida');im.src=r.result};r.readAsDataURL(f)};try{let done=0;avMake(f,u=>{done=1;ok(u)});setTimeout(()=>{if(!done)fb()},1500)}catch(e){fb()}};if(x.showPicker)try{x.showPicker()}catch(e){x.click()}else x.click()};
-CFG.tags.forEach(t=>{const b=document.createElement('button');b.className='tgb'+(d.tags[0]==t.id?' on':'');b.append(tagCv(t.id),t.nome);b.onclick=()=>{d.tags=[t.id];$('#tgr').querySelectorAll('.tgb').forEach(x=>x.classList.toggle('on',x==b));prv()};$('#tgr').append(b)});
-$('#fs').append(field({type:'settings'},d));$('#fr').append(rulesNode());prv();
-$('#go').onclick=async()=>{if(!d.nome.trim())return toast('Digite seu nome');if(!/^[a-z0-9_.]{2,20}$/.test(d.user))return toast('Digite um @ com 2 a 20 letras');if(!d.mcB&&!d.mcJ)return toast('Informe pelo menos um nick do jogo');if(!d.tags.length)return toast('Escolha uma tag');
-if(d.user!==P.user){const pe=(RM&&RM.peers?RM.peers():PEERS)||[];if(pe.some(q=>!q.isMe&&q.presence&&q.presence.u==d.user&&!(uid&&q.presence.uid===uid)))return toast('Esse @ já está em uso por alguém online')}
-const g=$('#go');g.disabled=true;const tmo=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);try{await tmo(NET,2500);const r=await tmo(window.claimAccount(d.user,d.nome,P),4000);if(r){g.disabled=false;return toast(r)}}catch(e){}g.disabled=false;
-const edit=!!P.user;S.p={...d,mc:d.mcB||d.mcJ,edition:d.mcB?'Bedrock':'Java',avatar:d.avatar||defAv(d.user)};save();T.hidden=true;theme(S.p.theme);if(edit){U[S.p.user]={...(U[S.p.user]||{}),av:S.p.avatar,tags:S.p.tags,mc:S.p.mc,ed:S.p.edition};try{window._sync()}catch(e){console.warn('sync perfil',e)}T.hidden=true;try{header()}catch(e){}document.querySelectorAll('img.av[data-u]').forEach(i=>i.src=av(i.dataset.u));const ot=(P.tags||[])[0]||'',nt=(S.p.tags||[])[0]||'';localStorage.setItem('tag_last',nt);if(nt&&ot!==nt)send({type:'text',x:'\u2063TAG:'+nt});toast('Perfil atualizado')}else start()}}
+function tut(){const P=S.p||{},edit=!!P.user,T=$('#tut');T.hidden=false;T.style.zIndex='2147483000';T.style.pointerEvents='auto';document.querySelectorAll('.page,.menu,#sheet').forEach(x=>{if(x.id=='sheet')x.hidden=true;else x.remove()});
+T.innerHTML=`<div class="cr"><h2>${edit?'Editar perfil':'Resenha'}</h2>
+<label class="fl"><span>Seu nome</span><input class="in" id="fn" maxlength="24" placeholder="Como te chamam" autocomplete="off" autocapitalize="words"></label>
+${edit?`<div class="two"><label class="fl"><span>${ic('cube',14)} Bedrock</span><input class="in" id="fb" maxlength="16" placeholder="Nick (opcional)"></label><label class="fl"><span>${ic('cup',14)} Java</span><input class="in" id="fj" maxlength="16" placeholder="Nick (opcional)"></label></div>`:''}
+<button class="btn pr big" id="go">${edit?'Salvar':'Entrar'}</button></div>`;
+const fn=$('#fn'),mcB0=P.mcB??(P.edition=='Bedrock'?P.mc||'':''),mcJ0=P.mcJ??(P.edition=='Java'?P.mc||'':'');
+fn.value=P.nome||'';if(edit){$('#fb').value=mcB0;$('#fj').value=mcJ0}
+fn.onkeydown=e=>{if(e.key=='Enter')$('#go').click()};setTimeout(()=>{try{fn.focus()}catch(e){}},60);
+$('#go').onclick=()=>{const nome=fn.value.trim();if(!nome)return toast('Digite seu nome');
+let user=(edit&&slug(nome)==slug(P.nome||''))?P.user:slug(nome);if(user.length<2)user=(user||'user')+Math.random().toString(36).slice(2,6);
+if(user!==P.user){const pe=(RM&&RM.peers?RM.peers():PEERS)||[];if(pe.some(q=>!q.isMe&&q.presence&&q.presence.u==user&&!(uid&&q.presence.uid===uid)))return toast('Esse nome já está em uso por alguém online')}
+const mcB=edit?$('#fb').value.trim():mcB0,mcJ=edit?$('#fj').value.trim():mcJ0;
+S.p={theme:document.documentElement.dataset.theme||'light',btn:'lado',teste:'0',...P,nome,user,mcB,mcJ,mc:mcB||mcJ,edition:mcB?'Bedrock':(mcJ?'Java':(P.edition||'Java')),tags:(Array.isArray(P.tags)&&P.tags.length)?P.tags:['player'],avatar:P.avatar||defAv(user)};save();T.hidden=true;theme(S.p.theme);if(edit){U[S.p.user]={...(U[S.p.user]||{}),av:S.p.avatar,tags:S.p.tags,mc:S.p.mc,ed:S.p.edition};try{window._sync()}catch(e){console.warn('sync perfil',e)}T.hidden=true;try{header()}catch(e){}document.querySelectorAll('img.av[data-u]').forEach(i=>i.src=av(i.dataset.u));const ot=(P.tags||[])[0]||'',nt=(S.p.tags||[])[0]||'';localStorage.setItem('tag_last',nt);if(nt&&ot!==nt)send({type:'text',x:'\u2063TAG:'+nt});toast('Perfil atualizado')}else start()}}
 /* @@JS_V8 — tags nítidas com partículas únicas, call minimizável, PC, gravação, links */
 function logo(n=22){return `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-label="Resenha"><rect x="9" y="2.5" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5M8.5 21.5h7"/></svg>`}
 var EMC={},PFX;
@@ -1208,10 +1197,10 @@ rings=()=>{};
 function config(){if(window.openSettings)return openSettings();const[p,box]=page('Configurações');const sec=t=>box.append(E('h4',0,t));
 const row=(t,s,fn,on)=>{const b=E('button','op',`<span>${t}<small>${s}</small></span>${on==null?'<span>›</span>':`<span class="sw${on?' on':''}"></span>`}`);b.onclick=fn;box.append(b)};
 const tg=fn=>()=>{fn();save();p.remove();config()},act=id=>()=>{p.remove();moreAct({id})};
-sec('Aplicativo');row('Atualizar agora','Versão '+(window.V10?V10.ver:'')+' · busca e reinicia já novo',()=>{p.remove();window.V10&&V10.update(true)});row('Volume do som','Agora: '+(window.V10?V10.volName():'Médio')+' · toque para trocar (mínimo, médio, máximo)',tg(()=>{window.V10&&V10.volNext()}));row('Registro de erros',(window.RA?RA.count():0)+' guardado(s) nesta sessão · toque para ver e copiar',()=>{p.remove();sheet('Registro de erros',window.RA?RA.logView():document.createElement('div'))});sec('Segurança');row('Filtro inteligente','Esconde xingamentos, racismo e bullying neste aparelho',tg(()=>{S.p.filtro=S.p.filtro=='0'?'1':'0';draw()}),S.p.filtro!='0');
+sec('Aplicativo');row('Atualizar agora','Versão '+(window.V10?V10.ver:'')+' · busca e reinicia já novo',()=>{p.remove();window.V10&&V10.update(true)});row('Volume do som','Agora: '+(window.V10?V10.volName():'Médio')+' · toque para trocar (mínimo, médio, máximo)',tg(()=>{window.V10&&V10.volNext()}));sec('Segurança');row('Filtro inteligente','Esconde xingamentos, racismo e bullying neste aparelho',tg(()=>{S.p.filtro=S.p.filtro=='0'?'1':'0';draw()}),S.p.filtro!='0');
 row('Filtrar mensagens','Fotos, áudios, arquivos e links',()=>{p.remove();filtrar()});sec('Aparência e envio');row('Tema escuro','Cores do aplicativo',tg(()=>{S.p.theme=S.p.theme=='dark'?'light':'dark';theme(S.p.theme)}),S.p.theme=='dark');row('Botão de enviar acima','Fica acima da caixa de texto',tg(()=>{S.p.btn=S.p.btn=='acima'?'lado':'acima';ui()}),S.p.btn=='acima');row('Mais opções','Outros ajustes do app',act('settings'));
 if(window.ResenhaApp&&window.mcBtnSet){sec('Minecraft');row('Botão do Minecraft','Atalho flutuante e botão na notificação. Escondido por padrão',tg(()=>window.mcBtnSet(!window.mcBtnOn())),window.mcBtnOn())}sec('Conta e servidor');row('Seu ID',localStorage.getItem('mc_id')||'',()=>navigator.clipboard?.writeText(localStorage.getItem('mc_id')).then(()=>toast('ID copiado')));row('Editar perfil','Foto, nome e tag',act('profile'));row('Membros','Quem faz parte',act('members'));row('Regras','Regras do servidor',act('rules'));
-sec('Dados');row('Refazer cadastro','Começar o perfil de novo',()=>ask('Refazer o cadastro?',act('redo')));row('Limpar mensagens','Só neste aparelho',()=>{p.remove();ask('Apagar as mensagens deste aparelho?',()=>moreAct({id:'clear'}))})}
+sec('Dados');row('Trocar de nome','Entrar de novo com outro nome',()=>ask('Trocar de nome? O perfil deste aparelho será apagado.',act('redo')));row('Limpar mensagens','Só neste aparelho',()=>{p.remove();ask('Apagar as mensagens deste aparelho?',()=>moreAct({id:'clear'}))})}
 /* GIFs (KLIPY) */
 function gifs(){const[p,box]=page('GIFs');let k=localStorage.getItem('klipy');const i=E('input','op'),g=E('div','gd');box.append(i,g);
 if(!k){i.placeholder='Cole sua chave grátis da KLIPY (klipy.com/developers) e aperte Enter';i.onkeydown=e=>{if(e.key=='Enter'&&i.value.trim()){localStorage.setItem('klipy',i.value.trim());p.remove();gifs()}};return}
@@ -1245,7 +1234,7 @@ const list=[...by.values()],me=list.find(p=>p.isMe);
 if(me&&list.some(p=>!p.isMe&&p.presence?.pid&&p.presence.u==S.p.user&&!sameAcc(p.presence,me.presence)&&((p.presence.t||0)<(me.presence?.t||0)||((p.presence.t||0)==(me.presence?.t||0)&&p.presence.pid<ID)))){S.p.user=S.p.user.slice(0,15)+'_'+ID.slice(0,4);toast('Esse @ já estava em uso. Agora você é @'+S.p.user);sync()}
 peers0({...c,peers:list});side();
 for(const p of list){const q=p.presence;if(!p.isMe&&q?.pid&&q.pid!=ID&&okU(q.u))apply(q.pid,q.u,(Array.isArray(q.tags)?q.tags:[]).filter(t=>CFG.tags.some(x=>x.id==t)).slice(0,1))}};
-const more0=moreAct;moreAct=async i=>{if(i.id!='redo')return more0(i);S.p=null;localStorage.removeItem('mc_p');clearTimeout(st);S.U=U;try{localStorage.setItem('mc2',await zip({...S,m:S.m.filter(m=>!m.bot)}));location.reload()}catch(e){toast('Não consegui refazer o cadastro')}};
+const more0=moreAct;moreAct=async i=>{if(i.id!='redo')return more0(i);S.p=null;localStorage.removeItem('mc_p');clearTimeout(st);S.U=U;try{localStorage.setItem('mc2',await zip({...S,m:S.m.filter(m=>!m.bot)}));location.reload()}catch(e){toast('Não consegui trocar de nome')}};
 const tut0=tut;tut=(...a)=>{if(!S.p){try{const b=JSON.parse(localStorage.getItem('mc_p'));if(b&&okU(b.user)){S.p=b;theme(b.theme);return start()}}catch(e){}}return tut0(...a)};
 })();
 </script>
@@ -2025,12 +2014,23 @@ const meta=n=>(q('meta[name="'+n+'"]')||{}).content||'';
 const VER=+meta('app-version')||0,KEY=meta('app-key');
 const SITE='https://resenhaax.github.io/app/',APK='https://github.com/resenhaax/resenhaax.github.io/releases/latest/download/Resenha.apk';
 const V10=window.V10={ver:VER,hash:'',bk:'',bad:0,newer:0,latest:null};
+V10.orig='';
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 const sha=async t=>hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)));
 const norm=t=>t.replace(/\r\n/g,'\n').replace(/(<meta name="app-hash" content=")[0-9a-f]*(")/,'$1$2');
 const T=(m)=>{try{toast(m)}catch(e){}};
 const inApp=()=>!!window.ResenhaApp;
+/* ---------- ORIGEM: só o site oficial e o APK entram na sala ----------
+   'site' = https://resenhaax.github.io  |  'app' = APK  |  'host' = guia do MineHost em 127.0.0.1 (?prox=&k=, sem usuário)
+   'x'    = localhost, arquivo salvo, outro domínio, fork. Esse é barrado e também não vê nem fala com ninguém. */
+const OFICIAL=['resenhaax.github.io'];
+const ORIG=(()=>{try{
+ if(location.protocol=='https:'&&OFICIAL.includes(location.hostname))return'site';
+ if(location.hostname=='appassets.androidplatform.net'&&inApp())return'app';
+ if(['127.0.0.1','localhost'].includes(location.hostname)&&/[?&]prox=/.test(location.search)&&/[?&]k=/.test(location.search))return'host';
+}catch(e){}return'x'})();
 const base=()=>inApp()?SITE:location.origin+location.pathname;
+V10.orig=ORIG;
 
 /* limpa o ?_u= que o reinício deixa na barra (mantém o resto: ?prox=, #sala) */
 try{const u=new URL(location.href);if(u.searchParams.has('_u')){u.searchParams.delete('_u');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}
@@ -2050,12 +2050,14 @@ async function measure(){
  }catch(e){}
 }
 /* ---------- 2) versão + assinatura na presença; compara com os outros ---------- */
-const state=p=>{if(!p||!p.v)return'old';if(p.v>VER)return'newer';if(p.v<VER)return'old';return(V10.bk&&p.bk&&p.bk!==V10.bk)?'bad':'ok'};
+const origOk=p=>p.o=='site'||p.o=='app'||(p.o=='host'&&!p.u);
+const state=p=>{if(!p||!p.v)return'old';if(p.v>VER)return'newer';if(p.v<VER)return'old';if(!origOk(p))return'bad';return(V10.bk&&p.bk&&p.bk!==V10.bk)?'bad':'ok'};
 V10.rejects=pid=>{try{const p=RM.peers().find(x=>x.peer==pid);return !!p&&!p.isMe&&p.presence&&(s=>s=='old'||s=='bad')(state(p.presence))}catch(e){return false}};
-function announce(){try{RM&&RM.presence(V10.bk?{v:VER,bk:V10.bk}:{v:VER})}catch(e){}}
+function announce(){try{RM&&RM.presence(V10.bk?{v:VER,bk:V10.bk,o:ORIG}:{v:VER,o:ORIG})}catch(e){}}
 let hooked=0;
 setInterval(()=>{
  if(typeof RM=='undefined'||!RM||!RM.onPeers)return;
+ if(ORIG=='x'&&!hooked){hooked=1;try{block('Este endereço não é o do Resenha. Abra pelo site oficial: https://resenhaax.github.io/app/')}catch(e){}return}
  if(!hooked){hooked=1;announce();
   RM.onPeers(()=>{try{
    let mx=0;(RM.peers()||[]).forEach(p=>{if(!p.isMe&&p.presence&&p.presence.v>mx)mx=p.presence.v});
@@ -2353,365 +2355,10 @@ Promise.resolve(NET).then(()=>{try{RM&&RM.on&&RM.on('meme',e=>{if(e.isMe||MEMEOF
 })();
 </script>
 <script type="text/plain" class="app">
-/* @@JS_V13 — v13: login real (Firebase), conta na nuvem, perfil que não quebra ao atualizar
-   - Sem configuração do Firebase (bloco #fb-config vazio) NADA muda: o app roda 100% local como antes.
-   - Com configuração: login por e-mail/senha; o app liga a camada de nuvem que já existia (DB + uid):
-     @ único por conta, restauração do perfil em outro aparelho, banimentos. O histórico do chat só vai
-     para a nuvem se "salvarChat" for true no #fb-config.
-   - Além da nuvem: migração do perfil (campos novos recebem valor padrão) e gravação de tudo ANTES de reiniciar
-     para atualizar. */
+/* @@JS_V13 — sem login e sem cadastro: o app abre direto, só com o nome. Tudo fica neste aparelho. */
 (()=>{
-const LSg=k=>{try{return localStorage.getItem(k)}catch(e){return null}},LSs=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}};
-const sleep=ms=>new Promise(r=>setTimeout(r,ms)),tmo=(p,ms)=>Promise.race([Promise.resolve(p),sleep(ms).then(()=>null)]);
-const qs=new URLSearchParams(location.search),HOSTQ=['127.0.0.1','localhost'].includes(location.hostname)&&!!(qs.get('prox')&&qs.get('k'));
-const SV=13;
-/*@@AUTH_CORE_BEGIN*/
-/* ============================================================================
-   Resenha — núcleo de login e erros (FONTE ÚNICA)
-   Este arquivo é injetado por `node tools/sync-auth.js` no app (docs/app/index.html)
-   e na landing (docs/index.html), entre os marcadores AUTH_CORE_BEGIN e AUTH_CORE_END.
-   NÃO edite o trecho dentro dos HTMLs: edite aqui e rode o script.
-   Tudo em português simples. Nenhum erro passa em silêncio: vai para a tela e para o "Registro de erros".
-   ============================================================================ */
-const RA=(()=>{
-const D=document;
-const LSg=k=>{try{return localStorage.getItem(k)}catch(e){return null}},LSs=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}};
-const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const VER=()=>{const m=D.querySelector('meta[name="app-version"]');return m?m.content:''};
-
-/* ---------- ícones (SVG) ---------- */
-const IC={mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
- eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',eyeoff:'<path d="M3 3l18 18"/><path d="M10.6 6.1A10 10 0 0 1 12 6c6 0 10 6 10 6a17 17 0 0 1-3.2 3.9M6.6 6.7C3.7 8.5 2 12 2 12s4 7 10 7c1.6 0 3-.4 4.2-1"/>',
- cloud:'<path d="M7 18a4 4 0 0 1-.5-8 6 6 0 0 1 11.5 1.5A3.5 3.5 0 0 1 17.5 18z"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
- shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/>',phone:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
- tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
- alert:'<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>',check:'<path d="m5 12 5 5 9-10"/>',key:'<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M16 7l3 3"/>',
- chat:'<path d="M4 5h16v11H9l-5 4z"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5M16 5a3.5 3.5 0 0 1 0 7M18 14.5c2.5.6 4 2.2 4 5.5"/>',
- copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>',refresh:'<path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v4.5h-4.5"/>',
- out:'<path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M16 8l4 4-4 4M20 12H9"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>'};
-const icon=(n,s)=>'<svg class="lg-i" width="'+(s||20)+'" height="'+(s||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(IC[n]||'')+'</svg>';
-
-/* ---------- 1. tradução dos erros: [título, o que houve, o que fazer] ---------- */
-const BADKEY=['Configuração inválida','A chave do Firebase (apiKey) está errada.','Quem administra o site deve conferir o bloco #fb-config (FIREBASE.md, passo 7).'];
-const BADCRED=['E-mail ou senha incorretos','Não encontramos uma conta com esse e-mail e essa senha.','Confira os dois campos. Se esqueceu a senha, toque em “Esqueci a senha”. Se ainda não tem conta, vá em “Criar conta”.'];
-const BADLINK=['Link de retorno inválido','O Firebase recusou o endereço de retorno do e-mail.','Quem administra deve conferir os domínios autorizados no Firebase (Authentication → Configurações).'];
-const BADCODE=['Link vencido ou já usado','O link do e-mail não vale mais.','Peça um novo e-mail e use o link mais recente.'];
-const TXT={
-'auth/invalid-email':['E-mail inválido','O endereço digitado não parece um e-mail.','Confira se tem @ e o final (.com). Exemplo: voce@exemplo.com'],
-'auth/missing-email':['Falta o e-mail','Você não digitou o e-mail.','Digite o e-mail e tente de novo.'],
-'auth/missing-password':['Falta a senha','Você não digitou a senha.','Digite a senha e tente de novo.'],
-'auth/user-not-found':['Conta não encontrada','Não existe conta com esse e-mail.','Confira o e-mail ou toque em “Criar conta”.'],
-'auth/wrong-password':['Senha incorreta','A senha não confere.','Tente de novo ou toque em “Esqueci a senha”.'],
-'auth/invalid-credential':BADCRED,'auth/invalid-login-credentials':BADCRED,'auth/invalid-password':BADCRED,
-'auth/email-already-in-use':['E-mail já cadastrado','Já existe uma conta com esse e-mail.','Toque em “Entrar”. Se esqueceu a senha, use “Esqueci a senha”.'],
-'auth/weak-password':['Senha fraca','A senha precisa ter pelo menos 6 caracteres.','Use letras, números e um símbolo.'],
-'auth/user-disabled':['Conta desativada','Esta conta foi desativada.','Fale com quem administra o Resenha.'],
-'auth/requires-recent-login':['Entre de novo','Por segurança, essa ação pede um login recente.','Saia da conta, entre de novo e repita a ação.'],
-'auth/unauthorized-domain':['Endereço não autorizado','Este endereço do site não está autorizado no Firebase.','Quem administra deve adicionar este domínio em Authentication → Configurações → Domínios autorizados.'],
-'auth/network-request-failed':['Sem conexão','Não consegui falar com o servidor.','Confira a internet (e se algum bloqueador ou VPN está ativo) e tente de novo.'],
-'auth/too-many-requests':['Muitas tentativas','O Firebase bloqueou por um tempo, por excesso de tentativas.','Espere alguns minutos e tente de novo. Se esqueceu a senha, use “Esqueci a senha”.'],
-'auth/operation-not-allowed':['Login por e-mail desligado','O login por e-mail e senha não está ligado no Firebase.','Quem administra deve ligar em Authentication → Método de login → E-mail/senha.'],
-'auth/admin-restricted-operation':['Cadastro desativado','Neste momento não é possível criar contas novas.','Tente mais tarde ou fale com quem administra.'],
-'auth/invalid-api-key':BADKEY,'auth/api-key-not-valid.-please-pass-a-valid-api-key.':BADKEY,'auth/invalid-app-credential':BADKEY,
-'auth/user-token-expired':['Sessão expirada','Sua sessão acabou.','Entre de novo.'],'auth/invalid-user-token':['Sessão inválida','Sua sessão não vale mais.','Entre de novo.'],
-'auth/internal-error':['Erro interno do Firebase','O Firebase falhou ao processar o pedido.','Tente de novo em instantes.'],
-'auth/quota-exceeded':['Limite do Firebase atingido','O limite de uso (ou de e-mails) do dia foi atingido.','Tente de novo mais tarde.'],
-'auth/web-storage-unsupported':['Navegador sem armazenamento','O navegador está bloqueando o armazenamento que o login precisa.','Saia do modo privado ou libere cookies e dados do site.'],
-'auth/captcha-check-failed':['Verificação falhou','A verificação de segurança não passou.','Recarregue a página e tente de novo.'],
-'auth/unauthorized-continue-uri':BADLINK,'auth/invalid-continue-uri':BADLINK,'auth/missing-continue-uri':BADLINK,
-'auth/expired-action-code':BADCODE,'auth/invalid-action-code':BADCODE,
-'auth/app-deleted':['Firebase encerrado','A conexão com o Firebase foi encerrada.','Recarregue a página.'],
-'permission-denied':['Sem permissão no banco','O Firebase recusou ler ou gravar seus dados (permissão).','Saia e entre de novo. Se continuar, quem administra deve publicar as regras do Firestore (firebase/firestore.rules).'],
-'unavailable':['Banco indisponível','Não consegui falar com o banco de dados agora.','Confira a internet e tente de novo em instantes.'],
-'resource-exhausted':['Limite de uso atingido','A cota gratuita do Firebase acabou por hoje.','Tente de novo amanhã ou avise quem administra.'],
-'deadline-exceeded':['Demorou demais','O banco de dados não respondeu a tempo.','Confira a internet e tente de novo.'],
-'unauthenticated':['Você não está logado','O banco de dados não reconheceu seu login.','Saia e entre de novo.'],
-'failed-precondition':['Banco não preparado','O banco de dados recusou o pedido (falta algum ajuste no Firebase).','Avise quem administra e copie o erro abaixo.'],
-'not-found':['Não encontrado','O Firebase não achou o que foi pedido.','Recarregue a página. Se continuar, copie o erro e avise quem administra.'],
-'already-exists':['Já existe','Esse item já existe.','Escolha outro nome (por exemplo, outro @).'],
-'aborted':['Operação interrompida','O banco cancelou a operação por conflito.','Tente de novo.'],'cancelled':['Operação cancelada','A operação foi cancelada.','Tente de novo.'],
-'internal':['Erro interno do banco','O banco de dados falhou.','Tente de novo em instantes.'],'invalid-argument':['Dado inválido','O banco recusou um dado enviado.','Copie o erro abaixo e avise quem administra.'],
-'app/timeout':['Demorou demais para carregar','O Firebase não respondeu a tempo.','Confira a internet e toque em “Tentar de novo”.'],
-'sdk/load-failed':['Não consegui carregar o Firebase','Os arquivos do Firebase (do Google) não carregaram.','Confira a internet. Bloqueador de anúncios, VPN ou DNS filtrado podem impedir. Toque em “Tentar de novo”.'],
-'config/empty':['Firebase não configurado','O bloco #fb-config está vazio. Sem ele não existe login, e o Resenha exige login.','Quem administra o site deve colar a configuração do Firebase (FIREBASE.md, passo 7).'],
-'config/invalid-json':['Configuração do Firebase inválida','O bloco #fb-config não é um JSON válido.','Use aspas duplas em tudo e sem vírgula sobrando (FIREBASE.md, passo 7).'],
-'config/incomplete':['Configuração do Firebase incompleta','Faltam campos no bloco #fb-config.','Cole o firebaseConfig completo (apiKey, authDomain, projectId, appId). FIREBASE.md, passo 7.'],
-'config/file':['Abra pelo endereço do site','O app não funciona aberto como arquivo (file://).','Abra pelo endereço do site: https://resenhaax.github.io/app/'],
-'app/not-verified':['E-mail ainda não confirmado','Ainda não consta como confirmado.','Abra o link que enviamos (veja também o spam) e toque de novo em “Já confirmei”.'],
-'app/passwords-differ':['Senhas diferentes','As duas senhas não são iguais.','Digite a mesma senha nos dois campos.'],
-'app/js-error':['Erro no aplicativo','Aconteceu um erro inesperado no app.','Se travar, recarregue a página. Copie o erro e avise quem administra.']};
-const NETWORKY=new Set(['auth/network-request-failed','unavailable','app/timeout','sdk/load-failed','deadline-exceeded','auth/internal-error','auth/web-storage-unsupported']);
-
-function norm(e,ctx){
- let code='',msg='',name='',stack='';
- if(e&&typeof e=='object'){code=String(e.code||'');msg=String(e.message||e.msg||'');name=String(e.name||'');stack=String(e.stack||'')}
- else if(e!=null){msg=String(e)}
- code=code.replace(/^firestore\//,'');
- if(!code&&(/TypeError/.test(name)&&/fetch|network|load failed/i.test(msg)))code='auth/network-request-failed';
- const known=TXT[code];
- const t=known||['Algo deu errado','Não reconheci este erro'+(code?' (código: '+code+')':'')+'.','Toque em “Copiar erro” e envie para quem administra o Resenha.'];
- const clip=String(stack).split('\n').slice(0,4).join('\n');
- return {at:new Date().toISOString(),ctx:ctx||'',code:code||'(sem código)',raw:msg,title:t[0],msg:t[1],todo:t[2],known:!!known,stack:/^(Error|TypeError|ReferenceError)/.test(clip)||e instanceof Error?clip:''}}
-const fmt=r=>['Resenha'+(VER()?' v'+VER():'')+' · '+r.at,'Onde: '+(r.ctx||'-'),'Código: '+r.code,'Mensagem: '+(r.raw||'-'),'Resumo: '+r.title+' — '+r.msg,r.stack?'Pilha:\n'+r.stack:'','Página: '+location.origin+location.pathname,'Navegador: '+navigator.userAgent].filter(Boolean).join('\n');
-
-/* ---------- 2. registro (últimos 20, só em memória) ---------- */
-const LOG=[],MAXLOG=20,LIS=[];
-const recent={};
-function record(r){LOG.unshift(r);if(LOG.length>MAXLOG)LOG.length=MAXLOG;LIS.forEach(f=>{try{f(LOG)}catch(e){}})}
-function report(e,ctx,opt){
- opt=opt||{};
- /* o mesmo erro passando por várias camadas (Firestore → app → tela) entra uma vez só */
- if(e&&typeof e=='object'&&e.__ra)return e.__ra;
- const r=norm(e,ctx);record(r);if(e&&typeof e=='object'){try{Object.defineProperty(e,'__ra',{value:r,enumerable:false})}catch(x){}}
- try{console.warn('[Resenha]',ctx||'',r.code,r.raw)}catch(x){}
- if(opt.banner!==false){const k=r.code+'|'+String(ctx||'').split(' ')[0],now=Date.now();
-  if(!recent[k]||now-recent[k]>30000){recent[k]=now;banner(r)}}
- return r}
-async function copyText(t){
- try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(t);return true}}catch(e){}
- try{const a=D.createElement('textarea');a.value=t;a.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';D.body.append(a);a.select();const ok=D.execCommand('copy');a.remove();return !!ok}catch(e){return false}}
-
-/* ---------- 3. visual ---------- */
-(function(){if(D.getElementById('ra-css'))return;const s=D.createElement('style');s.id='ra-css';s.textContent=`
-.lg-i{flex:none}.ra-root,.ra-root *,.ra-banner,.ra-banner *,.ra-log,.ra-log *{box-sizing:border-box}
-.lg-card{background:var(--sf,#1b1f2a);border:1px solid var(--bd,#2c3140);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);text-align:left;color:var(--tx,#fff);min-width:0}
-.lg-tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--sf2,#232838);border-radius:12px;padding:4px;gap:4px}
-.lg-tabs button{border:0;background:transparent;color:var(--mu,#9aa3b5);font:inherit;font-weight:600;padding:10px;border-radius:9px;cursor:pointer}
-.lg-tabs button.on{background:var(--bg,#12151d);color:var(--tx,#fff);box-shadow:0 1px 4px rgba(0,0,0,.2)}
-.lg-lead{margin:0;color:var(--mu,#9aa3b5);font-size:13.5px;line-height:1.45}
-.lg-f{display:flex;flex-direction:column;gap:5px}.lg-f label{font-size:12.5px;font-weight:600;color:var(--mu,#9aa3b5)}
-.lg-in{display:flex;align-items:center;gap:8px;border:1px solid var(--bd,#2c3140);background:var(--bg,#12151d);border-radius:12px;padding:0 12px;color:var(--mu,#9aa3b5)}
-.lg-in:focus-within{border-color:var(--ac,#1f6bff);color:var(--ac,#1f6bff)}
-.lg-in input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--tx,#fff);font:inherit;font-size:16px;padding:13px 0}
-.lg-in button{border:0;background:transparent;color:inherit;cursor:pointer;padding:4px;display:flex}
-.lg-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:2px}.lg-bar i{height:4px;border-radius:2px;background:var(--bd,#2c3140)}
-.lg-hint{font-size:12px;color:var(--mu,#9aa3b5)}
-.lg-go{border:0;border-radius:12px;background:var(--ac,#1f6bff);color:var(--act,#fff);font:inherit;font-weight:700;font-size:16px;padding:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
-.lg-go:disabled{opacity:.6;cursor:default}.lg-link{border:0;background:transparent;color:var(--tx,#fff);text-decoration:underline;text-underline-offset:3px;font:inherit;font-size:13.5px;cursor:pointer;padding:6px;align-self:center;text-align:center;display:inline-flex;align-items:center;gap:6px}
-.lg-link:disabled{opacity:.6;cursor:default}
-.lg-ghost{border:1px solid var(--bd,#2c3140);background:transparent;color:var(--tx,#fff);border-radius:12px;font:inherit;padding:12px;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:center;gap:8px}
-.lg-ghost:disabled{opacity:.6;cursor:default}
-.ra-err{display:flex;flex-direction:column;gap:6px;background:color-mix(in srgb,#e55050 12%,transparent);border:1px solid color-mix(in srgb,#e55050 45%,transparent);border-radius:12px;padding:11px 12px;font-size:13.5px;line-height:1.4;color:var(--tx,#fff);min-width:0}
-.ra-err[hidden]{display:none}
-.ra-eh{display:flex;align-items:center;gap:8px;color:#ff6b6b;font-size:14.5px}.ra-eh b{min-width:0;overflow-wrap:anywhere}
-.ra-err p{margin:0;overflow-wrap:anywhere}.ra-todo{color:var(--mu,#9aa3b5)}
-.ra-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
-.ra-mini{border:1px solid var(--bd,#2c3140);background:var(--bg,#12151d);color:var(--tx,#fff);border-radius:9px;font:inherit;font-size:13px;font-weight:600;padding:7px 11px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
-.ra-mini:disabled{opacity:.6;cursor:default}
-.ra-err details{font-size:12.5px;color:var(--mu,#9aa3b5)}.ra-err summary{cursor:pointer;padding:3px 0}
-.ra-err pre{margin:6px 0 0;padding:8px;border-radius:8px;background:var(--bg,#12151d);color:var(--tx,#fff);font:12px/1.4 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:170px;overflow:auto}
-.ra-ok{display:flex;gap:8px;align-items:flex-start;background:color-mix(in srgb,#3ba55d 14%,transparent);border:1px solid color-mix(in srgb,#3ba55d 45%,transparent);color:var(--tx,#fff);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.4}
-.ra-ok[hidden]{display:none}.ra-ok svg{color:#3ba55d;margin-top:1px}
-.ra-ic{width:56px;height:56px;border-radius:50%;margin:2px auto 0;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--ac,#1f6bff) 18%,transparent);color:var(--ac,#1f6bff)}
-.ra-v{display:flex;flex-direction:column;gap:12px;text-align:center}.ra-v h2{margin:0;font-size:21px}.ra-v p{margin:0;color:var(--mu,#9aa3b5);font-size:14px;line-height:1.45}
-.ra-mail{color:var(--tx,#fff)!important;font-size:15px!important;overflow-wrap:anywhere}.ra-spam{background:var(--sf2,#232838);border-radius:12px;padding:10px 12px}
-.ra-banner{position:fixed;left:0;right:0;bottom:calc(var(--ra-bottom,12px) + env(safe-area-inset-bottom,0px));z-index:2147483000;display:flex;justify-content:center;padding:0 10px;pointer-events:none}
-.ra-banner>div{pointer-events:auto;width:100%;max-width:520px;max-height:55vh;overflow:auto;position:relative;background:var(--sf,#1b1f2a);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.45)}
-.ra-bx{position:absolute;right:6px;top:6px;border:0;background:transparent;color:var(--mu,#9aa3b5);cursor:pointer;padding:6px;display:flex;z-index:1}
-.ra-log{display:flex;flex-direction:column;gap:10px}.ra-log .it{border:1px solid var(--bd,#2c3140);border-radius:12px;padding:10px 12px;font-size:13px;display:flex;flex-direction:column;gap:4px;min-width:0}
-.ra-log .it b{overflow-wrap:anywhere}.ra-log .it small{color:var(--mu,#9aa3b5);overflow-wrap:anywhere}
-.ra-log pre{margin:4px 0 0;padding:8px;border-radius:8px;background:var(--bg,#12151d);font:12px/1.4 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:150px;overflow:auto}
-.ra-log .empty{color:var(--mu,#9aa3b5);text-align:center;padding:18px 6px}`;D.head.append(s)})();
-
-/* caixa de erro visível: mensagem + o que fazer + detalhes técnicos + copiar (+ tentar de novo) */
-function errBox(){
- const el=D.createElement('div');el.className='ra-err';el.setAttribute('role','alert');el.hidden=true;
- el.innerHTML='<div class="ra-eh">'+icon('alert',18)+'<b data-k="t"></b></div><p data-k="m"></p><p class="ra-todo" data-k="d"></p>'+
-  '<div class="ra-acts"><button type="button" class="ra-mini" data-k="rt" hidden>'+icon('refresh',15)+'Tentar de novo</button><button type="button" class="ra-mini" data-k="cp">'+icon('copy',15)+'Copiar erro</button></div>'+
-  '<details><summary>Ver detalhes técnicos</summary><pre data-k="w"></pre></details>';
- const g=k=>el.querySelector('[data-k="'+k+'"]');let cur=null;
- g('cp').onclick=async()=>{const ok=await copyText(cur?fmt(cur):'');const b=g('cp');b.innerHTML=icon(ok?'check':'copy',15)+(ok?'Copiado':'Não consegui copiar');setTimeout(()=>{b.innerHTML=icon('copy',15)+'Copiar erro'},1800)};
- return{el,
-  show(e,ctx,opt){opt=opt||{};const r=(e&&e.at&&e.title)?e:report(e,ctx,{banner:false});cur=r;
-   g('t').textContent=r.title;g('m').textContent=r.msg;g('d').textContent=r.todo;g('w').textContent=r.code+(r.raw?'\n'+r.raw:'')+(r.ctx?'\n(onde: '+r.ctx+')':'');
-   const rt=g('rt');rt.hidden=!(opt.retry&&(opt.force||NETWORKY.has(r.code)));
-   rt.onclick=()=>{rt.disabled=true;Promise.resolve().then(opt.retry).finally(()=>{rt.disabled=false})};
-   el.hidden=false;try{el.scrollIntoView({block:'nearest'})}catch(x){}return r},
-  hide(){el.hidden=true;cur=null}}}
-
-/* faixa fixa no topo para erros que acontecem "por trás" (nuvem, rede) */
-function banner(r){
- let b=D.getElementById('ra-banner');if(!b){b=D.createElement('div');b.id='ra-banner';b.className='ra-banner';b.innerHTML='<div></div>';(D.body||D.documentElement).append(b)}
- const box=errBox(),host=b.firstChild;host.innerHTML='';const x=D.createElement('button');x.type='button';x.className='ra-bx';x.setAttribute('aria-label','Fechar');x.innerHTML=icon('x',18);x.onclick=()=>b.remove();
- host.append(x,box.el);box.show(r)}
-
-/* ---------- 4. configuração e carregamento do Firebase (com tempo limite) ---------- */
-function cfg(){
- const el=D.getElementById('fb-config');
- if(location.protocol=='file:')return{cfg:null,problem:{code:'config/file',message:'protocolo file://'}};
- const t=el?el.textContent.trim():'';
- if(!t)return{cfg:null,problem:{code:'config/empty',message:'#fb-config vazio'}};
- let c;try{c=JSON.parse(t)}catch(e){return{cfg:null,problem:{code:'config/invalid-json',message:String(e.message||e)}}}
- const need=['apiKey','authDomain','projectId','appId'],miss=need.filter(k=>!c||typeof c[k]!='string'||!c[k].trim()||/^(COLE|@@|\.\.\.)/i.test(c[k].trim()));
- if(miss.length)return{cfg:null,problem:{code:'config/incomplete',message:'faltando ou sem preencher: '+miss.join(', ')}};
- return{cfg:c,problem:null}}
-const SDKB='https://www.gstatic.com/firebasejs/10.12.5/';
-const loadJs=u=>new Promise((ok,no)=>{const s=D.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{s.remove();no({code:'sdk/load-failed',message:'não carregou '+u})};D.head.append(s)});
-/* devolve {ok:1,au,fs,user} ou {ok:0,err}. Nunca fica pendurado: passa de "ms" vira erro app/timeout */
-function boot(c,o){
- o=o||{};const ms=o.timeout||10000,wantFs=o.firestore!==false;let tm;
- const work=(async()=>{
-  if(!(window.firebase&&firebase.app))await loadJs(SDKB+'firebase-app-compat.js');
-  const need=[];if(!(firebase.auth))need.push(loadJs(SDKB+'firebase-auth-compat.js'));if(wantFs&&!firebase.firestore)need.push(loadJs(SDKB+'firebase-firestore-compat.js'));
-  await Promise.all(need);
-  const k={...c};delete k.salvarChat;
-  if(!firebase.apps.length)firebase.initializeApp(k);
-  const au=firebase.auth();try{au.languageCode='pt-BR'}catch(e){}
-  const fs=wantFs?watch(firebase.firestore()):null;
-  const user=await new Promise((ok,no)=>{const off=au.onAuthStateChanged(x=>{off();ok(x)},e=>{off();no(e)})});
-  return{au,fs,user}})();
- const timer=new Promise((_,no)=>{tm=setTimeout(()=>no({code:'app/timeout',message:'sem resposta em '+Math.round(ms/1000)+' s'}),ms)});
- return Promise.race([work,timer]).then(r=>{clearTimeout(tm);return{ok:1,...r}},e=>{clearTimeout(tm);work.catch(()=>{});report(e,'carregar Firebase',{banner:false});return{ok:0,err:e}})}
-
-/* Firestore vigiado: qualquer erro de leitura/gravação/escuta vira aviso na tela e entra no registro (o app continua recebendo o mesmo erro) */
-function watch(fs){
- const tap=(p,c)=>{if(p&&typeof p.then=='function')p.then(null,e=>report(e,c));return p};
- const SUB=['doc','collection','orderBy','limit','where','startAfter','endBefore'],ACT=['set','update','delete','get','add'];
- const wrap=(o,path)=>(!o||typeof o!='object')?o:new Proxy(o,{get(t,k){const v=t[k];if(typeof v!='function')return v;
-  if(ACT.includes(k))return(...a)=>tap(v.apply(t,a),'firestore:'+k+' '+path);
-  if(k=='onSnapshot')return(...a)=>{a=[...a];const fi=a.findIndex(x=>typeof x=='function'),oe=e=>report(e,'firestore:escuta '+path);
-   if(fi>=0&&typeof a[fi+1]!='function')a.splice(fi+1,0,oe);else if(fi<0&&a[0]&&typeof a[0]=='object'&&!a[0].error)a[0]={...a[0],error:oe};return v.apply(t,a)};
-  if(SUB.includes(k))return(...a)=>wrap(v.apply(t,a),typeof a[0]=='string'?(path?path+'/':'')+a[0]:path);
-  return v.bind(t)}});
- return wrap(fs,'')}
-
-/* ---------- 5. espera de 60 s entre envios de e-mail (continua valendo se recarregar a página) ---------- */
-const CDS=60,MEM={};
-const hk=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return 'ra_cd_'+(h>>>0).toString(36)};
-const cdLeft=k=>{const t=Math.max(+LSg(hk(k))||0,MEM[k]||0);return Math.max(0,Math.ceil((t+CDS*1000-Date.now())/1000))};
-const cdStart=k=>{const t=Date.now();MEM[k]=t;LSs(hk(k),String(t))};
-/* liga o botão ao relógio: mostra "Reenviar e-mail (45 s)" e só libera quando zera */
-function coolBtn(btn,key,label,ico){
- let iv=0,seen=0;const born=Date.now();
- /* o botão pode ainda não estar na página quando é ligado: só para de vez depois de já ter sido visto e sumir */
- const paint=()=>{if(btn.isConnected)seen=1;else if(seen||Date.now()-born>5000){clearInterval(iv);iv=0;return}const s=cdLeft(key);
-  if(s>0){btn.disabled=true;btn.innerHTML=icon('refresh',16)+label+' ('+s+' s)'}else{btn.disabled=btn.dataset.busy=='1';btn.innerHTML=icon(ico||'refresh',16)+label;clearInterval(iv);iv=0}};
- const arm=()=>{paint();if(!iv&&cdLeft(key)>0)iv=setInterval(paint,500)};arm();
- return{arm,busy(b){btn.dataset.busy=b?'1':'';if(b)btn.disabled=true;else paint()}}}
-
-/* ---------- 6. telas: Confirme seu e-mail / E-mail enviado ---------- */
-function verifyView(o){ /* o:{au,user,sendErr,onDone,onLeave} */
- const w=D.createElement('div');w.className='ra-v';const user=o.user,mail=user.email||'';
- w.innerHTML='<div class="ra-ic">'+icon('mail',28)+'</div><h2>Confirme seu e-mail</h2><p>Enviamos um link de confirmação para:</p><p class="ra-mail"><b data-k="mail"></b></p>'+
-  '<p class="ra-spam"><b>Não chegou?</b> Olhe a caixa de <b>spam</b> (lixo eletrônico) e a aba Promoções. Pode levar alguns minutos.</p>'+
-  '<div class="ra-ok" data-k="ok" hidden>'+icon('check',18)+'<span data-k="okt"></span></div>'+
-  '<button class="lg-go" type="button" data-k="done">'+icon('check',18)+'Já confirmei</button>'+
-  '<button class="lg-ghost" type="button" data-k="re"></button>'+
-  '<button class="lg-link" type="button" data-k="out">'+icon('out',16)+' Usar outro e-mail / sair</button>';
- const g=k=>w.querySelector('[data-k="'+k+'"]'),box=errBox();g('mail').textContent=mail;g('ok').after(box.el);
- const ck='v:'+user.uid,cb=coolBtn(g('re'),ck,'Reenviar e-mail');let busy=0,dead=0;
- const okMsg=t=>{g('okt').textContent=t;g('ok').hidden=!t};
- if(o.sendErr)box.show(o.sendErr,'enviar e-mail de confirmação',{retry:null});else if(cdLeft(ck)>0)okMsg('E-mail enviado. Confira sua caixa de entrada e o spam.');
- const check=async(silent)=>{if(busy||dead)return;busy=1;if(!silent){g('done').disabled=true;box.hide();okMsg('')}
-  try{await user.reload();const u=o.au.currentUser||user;
-   if(u.emailVerified){dead=1;try{await u.getIdToken(true)}catch(e){report(e,'atualizar sessão',{banner:false})}await o.onDone(u)}
-   else if(!silent)box.show({code:'app/not-verified'},'já confirmei')}
-  catch(e){if(!silent||!w._warned){w._warned=1;box.show(e,'checar confirmação',{retry:()=>check(false)})}}
-  busy=0;if(!dead)g('done').disabled=false};
- g('done').onclick=()=>check(false);
- g('re').onclick=async()=>{if(cdLeft(ck)>0)return;cb.busy(1);box.hide();okMsg('');
-  try{await user.sendEmailVerification();cdStart(ck);okMsg('E-mail reenviado para '+mail+'. Veja também o spam.')}
-  catch(e){box.show(e,'reenviar e-mail de confirmação',{retry:null});if(e&&e.code=='auth/too-many-requests')cdStart(ck)}
-  cb.busy(0);cb.arm()};
- g('out').onclick=async()=>{dead=1;try{await o.au.signOut()}catch(e){report(e,'sair',{banner:false})}o.onLeave&&o.onLeave()};
- /* confere sozinho a cada 8 s enquanto a tela está aberta */
- const iv=setInterval(()=>{if(!w.isConnected){clearInterval(iv);return}if(!D.hidden)check(true)},8000);
- return w}
-
-function resetView(o){ /* o:{au,email,onBack} */
- const w=D.createElement('div');w.className='ra-v';
- w.innerHTML='<div class="ra-ic">'+icon('mail',28)+'</div><h2>E-mail enviado</h2><p>Se existir uma conta com este e-mail, enviamos o link para criar uma nova senha:</p><p class="ra-mail"><b data-k="mail"></b></p>'+
-  '<p class="ra-spam"><b>Não chegou?</b> Olhe a caixa de <b>spam</b> (lixo eletrônico) e a aba Promoções. Pode levar alguns minutos.</p>'+
-  '<div class="ra-ok" data-k="ok" hidden>'+icon('check',18)+'<span data-k="okt"></span></div>'+
-  '<button class="lg-ghost" type="button" data-k="re"></button><button class="lg-go" type="button" data-k="back">'+icon('key',18)+'Voltar para entrar</button>';
- const g=k=>w.querySelector('[data-k="'+k+'"]'),box=errBox();g('mail').textContent=o.email;g('ok').after(box.el);
- const ck='r:'+o.email.toLowerCase(),cb=coolBtn(g('re'),ck,'Reenviar e-mail');
- g('re').onclick=async()=>{if(cdLeft(ck)>0)return;cb.busy(1);box.hide();g('ok').hidden=true;
-  try{await o.au.sendPasswordResetEmail(o.email);cdStart(ck);g('okt').textContent='E-mail reenviado para '+o.email+'.';g('ok').hidden=false}
-  catch(e){box.show(e,'reenviar redefinição de senha',{retry:null});if(e&&e.code=='auth/too-many-requests')cdStart(ck)}
-  cb.busy(0);cb.arm()};
- g('back').onclick=()=>o.onBack&&o.onBack();return w}
-
-/* ao trocar de tela (formulário → confirmação) volta ao topo, para o título não ficar escondido */
-function toTop(el){try{let a=el.parentElement;while(a){if(a.scrollHeight>a.clientHeight+1&&/(auto|scroll)/.test(getComputedStyle(a).overflowY)){a.scrollTop=0}a=a.parentElement}window.scrollTo(0,0)}catch(e){}}
-/* ---------- 7. formulário Entrar / Criar conta (o mesmo no app e na landing) ---------- */
-/* o:{ready:()=>Promise<{ok,au,err}>, retry:()=>Promise, onDone:async(user,isNew)=>{}, tab:'i'|'c'}  — onDone só roda com e-mail CONFIRMADO */
-function authForm(o){
- let mode=o.tab||'i',busy=0,isNew=0;const w=D.createElement('div');w.className='lg-card ra-root';
- const EMAIL=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
- function form(){
-  w.innerHTML='<div class="lg-tabs"><button type="button" data-t="i">Entrar</button><button type="button" data-t="c">Criar conta</button></div><p class="lg-lead" data-k="lead"></p>'+
-  '<div class="lg-f"><label>E-mail</label><div class="lg-in">'+icon('mail')+'<input data-k="e" type="email" placeholder="voce@exemplo.com" autocomplete="email" autocapitalize="none" spellcheck="false"></div></div>'+
-  '<div class="lg-f"><label>Senha</label><div class="lg-in">'+icon('lock')+'<input data-k="p" type="password" placeholder="Mínimo 6 caracteres" autocomplete="current-password"><button type="button" data-k="v" aria-label="Mostrar senha">'+icon('eye')+'</button></div>'+
-  '<div data-k="sx" hidden><div class="lg-bar"><i></i><i></i><i></i><i></i></div><span class="lg-hint" data-k="sl">Use letras, números e um símbolo.</span></div></div>'+
-  '<div class="lg-f" data-k="cf" hidden><label>Repita a senha</label><div class="lg-in">'+icon('lock')+'<input data-k="p2" type="password" placeholder="Digite de novo" autocomplete="new-password"></div></div>'+
-  '<div data-k="eb"></div><button class="lg-go" type="button" data-k="go"></button><button class="lg-link" type="button" data-k="r">Esqueci a senha</button>';
-  const g=k=>w.querySelector('[data-k="'+k+'"]'),tabs=[...w.querySelectorAll('[data-t]')],box=errBox();g('eb').append(box.el);
-  const forca=p=>{let s=0;if(p.length>=6)s++;if(p.length>=10)s++;if(/[a-z]/.test(p)&&/[A-Z]/.test(p)||/\d/.test(p)&&/[a-z]/i.test(p))s++;if(/[^\w\s]/.test(p))s++;return p?Math.max(1,s):0};
-  const pinta=()=>{const s=forca(g('p').value),cor=['','#e55050','#e0a030','#7bb83d','#3ba55d'][s];g('sx').querySelectorAll('i').forEach((b,i)=>b.style.background=i<s?cor:'');g('sl').textContent=s?['','Fraca','Média','Boa','Forte'][s]:'Use letras, números e um símbolo.'};
-  const modo=m=>{mode=m;box.hide();tabs.forEach(b=>b.classList.toggle('on',b.dataset.t==m));const c=m=='c';
-   g('cf').hidden=!c;g('sx').hidden=!c;g('p').autocomplete=c?'new-password':'current-password';g('r').hidden=c;
-   g('lead').textContent=c?'Crie sua conta grátis em segundos. Vamos enviar um e-mail para você confirmar o endereço.':'Bem-vindo de volta! Entre para recuperar seu perfil, suas tags e suas preferências.';
-   g('go').innerHTML=c?icon('user')+'Criar minha conta':icon('key')+'Entrar'};
-  tabs.forEach(b=>b.onclick=()=>modo(b.dataset.t));modo(mode);
-  g('p').oninput=pinta;g('v').onclick=()=>{const a=g('p').type=='password';g('p').type=a?'text':'password';g('p2').type=a?'text':'password';g('v').innerHTML=icon(a?'eyeoff':'eye')};
-  const ready=async()=>{const r=await o.ready();if(!r||!r.ok||!r.au)throw (r&&r.err)||{code:'app/timeout'};return r.au};
-  const retry=async()=>{box.hide();const r=await (o.retry?o.retry():o.ready());if(r&&r.ok)box.hide();else box.show((r&&r.err)||{code:'app/timeout'},'carregar Firebase',{retry,force:1})};
-  const run=async(ctx,fn)=>{if(busy)return;const e=g('e').value.trim(),p=g('p').value;box.hide();busy=1;[g('go'),g('r')].forEach(b=>b.disabled=true);
-   try{const au=await ready();await fn(au,e,p)}catch(x){box.show(x,ctx,{retry,force:!!(x&&(x.code=='app/timeout'||x.code=='sdk/load-failed'))})}
-   busy=0;if(w.contains(g('go')))[g('go'),g('r')].forEach(b=>b.disabled=false)};
-  g('go').onclick=()=>run(mode=='c'?'cadastro':'login',async(au,e,p)=>{
-   if(!e)throw{code:'auth/missing-email'};if(!EMAIL.test(e))throw{code:'auth/invalid-email'};if(!p)throw{code:'auth/missing-password'};
-   if(mode=='c'){if(p.length<6)throw{code:'auth/weak-password'};if(p!==g('p2').value)throw{code:'app/passwords-differ'};
-    const r=await au.createUserWithEmailAndPassword(e,p);isNew=1;let se=null;
-    try{await r.user.sendEmailVerification();cdStart('v:'+r.user.uid)}catch(x){se=x;report(x,'cadastro: enviar e-mail de confirmação',{banner:false})}
-    return verify(au,r.user,se)}
-   const r=await au.signInWithEmailAndPassword(e,p);let u=r.user;
-   if(!u.emailVerified){try{await u.reload()}catch(x){report(x,'login: atualizar usuário',{banner:false})}u=au.currentUser||u}
-   if(!u.emailVerified)return verify(au,u,null);
-   await o.onDone(u,false)});
-  g('r').onclick=()=>run('esqueci a senha',async(au,e)=>{if(!e)throw{code:'auth/missing-email'};if(!EMAIL.test(e))throw{code:'auth/invalid-email'};
-   await au.sendPasswordResetEmail(e);cdStart('r:'+e.toLowerCase());w.innerHTML='';w.append(resetView({au,email:e,onBack:()=>{mode='i';form()}}));toTop(w)});
-  w.onkeydown=ev=>{if(ev.key=='Enter'&&ev.target&&ev.target.tagName=='INPUT')g('go').click()}};
- function verify(au,user,se){w.onkeydown=null;w.innerHTML='';w.append(verifyView({au,user,sendErr:se,onDone:u=>o.onDone(u,isNew),onLeave:()=>{mode='i';form()}}));toTop(w)}
- form();w.showVerify=(au,user)=>verify(au,user,null);return w}
-
-/* tela cheia de problema (config, rede, timeout): mensagem + detalhes + Tentar de novo */
-function errorCard(err,ctx,retry){
- const w=D.createElement('div');w.className='lg-card ra-root';const box=errBox();w.append(box.el);
- box.show(err,ctx);
- const b=D.createElement('button');b.type='button';b.className='lg-go';b.innerHTML=icon('refresh',18)+'Tentar de novo';b.onclick=()=>{b.disabled=true;Promise.resolve(retry?retry():location.reload()).finally(()=>{b.disabled=false})};w.append(b);return w}
-
-/* painel "Registro de erros" (Configurações → Aplicativo) */
-function logView(){
- const w=D.createElement('div');w.className='ra-log';
- const paint=()=>{w.innerHTML='';
-  if(!LOG.length){const e=D.createElement('div');e.className='empty';e.textContent='Nenhum erro registrado nesta sessão.';w.append(e);return}
-  const top=D.createElement('div');top.className='ra-acts';
-  const all=D.createElement('button');all.type='button';all.className='ra-mini';all.innerHTML=icon('copy',15)+'Copiar tudo';
-  all.onclick=async()=>{const ok=await copyText(LOG.map(fmt).join('\n\n----------\n\n'));all.innerHTML=icon(ok?'check':'copy',15)+(ok?'Copiado':'Não consegui copiar');setTimeout(()=>{all.innerHTML=icon('copy',15)+'Copiar tudo'},1800)};
-  const clr=D.createElement('button');clr.type='button';clr.className='ra-mini';clr.innerHTML=icon('x',15)+'Limpar';clr.onclick=()=>{LOG.length=0;paint()};
-  top.append(all,clr);w.append(top);
-  LOG.forEach(r=>{const it=D.createElement('div');it.className='it';
-   it.innerHTML='<b>'+esc(r.title)+'</b><small>'+esc(new Date(r.at).toLocaleString())+' · '+esc(r.ctx||'-')+'</small><span>'+esc(r.msg)+'</span><details><summary>Ver detalhes técnicos</summary><pre>'+esc(fmt(r))+'</pre></details>';w.append(it)})};
- paint();return w}
-
-/* erros que ninguém tratou: entram no registro (JS) e na tela (se forem do Firebase) */
-addEventListener('unhandledrejection',ev=>{const e=ev.reason;if(!e)return;const c=String(e.code||'');
- if(/^(auth\/|firestore\/|permission-denied|unavailable|resource-exhausted|deadline-exceeded|unauthenticated|failed-precondition)/.test(c))report(e,'erro sem tratamento');else report(e,'promessa sem tratamento',{banner:false})});
-addEventListener('error',ev=>{if(ev&&ev.message&&!/ResizeObserver/.test(ev.message))report({code:'app/js-error',message:ev.message+(ev.filename?' ('+String(ev.filename).split('/').pop()+':'+ev.lineno+')':'')},'script',{banner:false})});
-
-return{icon,esc,norm,report,banner,errBox,errorCard,authForm,verifyView,resetView,logView,cfg,boot,copyText,
- log:()=>LOG.slice(),count:()=>LOG.length,onLog:f=>LIS.push(f),cdLeft,cdStart,NETWORKY}})();
-/*@@AUTH_CORE_END*/
-window.RA=RA;
-const CP=HOSTQ?{cfg:{},problem:null}:RA.cfg();
-const CFGJ=CP.cfg||{};
-if(CP.problem)RA.report(CP.problem,'configuração do Firebase',{banner:false});
-const ON=!HOSTQ;
-const bootOk=()=>{try{window.__bootOk&&window.__bootOk()}catch(e){}};
-
-/* ===== 1. MIGRAÇÃO: perfil de versões antigas ganha os campos novos sem perder nada ===== */
+const SV=13,sleep=ms=>new Promise(r=>setTimeout(r,ms));
+/* perfil de versões antigas ganha os campos novos sem perder nada */
 function migrateProfile(p){
  if(!p||typeof p!='object')return p;
  const d={theme:document.documentElement.dataset.theme||'light',edition:'Java',btn:'lado',teste:'0',mc:'',mcB:'',mcJ:'',nome:p.user||''};
@@ -2719,208 +2366,13 @@ function migrateProfile(p){
  if(!Array.isArray(p.tags)||!p.tags.length)p.tags=['player'];
  p.sv=SV;return p}
 window.migrateProfile=migrateProfile;
-
-/* ===== 2. FIREBASE (só carrega se configurado) ===== */
-let FS=null,AU=null,lastP='',lastM='',lastOk=0,busyP=0;
-const CHAT=!!CFGJ.salvarChat;
-const STUB={doc:()=>({set:()=>Promise.resolve(),update:()=>Promise.resolve(),get:()=>Promise.resolve({exists:false})}),orderBy(){return this},limit(){return this},onSnapshot(){return()=>{}}};
-function attach(u){uid=u.uid;DB={collection:n=>(n=='chat'&&!CHAT)?STUB:FS.collection(n)}}
-/* carrega o Firebase com tempo limite (10 s). Nunca fica "carregando" para sempre: falhou = erro na tela com "Tentar de novo" */
-const makeBoot=()=>{
- if(HOSTQ)return Promise.resolve({ok:1,host:1});
- if(CP.problem)return Promise.resolve({ok:0,err:CP.problem});
- return RA.boot(CP.cfg).then(r=>{if(r.ok){AU=r.au;FS=r.fs;if(r.user&&r.user.emailVerified)attach(r.user)}return r})};
-let BOOT=makeBoot();
-const reboot=()=>(BOOT=makeBoot());
-const ref=p=>FS.doc('data/users/'+uid+'/'+p);
-const PREFK=['rs_vol','mc_memeapi','mc_memeoff','tag_last'];
-
-/* manda para a nuvem o perfil (sem foto: ela vai em users/@) e o "pacote da conta": id do aparelho, tags dadas pelo admin e preferências */
-async function cloudPush(force){
- if(!FS||!uid||typeof S=='undefined'||!S||!S.p||busyP)return;busyP=1;
- try{
-  const q={...S.p};if(!(typeof q.avatar=='string'&&q.avatar.length<60000))delete q.avatar;q.sv=SV;const pj=JSON.stringify(q);
-  const meta={pid:LSg('mc_id')||'',g:LSg('mc_g')||'[]',sv:SV,prefs:JSON.stringify(Object.fromEntries(PREFK.map(k=>[k,LSg(k)]).filter(x=>x[1]!=null)))};
-  const mj=JSON.stringify(meta),w=[];
-  if(force||pj!==lastP)w.push(ref('profile').set({p:pj}));
-  if(force||mj!==lastM)w.push(ref('meta').set({...meta,at:firebase.firestore.FieldValue.serverTimestamp()}));
-  await Promise.all(w);lastP=pj;lastM=mj;lastOk=Date.now()
- }catch(e){RA.report(e,'salvar na nuvem')}finally{busyP=0}}
-setInterval(()=>{if(!document.hidden)cloudPush()},8000);
-
-/* aparelho novo: traz o id do aparelho (as tags seguem a conta), as tags assinadas e as preferências. true = recarregou */
-async function restoreMeta(){
- const m=await ref('meta').get();if(!m.exists)return false;const d=m.data();let ch=0;
- if(d.pid&&d.pid!==LSg('mc_id')){LSs('mc_id',d.pid);ch=1}
- if(d.g&&d.g!=='[]'&&d.g!==LSg('mc_g')){LSs('mc_g',d.g);ch=1}
- try{const pr=JSON.parse(d.prefs||'{}');for(const k in pr)if(LSg(k)==null)LSs(k,pr[k])}catch(e){}
- if(ch){location.reload();return true}return false}
-
-/* ===== 3. gravar tudo antes de reiniciar (usado pela atualização automática) ===== */
-window.flushAll=async()=>{
- try{save()}catch(e){}
- try{window.mirrorNow&&window.mirrorNow()}catch(e){}
- await Promise.all([tmo(cloudPush(true),3000),sleep(900)])};
-addEventListener('pagehide',()=>{try{window.mirrorNow&&window.mirrorNow()}catch(e){}});
-
-/* ===== 4. perfil local: checar / apagar ===== */
-const idbOpen=()=>new Promise(ok=>{try{const q=indexedDB.open('resenha-conta',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onerror=()=>ok(null);q.onsuccess=()=>ok(q.result)}catch(e){ok(null)}});
-const idbHas=async()=>{const db=await idbOpen();if(!db)return false;return new Promise(ok=>{try{const r=db.transaction('p','readonly').objectStore('p').get('perfil');r.onsuccess=()=>{ok(!!r.result);db.close()};r.onerror=()=>ok(false)}catch(e){ok(false)}})};
-const idbDel=async()=>{const db=await idbOpen();if(!db)return;return new Promise(ok=>{try{const r=db.transaction('p','readwrite').objectStore('p').delete('perfil');r.onsuccess=r.onerror=()=>{ok();db.close()}}catch(e){ok()}})};
-const hasLocal=async()=>!!LSg('mc_p')||/(?:^|; )mc_pc=/.test(document.cookie)||await idbHas();
-async function wipeLocal(){
- S.p=null;try{save()}catch(e){}
- try{localStorage.removeItem('mc_p');localStorage.removeItem('mc_u')}catch(e){}
- try{document.cookie='mc_pc=; max-age=0; path=/'}catch(e){}
- await idbDel();await sleep(1300)}
-
-/* ===== 5. telas de login (formulário, erros e confirmação de e-mail vêm do núcleo RA) ===== */
-const lgi=RA.icon;
-(function(){if(document.getElementById('lg-css'))return;const s=document.createElement('style');s.id='lg-css';s.textContent=`
-:root{--ra-bottom:84px}
-#fbgate{background:var(--bg)!important;justify-content:flex-start!important;padding:0!important}
-.lg-wrap,.lg-wrap *{box-sizing:border-box}.lg-wrap{width:100%;max-width:440px;margin:0 auto;padding:28px 18px 40px;display:flex;flex-direction:column;gap:22px}
-.lg-hero{text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
-.lg-hero h1{margin:6px 0 0;font-size:28px;letter-spacing:-.5px}.lg-hero p{margin:0;color:var(--mu);font-size:15px;line-height:1.45;max-width:340px}
-.lg-or{display:flex;align-items:center;gap:10px;color:var(--mu);font-size:12px}.lg-or:before,.lg-or:after{content:"";flex:1;height:1px;background:var(--bd)}
-.lg-sec{display:flex;flex-direction:column;gap:10px;text-align:left}.lg-sec h2{margin:0;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu)}
-.lg-grid{display:grid;gap:10px}.lg-it{display:flex;gap:12px;background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:13px}
-.lg-ico{flex:none;width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--ac) 18%,transparent);color:var(--ac)}
-.lg-it b{display:block;font-size:14.5px;margin-bottom:2px}.lg-it span{font-size:13px;color:var(--mu);line-height:1.4}
-.lg-n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ac);color:var(--act);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px}
-.lg-foot{text-align:center;font-size:12px;color:var(--mu);line-height:1.5}`;document.head.append(s)})();
-
-/* formulário do núcleo ligado ao Firebase deste app. onDone só roda com e-mail CONFIRMADO */
-const authForm=o=>RA.authForm({ready:()=>BOOT,retry:reboot,...o});
-
-/* moldura das telas de entrada (tela cheia) */
-function shell(){
- const old=document.getElementById('fbgate');if(old)old.remove();
- const o=document.createElement('div');o.id='fbgate';o.style.cssText='position:fixed;inset:0;z-index:60;background:var(--bg);color:var(--tx);overflow:auto';
- let lg='';try{lg=logo(64)}catch(e){}
- const box=document.createElement('div');box.className='lg-wrap';
- box.innerHTML='<div class="lg-hero">'+lg+'<h1>Resenha</h1><p>Chat e calls de voz para quem joga Minecraft: converse, chame a galera e fale por proximidade.</p></div><div data-k="form"></div>';
- o.append(box);document.body.append(o);bootOk();
- return{o,box,form:box.querySelector('[data-k="form"]')}}
-
-/* falha ao iniciar (Firebase não carregou, tempo esgotado, #fb-config vazio ou inválido): erro na tela, nunca tela travada */
-function blockScreen(err){
- const{form}=shell();
- const retry=async()=>{if(err&&/^config\//.test(err.code||'')){location.reload();return}
-  const r=await reboot();if(r.ok){location.reload();return}blockScreen(r.err)};
- form.append(RA.errorCard(err,'iniciar o app',retry))}
-
-/* conta criada mas e-mail ainda não confirmado */
-function verifyGate(user){
- const{form}=shell(),c=document.createElement('div');c.className='lg-card ra-root';
- c.append(RA.verifyView({au:AU,user,onDone:async u=>{attach(u);await sleep(200);location.reload()},onLeave:()=>location.reload()}));
- form.append(c)}
-
-/* porteiro: true = pode abrir o app; false = já mostrou a tela certa (erro, confirmação de e-mail) */
-async function guard(){
- if(HOSTQ)return true;
- const b=await BOOT;
- if(!b.ok){blockScreen(b.err);return false}
- let u=AU.currentUser;
-  if(u&&!u.emailVerified){
-   try{await u.reload()}catch(e){RA.report(e,'atualizar usuário',{banner:false})}
-   u=AU.currentUser;
-   if(u&&!u.emailVerified){verifyGate(u);return false}
-   if(u){try{await u.getIdToken(true)}catch(e){RA.report(e,'atualizar sessão',{banner:false})}}}
-  if(!u){gate();return false}
-  attach(u);
-  const dono=localStorage.getItem('mc_owner');localStorage.setItem('mc_owner',u.uid);
-  if(dono&&dono!==u.uid){await wipeLocal();location.reload();return false}
-  AU.onAuthStateChanged(x=>{if(!x||x.uid!==u.uid)location.reload()});
-  return true}
- 
-/* tela de entrada: aparece só em aparelho SEM perfil salvo e SEM conta */
-function gate(){
- if(document.getElementById('fbgate'))return;
- const{form}=shell();
- const it=(i,t,d)=>`<div class="lg-it"><div class="lg-ico">${lgi(i)}</div><div><b>${t}</b><span>${d}</span></div></div>`;
- const st=(n,t,d)=>`<div class="lg-it"><div class="lg-n">${n}</div><div><b>${t}</b><span>${d}</span></div></div>`;
- form.insertAdjacentHTML('afterend',`
- <div class="lg-sec"><h2>Por que criar uma conta</h2><div class="lg-grid">
-  ${it('cloud','Tudo salvo na nuvem','Perfil, @, tema e preferências ficam guardados. Se o app atualizar, nada se perde.')}
-  ${it('phone','Seus aparelhos, um só perfil','Entre no celular, no PC ou no navegador com o mesmo e-mail e tudo volta sozinho.')}
-  ${it('tag','Suas tags te acompanham','As tags liberadas na sua conta seguem você em qualquer aparelho.')}
-  ${it('shield','@ só seu','Ninguém consegue usar o mesmo @ que você com outra conta.')}</div></div>
- <div class="lg-sec"><h2>O que você encontra no app</h2><div class="lg-grid">
-  ${it('chat','Chat em tempo real','Canal Geral, mensagens com @, imagens, áudios e arquivos.')}
-  ${it('mic','Calls de voz','Voz normal ou por proximidade com o MineHost, com tela e câmera compartilhadas.')}
-  ${it('users','Presença dos amigos','Veja quem está online e entre na call com um toque.')}</div></div>
- <div class="lg-sec"><h2>Como começar</h2><div class="lg-grid">
-  ${st(1,'Crie sua conta','E-mail e uma senha com pelo menos 6 caracteres.')}
-  ${st(2,'Confirme seu e-mail','Enviamos um link. Se não achar, olhe o spam.')}
-  ${st(3,'Monte seu perfil','Escolha nome, @, jogo e sua tag.')}</div></div>
- <div class="lg-sec"><h2>Privacidade</h2><div class="lg-grid">
-  ${it('lock','Sua senha é protegida','O login usa o Firebase (Google). A senha não fica visível nem para o Resenha.')}
-  ${it('cloud','O chat fica no aparelho','O histórico de mensagens não vai para a nuvem, só o seu perfil e as preferências.')}</div></div>
-  <div class="lg-foot">É preciso ter conta com e-mail confirmado. Ao entrar você concorda com as regras.</div>`);
- form.append(authForm({onDone:async user=>{attach(user);await sleep(200);location.reload()}}));}
-
- /* depois de entrar pelo menu (já existe um perfil neste aparelho): decide entre nuvem e aparelho, sem perder nada */
-async function afterLoginMenu(){
- const pr=await ref('profile').get();let cp=null;
- if(pr.exists){try{cp=JSON.parse(pr.data().p)}catch(e){}}
- const go=async()=>{await sleep(300);location.reload()};
- if(!cp){await cloudPush(true);toast('Conta conectada. Seu perfil foi salvo na nuvem.');return go()}
- if(S.p&&cp.user===S.p.user){if(!await restoreMeta()){await cloudPush(true);toast('Conta conectada.');go()}return}
- if(!S.p){if(!await restoreMeta())go();return}
- const w=document.createElement('div');w.style.cssText='display:flex;flex-direction:column;gap:10px';
- w.innerHTML='<p>Essa conta já tem um perfil salvo: <b>@'+esc(cp.user)+'</b>. Neste aparelho você está como <b>@'+esc(S.p.user)+'</b>. Qual manter?</p>';
- const a=document.createElement('button');a.className='btn pr';a.textContent='Usar @'+cp.user+' (da nuvem)';
- a.onclick=async()=>{a.disabled=true;await wipeLocal();if(!await restoreMeta())go()};
- const b=document.createElement('button');b.className='btn';b.textContent='Manter @'+S.p.user+' (substitui a nuvem)';
- b.onclick=async()=>{b.disabled=true;try{await ref('profile').delete()}catch(e){RA.report(e,'apagar perfil da nuvem')}await cloudPush(true);go()};
- w.append(a,b);sheet('Qual perfil manter?',w)}
-
-/* menu: Conta (login) */
-function conta(){
- const w=document.createElement('div');w.style.cssText='display:flex;flex-direction:column;gap:12px';
- const u=AU&&AU.currentUser;
- if(u){
-  const st=document.createElement('div');st.innerHTML='<b>'+esc(u.email||'conta')+'</b><br><small class="mu">'+(lastOk?'Salvo na nuvem às '+new Date(lastOk).toLocaleTimeString():'Conectado. Seus dados são salvos sozinhos.')+'</small>';
-  const s=document.createElement('button');s.className='btn pr';s.textContent='Salvar na nuvem agora';
-  s.onclick=async()=>{s.disabled=true;await cloudPush(true);s.disabled=false;toast(lastOk?'Salvo na nuvem':'Não consegui salvar agora')};
-  const x=document.createElement('button');x.className='btn red';x.textContent='Sair da conta';
-  x.onclick=async()=>{x.disabled=true;await tmo(cloudPush(true),3000);try{await AU.signOut()}catch(e){RA.report(e,'sair da conta')}location.reload()};
-  w.append(st,s,x);sheet('Conta',w);return}
- if(!AU){const m=document.createElement('p');m.className='mu';m.textContent='Conectando ao Firebase… tente de novo em instantes.';w.append(m);sheet('Conta',w);return}
- w.append(authForm({onDone:async()=>{attach(AU.currentUser);if(S.p)await afterLoginMenu();else{await sleep(200);location.reload()}}}));sheet('Conta',w)}
-
-/* ===== 6. ligações com o app ===== */
-if(ON){try{if(CFG.menus&&CFG.menus.more&&!CFG.menus.more.some(i=>i.id=='conta'))CFG.menus.more.splice(1,0,{id:'conta',icon:'user',label:'Conta (login)'})}catch(e){}
- const m2=moreAct;
- moreAct=function(i){
-  if(i&&i.id=='conta'){conta();return}
-  /* "Refazer cadastro" com conta: apaga também o perfil da nuvem, senão ele voltaria sozinho */
-  if(i&&i.id=='redo'&&FS&&uid){const a=arguments,t=this;return tmo(ref('profile').delete().catch(e=>RA.report(e,'apagar perfil da nuvem')),3000).then(()=>m2.apply(t,a))}
-  return m2.apply(this,arguments)};
- const tutB=tut;
- tut=function(...a){
-  if(S.p||HOSTQ)return tutB.apply(this,a);
-  const t=this;
-  (async()=>{
-   if(!await guard())return;if(S.p)return;
-   if(uid){
-    /* conta que já tem perfil: traz da nuvem, sem refazer o cadastro. Se a leitura falhar, mostra o erro (nunca recria por cima) */
-    try{const pr=await tmo(ref('profile').get(),8000);if(!pr)throw Object.assign(new Error('Tempo esgotado ao ler o perfil'),{code:'app/timeout'});
-     const cp=pr.exists?JSON.parse(pr.data().p):null;
-     if(cp&&cp.user){S.p=migrateProfile(cp);save();await sleep(900);try{window.mirrorNow&&window.mirrorNow()}catch(e){}if(!await restoreMeta())location.reload();return}
-    }catch(e){const local=await hasLocal();RA.report(e,'restaurar perfil da conta',{banner:!!local});if(local)return tutB.apply(t,a);blockScreen(e);return}
-    try{if(await tmo(restoreMeta(),4000))return}catch(e){RA.report(e,'restaurar dados da conta')}return tutB.apply(t,a)}
-      })()}}
-
-/* migra o perfil e espera o porteiro (Firebase carregado + e-mail confirmado) antes de ligar o app */
+/* grava tudo antes de reiniciar (usado pela atualização automática) */
+window.flushAll=async()=>{try{save()}catch(e){}try{window.mirrorNow&&window.mirrorNow()}catch(e){}await sleep(900)};
+const bootOk=()=>{try{window.__bootOk&&window.__bootOk()}catch(e){}};
 const st1=start;
-start=function(...a){
- const t=this,mig=()=>{try{if(S.p)migrateProfile(S.p)}catch(e){}};
- mig();
- if(HOSTQ){const r=st1.apply(t,a);bootOk();return r}
- guard().then(ok=>{if(!ok)return;mig();st1.apply(t,a);bootOk();setTimeout(()=>cloudPush(true),3000)})};
-window.FBX={on:ON,get ready(){return BOOT},push:cloudPush,sv:SV};
+start=function(...a){try{if(S.p)migrateProfile(S.p)}catch(e){}const r=st1.apply(this,a);bootOk();return r};
+const tut1=tut;
+tut=function(...a){const r=tut1.apply(this,a);bootOk();return r};
 })();
 </script>
 <style>
@@ -3009,13 +2461,10 @@ const par0=pxPar;
 pxPar=function(d,eu,outro){const r=par0(d,eu,outro);return r===null&&foraOn()&&!pxk(d.players,outro||'')?undefined:r};
 const aplicaJogo=()=>{D.body.classList.toggle('nochat',LS_('rs_chatjogo')=='0');try{RM&&RM.presence({fora:LS_('rs_fora')=='1'?1:0})}catch(e){}};
 const setJogo=(k,v)=>{LS_(k,v?'1':'0');aplicaJogo()};
+/* sem pergunta ao entrar: usa os padrões (chat do jogo ligado; quem está fora do jogo não conversa com quem está dentro). Dá para mudar em Configurações → Minecraft */
 function perguntar(){
- if(q('#ask25')||(LS_('rs_chatjogo')!=null&&LS_('rs_fora')!=null))return;
- const w=el_('div','',`<div class="box"><h2>Antes de começar</h2>
- <label><span><b>Conectar o chat do jogo?</b><small>As mensagens do Minecraft aparecem no canal Servidor.</small></span><input type="checkbox" class="sw25" id="k1" checked></label>
- <label><span><b>Quem está fora do jogo pode conversar com quem está dentro?</b><small>Vale na call por proximidade.</small></span><input type="checkbox" class="sw25" id="k2"></label>
- <button class="b25 pri">Salvar escolhas</button></div>`);w.id='ask25';D.body.append(w);
- w.querySelector('button').onclick=()=>{setJogo('rs_chatjogo',w.querySelector('#k1').checked);setJogo('rs_fora',w.querySelector('#k2').checked);w.remove()}}
+ if(LS_('rs_chatjogo')==null)setJogo('rs_chatjogo',true);
+ if(LS_('rs_fora')==null)setJogo('rs_fora',false)}
 
 /* ---------- configurações (sidebar + painel) ---------- */
 const TABS=[['Geral',[['conta','Conta','user'],['chat','Mensagens','hash']]],['aparencia','Aparência','sun'],['call','Chamadas','phone'],['mc','Minecraft','cube'],['dados','Dados e app','plug']];
@@ -3031,14 +2480,14 @@ function pagina(box){
  if(aba=='aparencia'){sec(box,'Tema','Escolha o tema do aplicativo.');const g=el_('div','temas');const at=S.p.tm=='system'?'system':S.p.theme;
   [['system','s','Padrão do sistema'],['light','l','Claro'],['dark','d','Escuro']].forEach(([v,k,n])=>{const b=el_('button',at==v?'on':'',`<span>${mini(k)}</span><b>${n}</b>`);b.setAttribute('aria-pressed',at==v);b.onclick=()=>{S.p.tm=v=='system'?v:'';if(v!='system')S.p.theme=v;aplicaTema();save();re()};g.append(b)});box.append(g);
   sec(box,'Envio');linha(box,'Botão de enviar acima','Fica acima da caixa de texto',S.p.btn=='acima',()=>{S.p.btn=S.p.btn=='acima'?'lado':'acima';ui();save();re()})}
- if(aba=='conta'){sec(box,'Seu perfil','@'+esc(S.p.user));linha(box,'Editar perfil','Foto, nome e tag',null,mais('profile'));linha(box,'Seu ID',esc(LS_('mc_id')||'—'),null,()=>navigator.clipboard&&navigator.clipboard.writeText(LS_('mc_id')||'').then(()=>toast('ID copiado')));linha(box,'Membros','Quem faz parte',null,mais('members'));linha(box,'Regras','Regras do servidor',null,mais('rules'))}
+ if(aba=='conta'){sec(box,'Seu perfil','@'+esc(S.p.user));linha(box,'Editar perfil','Foto, nome e nick do jogo',null,mais('profile'));linha(box,'Seu ID',esc(LS_('mc_id')||'—'),null,()=>navigator.clipboard&&navigator.clipboard.writeText(LS_('mc_id')||'').then(()=>toast('ID copiado')));linha(box,'Membros','Quem faz parte',null,mais('members'));linha(box,'Regras','Regras do servidor',null,mais('rules'))}
  if(aba=='chat'){sec(box,'Mensagens');linha(box,'Filtro inteligente','Esconde xingamentos e bullying neste aparelho',S.p.filtro!='0',()=>{S.p.filtro=S.p.filtro=='0'?'1':'0';draw();save();re()});linha(box,'Filtrar mensagens','Fotos, áudios, arquivos e links',null,()=>{fecha();window.filtrar&&filtrar()})}
  if(aba=='call'){sec(box,'Chamadas');linha(box,'Volume do som',window.V10?V10.volName():'Médio',null,()=>{window.V10&&V10.volNext&&V10.volNext();re()});
   sec(box,'Testar','Uma ligação simulada, sem chamar ninguém.');const b=el_('button','b25 pri','Fazer ligação falsa');b.onclick=()=>{fecha();ligacaoFalsa()};box.append(b)}
  if(aba=='mc'){sec(box,'Jogo');linha(box,'Conectar o chat do jogo','Mostra o canal Servidor',LS_('rs_chatjogo')!='0',()=>{setJogo('rs_chatjogo',LS_('rs_chatjogo')=='0');re()});linha(box,'Jogadores de fora falam com os de dentro','Vale na call por proximidade',LS_('rs_fora')=='1',()=>{setJogo('rs_fora',LS_('rs_fora')!='1');re()});
   if(window.ResenhaApp&&window.mcBtnSet)linha(box,'Botão do Minecraft','Atalho flutuante e botão na notificação',window.mcBtnOn(),()=>{mcBtnSet(!mcBtnOn());re()})}
- if(aba=='dados'){sec(box,'Aplicativo');linha(box,'Atualizar agora','Busca e reinicia já novo',null,()=>{fecha();window.V10&&V10.update(true)});linha(box,'Registro de erros',(window.RA?RA.count():0)+' nesta sessão',null,()=>{fecha();sheet('Registro de erros',window.RA?RA.logView():el_('div'))});linha(box,'Modo teste','Bots simulados',S.p.teste=='1',()=>{S.p.teste=S.p.teste=='1'?'0':'1';bots(S.p.teste=='1');save();re()});
-  sec(box,'Dados');linha(box,'Limpar mensagens','Só neste aparelho',null,()=>confirma(box,'Apagar as mensagens deste aparelho?',mais('clear')));linha(box,'Refazer cadastro','Começar o perfil de novo',null,()=>confirma(box,'Apagar o perfil e começar de novo?',mais('redo')))}}
+ if(aba=='dados'){sec(box,'Aplicativo');linha(box,'Atualizar agora','Busca e reinicia já novo',null,()=>{fecha();window.V10&&V10.update(true)});linha(box,'Modo teste','Bots simulados',S.p.teste=='1',()=>{S.p.teste=S.p.teste=='1'?'0':'1';bots(S.p.teste=='1');save();re()});
+  sec(box,'Dados');linha(box,'Limpar mensagens','Só neste aparelho',null,()=>confirma(box,'Apagar as mensagens deste aparelho?',mais('clear')));linha(box,'Trocar de nome','Entrar de novo com outro nome',null,()=>confirma(box,'Apagar o perfil e entrar com outro nome?',mais('redo')))}}
 function confirma(box,t,fn){q('.cf25')&&q('.cf25').remove();const c=el_('div','cf25',`<span>${t}</span><button class="b25">Cancelar</button><button class="b25 no">Confirmar</button>`);const [a,b]=c.querySelectorAll('button');a.onclick=()=>c.remove();b.onclick=fn;box.append(c);c.scrollIntoView({block:'nearest'})}
 function render(){const r=q('#cfg25');if(!r)return;const nome=TABS.flatMap(t=>t[0]=='Geral'?t[1]:[t]).find(t=>t[0]==aba)[1];
  const it=([k,n,i],sub)=>`<button class="it${aba==k?' on':''}${sub?' sub':''}" data-k="${k}">${ic(i,18)}<span>${n}</span></button>`;
@@ -3163,7 +2612,7 @@ function desenha(){const r=q('#pf25');if(!r)return;const me=!quem,u=quem||S.p.us
  <hr><h5>SOBRE MIM</h5>${ed?`<textarea data-f="sobre" maxlength="190" rows="3" aria-label="Sobre mim">${esc(d.sobre||'')}</textarea>`:`<p>${esc(d.sobre||(me?'Conte algo sobre você':'—'))}</p>`}
  <h5>MEMBRO DESDE</h5><p>◆ ${d.desde?esc(data(d.desde)):'—'}${(me?S.p.mc:o.mc)?` · ⛏ ${esc(me?S.p.mc:o.mc)}`:''}</p>
  ${ed||d.song?`<div class="sp"><h5>OUVINDO SPOTIFY</h5><div class="m"><button class="cv" data-a="cv" ${ed?'':'disabled'} aria-label="Capa do álbum" ${img(d.cover)?`style="background-image:url('${img(d.cover)}')"`:''}>${img(d.cover)?'':'♪'}</button><div>${f('song','Música',60,'sg')}${f('artist','Artista',60)}${f('album','Álbum',60)}${ed?f('dur','Duração em segundos',4):''}</div></div><div class="pbar"><b></b></div><div class="tm"><span>0:00</span><span>${mmss(dur)}</span></div>${d.song?`<button class="go" data-a="sp">Ouvir no Spotify</button>`:''}</div>`:''}
- ${ed?`<h5>COR DO TEMA</h5><input type="color" data-f="cor" value="${cor(d.cor)}" aria-label="Cor do tema"><button class="lk" data-a="old">Trocar @, tag ou jogo</button>`:''}</div></div></article>`;
+ ${ed?`<h5>COR DO TEMA</h5><input type="color" data-f="cor" value="${cor(d.cor)}" aria-label="Cor do tema"><button class="lk" data-a="old">Trocar nome ou nick do jogo</button>`:''}</div></div></article>`;
  tags.forEach(t=>{const g=tagCv(t);g&&r.querySelector('.bdg').append(g)});
  r.querySelectorAll('[data-f]').forEach(i=>i.oninput=()=>{meu()[i.dataset.f]=i.value;if(i.type=='color')r.querySelector('article').style.setProperty('--c',i.value)});
  r.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a=='x'){if(ed)grava();r.remove()}else if(a=='ed'){if(ed)grava();ed^=1;desenha()}else if(a=='bn')foto(700,x=>{meu().banner=x;grava();desenha()});else if(a=='cv')foto(160,x=>{meu().cover=x;grava();desenha()});else if(a=='av')foto(128,x=>{S.p.avatar=x;U[S.p.user]={...U[S.p.user],av:x};grava();desenha()});else if(a=='sp')window.open('https://open.spotify.com/search/'+encodeURIComponent((d.song||'')+' '+(d.artist||'')),'_blank','noopener');else if(a=='old'){grava();r.remove();tut()}})}
@@ -3173,10 +2622,5 @@ let pub=0;setInterval(()=>{if(!S.p||q('#app').hidden)return;if(!pub&&RM){pub=1;p
  const h=q('#app>.top h1');if(h){let i=q('#inf25');if(!i){i=E('small','inf25');h.append(i)}const kd=callKind(),n=callPeers(kd).length||(INCALL&&CM==kd?parts().length:0);const t=(n?`Call ativa com ${n}`:'Ninguém em call')+' · '+(srvOn()?'servidor ligado':'servidor desligado');if(i.textContent!=t)i.textContent=t}
  const s=q('#pcs');if(s&&!q('#me25')){const b=E('button','me25',`<img src="${esc(av(S.p.user))}" alt=""><span>@${esc(S.p.user)}<small>Ver perfil</small></span>`);s.append(b)}},700);
 })();
-
-/* contador "online agora" da landing: batimento anônimo a cada 45 s (id aleatório, sem uid) */
-;(()=>{let id;try{id=sessionStorage.rpid||(sessionStorage.rpid=Math.random().toString(36).slice(2,14))}catch(e){id=Math.random().toString(36).slice(2,14)}
-const hb=()=>{try{const u=firebase.auth().currentUser;if(u&&u.emailVerified&&!document.hidden)firebase.firestore().collection('presenca').doc(id).set({t:Date.now()}).catch(()=>{})}catch(e){}};
-setTimeout(hb,4000);setInterval(hb,45000);addEventListener('visibilitychange',hb)})();
 </script>
 </body></html>

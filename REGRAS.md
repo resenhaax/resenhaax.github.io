@@ -20,3 +20,4 @@
 - `setInterval` criado dentro de tela precisa de `clearInterval` ao fechar.
 - Texto vindo de usuário entra com `textContent`, nunca `innerHTML`.
 - Mudou campo no banco? Atualize e publique `firebase/firestore.rules`.
+- Mudou Java? Confira se o job `apk` do Actions ficou verde antes de dar por pronto.

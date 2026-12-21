@@ -153,7 +153,7 @@ public class MainActivity extends Activity {
     };
 
     private boolean notifPendente() {
-        return Build.SDK_INT >= 33
+        return Build.VERSION.SDK_INT >= 33
                 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED;
     }
 
@@ -565,7 +565,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void pedirFabricante() {
-            runOnUiThread(() -> pedirFabricante(true));
+            runOnUiThread(() -> MainActivity.this.pedirFabricante(true));
         }
 
         @JavascriptInterface

@@ -58,7 +58,9 @@ else if(k=='reset'){dropPC(p);PC0[p]=Date.now()-3000}
 else if(k=='ice'){const pc=PC[p];if(!pc)return;if(pc.remoteDescription)await pc.addIceCandidate(d).catch(()=>{});else pc._q.push(d)}}
 function parts(){const a=[{k:'me',u:S.p.user,me:1,mute:MUTED}];PEERS.forEach(p=>{if(!p.isMe&&sameCall(p.peer)&&near(p.presence.pn))a.push({k:p.peer,pid:p.peer,u:p.presence.u||'?',mute:p.presence.mute})});if(S.p.teste=='1')BOTS.forEach(b=>a.push({k:b.u,u:b.u}));return a}
 function callUi(){const g=$('#cg');if(!g)return;const a=parts();cleanPC();
-g.className='cg n'+Math.min(a.length,4);g.innerHTML='';a.forEach(p=>{const t=document.createElement('div');t.className='ct';t.dataset.k=p.k;t.style.background=hcol(p.u);t.innerHTML=`<img class="cav" src="${esc(av(p.u))}"><span class="cn">${p.mute?ic('mute',14):''}@${esc(p.u)}${p.me?' (você)':''}</span>`;const v=VS[p.k];if(v){const e=document.createElement('video');e.autoplay=e.playsInline=true;e.muted=!!p.me;e.srcObject=v;t.prepend(e);t.classList.add('vid')}g.append(t)});pxLabels()}
+g.className='cg n'+Math.min(a.length,4);
+/* só redesenha quando algo muda: sem piscar e sem recriar os vídeos */
+const s=JSON.stringify(a.map(p=>[p.k,p.u,p.me,p.mute,VS[p.k]&&VS[p.k].id,av(p.u)]));if(g._s===s&&g.children.length==a.length)return pxLabels();g._s=s;g.innerHTML='';a.forEach(p=>{const t=document.createElement('div');t.className='ct';t.dataset.k=p.k;t.style.background=hcol(p.u);t.innerHTML=`<img class="cav" src="${esc(av(p.u))}"><span class="cn">${p.mute?ic('mute',14):''}@${esc(p.u)}${p.me?' (você)':''}</span>`;const v=VS[p.k];if(v){const e=document.createElement('video');e.autoplay=e.playsInline=true;e.muted=!!p.me;e.srcObject=v;t.prepend(e);t.classList.add('vid')}g.append(t)});pxLabels()}
 /* celular (APK): o WebView não tem getDisplayMedia, então o app captura a tela (24 quadros/s, JPEG 70%, tamanho 70%) e entrega os quadros em /__tela; aqui viram um vídeo de canvas para a call */
 async function telaNativa(){const A=window.ResenhaApp;A.iniciarTela();
  for(let i=0;;i++){await new Promise(r=>setTimeout(r,100));const e=A.telaEstado();if(e==2)break;if(e==3||i>600)throw 0}

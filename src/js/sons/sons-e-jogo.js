@@ -79,3 +79,8 @@ setInterval(()=>{st=document.querySelector('#call .stage25');if(!st)return;
  const run=on&&!document.querySelector('#call').hidden;
  if(run&&!rodando){rodando=1;ult=performance.now();visto=ult;requestAnimationFrame(loop)}else if(!run)rodando=0},400);
 })();
+
+/* atalhos: Esc fecha a janela aberta; M liga/desliga o microfone na call */
+addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea,[contenteditable]'))return;
+ if(e.key=='Escape'){const c=document.querySelector('#cfg25');if(c)return c.remove();const s=document.querySelector('#sheet');if(s&&!s.hidden)s.hidden=true}
+ else if((e.key=='m'||e.key=='M')&&!e.ctrlKey&&!e.metaKey&&!e.repeat){const c=document.querySelector('#call');c&&!c.hidden&&document.querySelector('#mu')?.click()}});

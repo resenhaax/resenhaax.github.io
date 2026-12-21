@@ -9,7 +9,7 @@ html,body{overscroll-behavior:none}`;document.head.insertAdjacentHTML('beforeend
 /* blocos de call somem; no lugar, barra azul */
 const el3=el;el=(m,p)=>{const d=el3(m,p);if(m.type=='call')d.dataset.call=1;return d};try{S.p&&draw()}catch(e){}
 const bar=document.createElement('div');bar.id='cbar';const tp=$('#app>.top');tp&&tp.after(bar);let t0=0,mode='n';
-const setB=html=>{if(bar._h!==html){bar._h=html;bar.innerHTML=html}};const fmt=s=>{const m=Math.floor(s/60),x=s%60;return m+' min '+String(x).padStart(2,'0')+' s'};
+const setB=html=>{const c=html.replace(/\d+ min \d\d s/,'');if(bar._c!==c){bar._c=c;bar.innerHTML=html}else{const s=bar.querySelector(':scope>span'),t=/<span>(.*?)<\/span>/.exec(html);if(s&&t&&s.textContent!=t[1])s.textContent=t[1]}};const fmt=s=>{const m=Math.floor(s/60),x=s%60;return m+' min '+String(x).padStart(2,'0')+' s'};
 setInterval(()=>{const kind=callKind(),sv=srvOn(),mine=typeof INCALL!='undefined'&&INCALL;
 /* a barra mostra UM tipo de call, o do canal aberto: Geral = normal, canal Servidor = proximidade (só com servidor ligado).
    Único extra: se EU estou numa call de proximidade e vejo o Geral, aparece só o atalho para voltar a ela (sem contar ninguém). */

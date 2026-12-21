@@ -41,3 +41,11 @@ body #call .main25 .cb .cbtn:active{transform:scale(.9)}
 .cr.cad{max-width:440px!important;margin:auto}.cr.cad [hidden]{display:none!important}
 .cadbar{display:flex;gap:6px;margin:12px 0}.cadbar i{flex:1;height:5px;border-radius:3px;background:var(--bd)}.cadbar i.on{background:var(--ac)}
 .cadnav{display:flex;gap:8px;width:100%}.cadnav .btn{flex:1;min-height:46px;justify-content:center}
+
+/* barra da call: botões fixos (não crescem nem fogem do dedo) e sempre por cima */
+body #call .main25 .cb{position:relative;z-index:6;gap:10px}
+body #call #pcv{pointer-events:none}
+body #call .main25 .cb .cbtn,body #call .main25 .cb:hover .cbtn,body #call .main25 .cb .cbtn:not(#hg):hover{width:52px!important;height:52px;flex:none;transform:none!important;touch-action:manipulation;transition:background-color .15s,filter .15s!important}
+body #call .main25 .cb #hg,body #call .main25 .cb:has(.cbtn:not(#hg):hover) #hg,body #call .main25 .cb #hg:hover{width:76px!important}
+body #call .main25 .cb .cbtn:active{filter:brightness(1.35)}
+@media(max-width:380px){body #call .main25 .cb{gap:6px}body #call .main25 .cb .cbtn:not(#hg){width:46px!important;height:46px}}

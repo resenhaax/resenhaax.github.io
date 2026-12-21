@@ -31,9 +31,25 @@ const m=/Build #(\d+)/.exec((await r.json()).body||"");if(!m||+m[1]<=B||document
 const a=document.createElement("a");a.id="rs-upd";a.href="https://github.com/"+R+"/releases/latest/download/Resenha-Setup.exe";
 a.textContent="Nova versão do Resenha disponível — clique para atualizar";
 a.style.cssText="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;background:#1f6bff;color:#fff;font:600 14px system-ui;padding:10px 16px;border-radius:12px;text-decoration:none;box-shadow:0 6px 24px #0008";
-document.body.appendChild(a);setTimeout(()=>a.remove(),20000)}catch(e){}}
+a.onclick=()=>setTimeout(()=>a.remove(),800);document.body.appendChild(a);setTimeout(()=>a.remove(),120000)}catch(e){}}
 setTimeout(c,8000);setInterval(c,3*3600*1000)})();
 "#;
+
+/// Abre um endereço no navegador padrão, sem janela de console.
+fn abrir_fora(url: &str) {
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        let _ = std::process::Command::new("rundll32")
+            .args(["url.dll,FileProtocolHandler", url])
+            .creation_flags(0x08000000)
+            .spawn();
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = std::process::Command::new("xdg-open").arg(url).spawn();
+    }
+}
 
 fn mostrar(app: &AppHandle) {
     if let Some(w) = app.get_webview_window("main") {
@@ -57,7 +73,16 @@ fn main() {
                 .title("Resenha")
                 .inner_size(1100.0, 760.0)
                 .min_inner_size(380.0, 520.0)
-                .initialization_script(&AVISO_UPDATE.replace("__BUILD__", BUILD));
+                .initialization_script(&AVISO_UPDATE.replace("__BUILD__", BUILD))
+                // links de download do GitHub abrem no navegador (antes a janela do app navegava para o .exe e congelava)
+                .on_navigation(|url| {
+                    let h = url.host_str().unwrap_or("");
+                    if h == "github.com" || h.ends_with(".githubusercontent.com") {
+                        abrir_fora(url.as_str());
+                        return false;
+                    }
+                    true
+                });
             #[cfg(windows)]
             {
                 b = b.additional_browser_args(ARGS);

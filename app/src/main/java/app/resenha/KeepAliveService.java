@@ -61,6 +61,7 @@ public class KeepAliveService extends Service {
         }
         inst = this;
         criarCanal();
+        segurarCpu();
         if (intent != null && ACAO_TELA.equals(intent.getAction())) {
             // o tipo mediaProjection só pode subir DEPOIS de o usuário aceitar o pedido de captura
             int t = ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK | ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION;
@@ -93,18 +94,29 @@ public class KeepAliveService extends Service {
         emCall = on;
         if (on) {
             try {
-                PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
-                cpu = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "resenha:call");
-                cpu.acquire(6 * 60 * 60 * 1000L); // trava de segurança: 6 h
+                segurarCpu();
                 WifiManager wm = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
                 wifi = wm.createWifiLock(WifiManager.WIFI_MODE_FULL_LOW_LATENCY, "resenha:call");
                 wifi.acquire();
             } catch (Exception ignored) {}
         } else {
-            soltar();
+            try { if (wifi != null && wifi.isHeld()) wifi.release(); } catch (Exception ignored) {}
+            wifi = null; // a CPU continua presa: o chat segue recebendo com a tela apagada
         }
         try {
             ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(ID, notificacao());
+        } catch (Exception ignored) {}
+    }
+
+    /** Mantém a CPU acordada com a tela apagada (chat e call). Renovada sempre que o serviço é (re)iniciado. */
+    private synchronized void segurarCpu() {
+        try {
+            if (cpu == null) {
+                PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+                cpu = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "resenha:bg");
+                cpu.setReferenceCounted(false);
+            }
+            cpu.acquire(8 * 60 * 60 * 1000L); // trava de segurança: 8 h (renova ao abrir o app)
         } catch (Exception ignored) {}
     }
 

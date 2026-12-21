@@ -278,7 +278,7 @@ function criarVozRemota(ac, stream) {
     if (hr.positionX) { hr.positionX.setTargetAtTime(x, t, .05); hr.positionY.setTargetAtTime(y, t, .05); hr.positionZ.setTargetAtTime(z, t, .05) } else hr.setPosition(x, y, z) };
   return {
     atualizar(dados, eu, outro) {
-      const m = pxPar(dados, eu, outro), v = m === undefined ? 1 : m ? m.v : 0;
+      const m = pxPar(dados, eu, outro), kv = (window.PXVOL ? PXVOL.get(outro) : 1), v = (m === undefined ? 1 : m ? m.v : 0) * kv; // kv = volume que a pessoa escolheu para esse jogador (radar)
       const t = ac.currentTime, md = D3.mode;
       vol.gain.setTargetAtTime(v, t, .09);
       if (m && md == '3dp') { girar('hr'); if (rota == 'hr') { let [az, el] = d3Pos(m); el = Math.max(-1.35, Math.min(1.35, el * 1.35)); lugar(az, el, t, m.d); alt.gain.setTargetAtTime(Math.max(-9, Math.min(6, el * 5)), t, .2); par.gain.setTargetAtTime(m.c < 6000 ? -5 : 0, t, .2) } pan.pan.setTargetAtTime(0, t, .15) }

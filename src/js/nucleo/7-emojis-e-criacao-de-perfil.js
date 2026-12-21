@@ -24,13 +24,13 @@ new MutationObserver(r=>r.forEach(x=>x.addedNodes.forEach(n=>{if(n.classList&&n.
 function toast(t){document.querySelectorAll('.tst').forEach(x=>x.remove());const bad=/inválid|não |indispon|digite|informe|escolha|uso|acima|silenci|bloque|máximo|precisa/i.test(t),e=document.createElement('div');e.className='tst'+(bad?' bad':'');e.innerHTML=`<span class="tsi">${bad?'!':'✓'}</span><span>${esc(t)}</span>`;document.body.append(e);setTimeout(()=>{e.classList.add('out');setTimeout(()=>e.remove(),220)},2600)}
 const slug=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,'_').replace(/[^a-z0-9_.]/g,'').slice(0,20);
 function tut(){const P=S.p||{},edit=!!P.user,d={theme:document.documentElement.dataset.theme||'light',btn:'lado',teste:'0',...P,nome:P.nome||'',user:P.user||'',mcB:P.mcB??(P.edition=='Bedrock'?P.mc||'':''),mcJ:P.mcJ??(P.edition=='Java'?P.mc||'':''),tags:(Array.isArray(P.tags)&&P.tags.length?P.tags:(!edit&&CFG.tags.some(t=>t.id=='player')?['player']:[])).slice(0,1)},T=$('#tut');let manual=edit;T.hidden=false;T.style.zIndex='2147483000';T.style.pointerEvents='auto';document.querySelectorAll('.page,.menu,#sheet').forEach(x=>{if(x.id=='sheet')x.hidden=true;else x.remove()});
-T.innerHTML=`<div class="cr ent"><div class="top"><h2>${edit?'Editar perfil':'Bem-vindo ao Resenha'}</h2><p>${edit?'Mude o que quiser. Fica salvo neste aparelho.':'Monte seu perfil e entre. Sem conta e sem senha.'}</p></div>
+T.innerHTML=`<div class="cr ent"><div class="top"><h2>${edit?'Editar perfil':'Bem-vindo ao Resenha'}</h2><p>${edit?'Mude o que quiser. Fica salvo neste aparelho.':'Só o nome é obrigatório. O resto você completa depois em Editar perfil.'}</p></div>
 <section class="card"><h3><i>1</i>Você</h3><div class="hd"><button class="avb" id="avb" type="button" aria-label="Escolher foto"><img class="pv" id="pv" alt=""><span class="avc">${ic('image',18)}</span></button><div class="hc">
 <label class="fl"><span>Nome</span><input class="in" id="fn" maxlength="24" placeholder="Como te chamam" autocomplete="off" autocapitalize="words"></label><small class="er" id="e_fn"></small>
 <label class="fl"><span>Usuário</span><div class="in at" id="w_fu"><b>@</b><input id="fu" maxlength="20" placeholder="gerado pelo nome" autocomplete="off" autocapitalize="none" spellcheck="false"></div></label><small class="er" id="e_fu"></small></div></div></section>
-<section class="card"><h3><i>2</i>No Minecraft</h3><p class="hint">Seu nick é como a call por proximidade te encontra no jogo. Informe pelo menos um.</p>
+<section class="card"><h3><i>2</i>No Minecraft <small class="mu">(opcional)</small></h3><p class="hint">O nick é como a call por proximidade te encontra no jogo. Pode preencher depois em Editar perfil.</p>
 <div class="two"><label class="fl"><span>${ic('cube',14)} Bedrock</span><input class="in" id="fb" maxlength="16" placeholder="Nick" autocomplete="off"></label><label class="fl"><span>${ic('cup',14)} Java</span><input class="in" id="fj" maxlength="16" placeholder="Nick" autocomplete="off"></label></div><small class="er" id="e_mc"></small></section>
-<section class="card"><h3><i>3</i>Sua tag</h3><div class="prv" id="prv"></div><div class="tgr" id="tgr"></div><small class="er" id="e_tg"></small></section>
+<section class="card"><h3><i>3</i>Sua tag <small class="mu">(opcional)</small></h3><div class="prv" id="prv"></div><div class="tgr" id="tgr"></div><small class="er" id="e_tg"></small></section>
 <section class="card more"><details class="fl"><summary>Aparência e preferências</summary><div id="fs"></div></details><details class="fl"><summary>Regras do chat</summary><div id="fr"></div></details></section>
 <div class="foot"><button class="btn pr big" id="go" type="button">${edit?'Salvar':'Entrar no Resenha'}</button><small class="mu">${edit?'Você pode editar de novo quando quiser.':'Ao entrar você concorda com as regras. Seu perfil fica neste aparelho.'}</small></div></div>`;
 const pv=$('#pv'),fn=$('#fn'),fu=$('#fu'),setAv=()=>pv.src=d.avatar||defAv(d.user||d.nome||'?');
@@ -50,8 +50,7 @@ if(!edit&&!matchMedia('(pointer:coarse)').matches)setTimeout(()=>{try{fn.focus()
 $('#go').onclick=()=>{d.nome=fn.value.trim();
 if(!d.nome)return fail('fn','Digite seu nome',fn);
 if(!/^[a-z0-9_.]{2,20}$/.test(d.user))return fail('fu','Use de 2 a 20 letras, números, _ ou .',$('#w_fu'),fu);
-if(!d.mcB&&!d.mcJ)return fail('mc','Informe pelo menos um nick do jogo',null,$('#fb'));
-if(!d.tags.length)return fail('tg','Escolha uma tag',$('#tgr'));
+if(!d.tags.length)d.tags=['player'];
 if(d.user!==P.user){const pe=(RM&&RM.peers?RM.peers():PEERS)||[];if(pe.some(q=>!q.isMe&&q.presence&&q.presence.u==d.user&&!(uid&&q.presence.uid===uid)))return fail('fu','Esse @ já está em uso por alguém online',$('#w_fu'),fu)}
 S.p={...d,mc:d.mcB||d.mcJ,edition:d.mcB?'Bedrock':'Java',avatar:d.avatar||defAv(d.user)};save();T.hidden=true;theme(S.p.theme);
 if(edit){U[S.p.user]={...(U[S.p.user]||{}),av:S.p.avatar,tags:S.p.tags,mc:S.p.mc,ed:S.p.edition};try{window._sync()}catch(e){console.warn('sync perfil',e)}T.hidden=true;try{header()}catch(e){}document.querySelectorAll('img.av[data-u]').forEach(i=>i.src=av(i.dataset.u));const ot=(P.tags||[])[0]||'',nt=(S.p.tags||[])[0]||'';localStorage.setItem('tag_last',nt);if(nt&&ot!==nt)send({type:'text',x:'\u2063TAG:'+nt});toast('Perfil atualizado')}else start()}}

@@ -6,8 +6,8 @@
 <title>Resenha</title>
 <meta name="claude:search" content="Resenha: chat em tempo real no estilo Discord para jogadores de Minecraft: canal Geral, presença online, calls de voz normal e por proximidade (MineHost), áudio, imagens e arquivos. Uma tag pixelada por usuário feita a partir dos emojis do aparelho e seletor com todos os emojis. Login opcional com usuário e senha para sincronizar entre aparelhos.">
 <meta name="app-version" content="25">
-<meta name="app-key" content="026e3a8e424ec7f4adc6ca15">
-<meta name="app-hash" content="4bf086d1a15bb70dc7b9ea2f23eb34e45785d06d66438e2f98b75e1727902cb5">
+<meta name="app-key" content="507a2c012a6014f8f540f147">
+<meta name="app-hash" content="d8f00876d3ec8fd03ddc6b13e99c3c704fbea0a8eeac43c9fe24798250638c1f">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <script>
 /* @@VIGIA — se o app não abrir 3 vezes seguidas, limpa só o CACHE do navegador (nunca os dados da conta) e recarrega uma vez */
@@ -619,7 +619,7 @@ function criarVozRemota(ac, stream) {
     if (hr.positionX) { hr.positionX.setTargetAtTime(x, t, .05); hr.positionY.setTargetAtTime(y, t, .05); hr.positionZ.setTargetAtTime(z, t, .05) } else hr.setPosition(x, y, z) };
   return {
     atualizar(dados, eu, outro) {
-      const m = pxPar(dados, eu, outro), v = m === undefined ? 1 : m ? m.v : 0;
+      const m = pxPar(dados, eu, outro), kv = (window.PXVOL ? PXVOL.get(outro) : 1), v = (m === undefined ? 1 : m ? m.v : 0) * kv; // kv = volume que a pessoa escolheu para esse jogador (radar)
       const t = ac.currentTime, md = D3.mode;
       vol.gain.setTargetAtTime(v, t, .09);
       if (m && md == '3dp') { girar('hr'); if (rota == 'hr') { let [az, el] = d3Pos(m); el = Math.max(-1.35, Math.min(1.35, el * 1.35)); lugar(az, el, t, m.d); alt.gain.setTargetAtTime(Math.max(-9, Math.min(6, el * 5)), t, .2); par.gain.setTargetAtTime(m.c < 6000 ? -5 : 0, t, .2) } pan.pan.setTargetAtTime(0, t, .15) }
@@ -1043,13 +1043,13 @@ new MutationObserver(r=>r.forEach(x=>x.addedNodes.forEach(n=>{if(n.classList&&n.
 function toast(t){document.querySelectorAll('.tst').forEach(x=>x.remove());const bad=/inválid|não |indispon|digite|informe|escolha|uso|acima|silenci|bloque|máximo|precisa/i.test(t),e=document.createElement('div');e.className='tst'+(bad?' bad':'');e.innerHTML=`<span class="tsi">${bad?'!':'✓'}</span><span>${esc(t)}</span>`;document.body.append(e);setTimeout(()=>{e.classList.add('out');setTimeout(()=>e.remove(),220)},2600)}
 const slug=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,'_').replace(/[^a-z0-9_.]/g,'').slice(0,20);
 function tut(){const P=S.p||{},edit=!!P.user,d={theme:document.documentElement.dataset.theme||'light',btn:'lado',teste:'0',...P,nome:P.nome||'',user:P.user||'',mcB:P.mcB??(P.edition=='Bedrock'?P.mc||'':''),mcJ:P.mcJ??(P.edition=='Java'?P.mc||'':''),tags:(Array.isArray(P.tags)&&P.tags.length?P.tags:(!edit&&CFG.tags.some(t=>t.id=='player')?['player']:[])).slice(0,1)},T=$('#tut');let manual=edit;T.hidden=false;T.style.zIndex='2147483000';T.style.pointerEvents='auto';document.querySelectorAll('.page,.menu,#sheet').forEach(x=>{if(x.id=='sheet')x.hidden=true;else x.remove()});
-T.innerHTML=`<div class="cr ent"><div class="top"><h2>${edit?'Editar perfil':'Bem-vindo ao Resenha'}</h2><p>${edit?'Mude o que quiser. Fica salvo neste aparelho.':'Monte seu perfil e entre. Sem conta e sem senha.'}</p></div>
+T.innerHTML=`<div class="cr ent"><div class="top"><h2>${edit?'Editar perfil':'Bem-vindo ao Resenha'}</h2><p>${edit?'Mude o que quiser. Fica salvo neste aparelho.':'Só o nome é obrigatório. O resto você completa depois em Editar perfil.'}</p></div>
 <section class="card"><h3><i>1</i>Você</h3><div class="hd"><button class="avb" id="avb" type="button" aria-label="Escolher foto"><img class="pv" id="pv" alt=""><span class="avc">${ic('image',18)}</span></button><div class="hc">
 <label class="fl"><span>Nome</span><input class="in" id="fn" maxlength="24" placeholder="Como te chamam" autocomplete="off" autocapitalize="words"></label><small class="er" id="e_fn"></small>
 <label class="fl"><span>Usuário</span><div class="in at" id="w_fu"><b>@</b><input id="fu" maxlength="20" placeholder="gerado pelo nome" autocomplete="off" autocapitalize="none" spellcheck="false"></div></label><small class="er" id="e_fu"></small></div></div></section>
-<section class="card"><h3><i>2</i>No Minecraft</h3><p class="hint">Seu nick é como a call por proximidade te encontra no jogo. Informe pelo menos um.</p>
+<section class="card"><h3><i>2</i>No Minecraft <small class="mu">(opcional)</small></h3><p class="hint">O nick é como a call por proximidade te encontra no jogo. Pode preencher depois em Editar perfil.</p>
 <div class="two"><label class="fl"><span>${ic('cube',14)} Bedrock</span><input class="in" id="fb" maxlength="16" placeholder="Nick" autocomplete="off"></label><label class="fl"><span>${ic('cup',14)} Java</span><input class="in" id="fj" maxlength="16" placeholder="Nick" autocomplete="off"></label></div><small class="er" id="e_mc"></small></section>
-<section class="card"><h3><i>3</i>Sua tag</h3><div class="prv" id="prv"></div><div class="tgr" id="tgr"></div><small class="er" id="e_tg"></small></section>
+<section class="card"><h3><i>3</i>Sua tag <small class="mu">(opcional)</small></h3><div class="prv" id="prv"></div><div class="tgr" id="tgr"></div><small class="er" id="e_tg"></small></section>
 <section class="card more"><details class="fl"><summary>Aparência e preferências</summary><div id="fs"></div></details><details class="fl"><summary>Regras do chat</summary><div id="fr"></div></details></section>
 <div class="foot"><button class="btn pr big" id="go" type="button">${edit?'Salvar':'Entrar no Resenha'}</button><small class="mu">${edit?'Você pode editar de novo quando quiser.':'Ao entrar você concorda com as regras. Seu perfil fica neste aparelho.'}</small></div></div>`;
 const pv=$('#pv'),fn=$('#fn'),fu=$('#fu'),setAv=()=>pv.src=d.avatar||defAv(d.user||d.nome||'?');
@@ -1069,8 +1069,7 @@ if(!edit&&!matchMedia('(pointer:coarse)').matches)setTimeout(()=>{try{fn.focus()
 $('#go').onclick=()=>{d.nome=fn.value.trim();
 if(!d.nome)return fail('fn','Digite seu nome',fn);
 if(!/^[a-z0-9_.]{2,20}$/.test(d.user))return fail('fu','Use de 2 a 20 letras, números, _ ou .',$('#w_fu'),fu);
-if(!d.mcB&&!d.mcJ)return fail('mc','Informe pelo menos um nick do jogo',null,$('#fb'));
-if(!d.tags.length)return fail('tg','Escolha uma tag',$('#tgr'));
+if(!d.tags.length)d.tags=['player'];
 if(d.user!==P.user){const pe=(RM&&RM.peers?RM.peers():PEERS)||[];if(pe.some(q=>!q.isMe&&q.presence&&q.presence.u==d.user&&!(uid&&q.presence.uid===uid)))return fail('fu','Esse @ já está em uso por alguém online',$('#w_fu'),fu)}
 S.p={...d,mc:d.mcB||d.mcJ,edition:d.mcB?'Bedrock':'Java',avatar:d.avatar||defAv(d.user)};save();T.hidden=true;theme(S.p.theme);
 if(edit){U[S.p.user]={...(U[S.p.user]||{}),av:S.p.avatar,tags:S.p.tags,mc:S.p.mc,ed:S.p.edition};try{window._sync()}catch(e){console.warn('sync perfil',e)}T.hidden=true;try{header()}catch(e){}document.querySelectorAll('img.av[data-u]').forEach(i=>i.src=av(i.dataset.u));const ot=(P.tags||[])[0]||'',nt=(S.p.tags||[])[0]||'';localStorage.setItem('tag_last',nt);if(nt&&ot!==nt)send({type:'text',x:'\u2063TAG:'+nt});toast('Perfil atualizado')}else start()}}
@@ -1230,7 +1229,7 @@ const row=(t,s,fn,on)=>{const b=E('button','op',`<span>${t}<small>${s}</small></
 const tg=fn=>()=>{fn();save();p.remove();config()},act=id=>()=>{p.remove();moreAct({id})};
 sec('Aplicativo');row('Atualizar agora','Versão '+(window.V10?V10.ver:'')+' · busca e reinicia já novo',()=>{p.remove();window.V10&&V10.update(true)});row('Volume do som','Agora: '+(window.V10?V10.volName():'Médio')+' · toque para trocar (mínimo, médio, máximo)',tg(()=>{window.V10&&V10.volNext()}));sec('Segurança');row('Filtro inteligente','Esconde xingamentos, racismo e bullying neste aparelho',tg(()=>{S.p.filtro=S.p.filtro=='0'?'1':'0';draw()}),S.p.filtro!='0');
 sec('Aparência e envio');row('Tema escuro','Cores do aplicativo',tg(()=>{S.p.theme=S.p.theme=='dark'?'light':'dark';theme(S.p.theme)}),S.p.theme=='dark');row('Botão de enviar acima','Fica acima da caixa de texto',tg(()=>{S.p.btn=S.p.btn=='acima'?'lado':'acima';ui()}),S.p.btn=='acima');row('Mais opções','Outros ajustes do app',act('settings'));
-if(window.ResenhaApp&&window.mcBtnSet){sec('Minecraft');row('Botão do Minecraft','Atalho flutuante e botão na notificação. Escondido por padrão',tg(()=>window.mcBtnSet(!window.mcBtnOn())),window.mcBtnOn())}sec('Conta e servidor');row('Editar perfil','Foto, nome e tag',act('profile'));row('Membros','Quem faz parte',act('members'));row('Regras','Regras do servidor',act('rules'));
+if(window.ResenhaApp&&window.mcBtnSet){sec('Minecraft');row('Botão do Minecraft','Atalho flutuante e botão na notificação. Escondido por padrão',tg(()=>window.mcBtnSet(!window.mcBtnOn())),window.mcBtnOn())}if(window.ResenhaApp&&ResenhaApp.pedirBateria){sec('Segundo plano');let ok=0;try{ok=ResenhaApp.bateriaOk&&ResenhaApp.bateriaOk()}catch(e){}row('Funcionar com a tela desligada',ok?'Permitido. O app não é pausado em segundo plano':'Toque para permitir, senão o Android pausa o app',()=>{try{ResenhaApp.pedirBateria()}catch(e){}p.remove()})}try{const fb=window.ResenhaApp&&ResenhaApp.fabricante&&ResenhaApp.fabricante();if(fb)row('Ajuste do '+(fb=='xiaomi'?'Xiaomi':'Samsung'),'Início automático e bateria do fabricante',()=>{try{ResenhaApp.pedirFabricante()}catch(e){}p.remove()})}catch(e){}sec('Conta e servidor');row('Editar perfil','Foto, nome e tag',act('profile'));row('Membros','Quem faz parte',act('members'));row('Regras','Regras do servidor',act('rules'));
 sec('Dados');row('Trocar de nome','Entrar de novo com outro nome',()=>ask('Trocar de nome? O perfil deste aparelho será apagado.',act('redo')));row('Limpar mensagens','Só neste aparelho',()=>{p.remove();ask('Apagar as mensagens deste aparelho?',()=>moreAct({id:'clear'}))});row('Apagar conta','Remove @, nome e dados para sempre',()=>{p.remove();ask('Apagar a conta para sempre? Não dá para desfazer.',()=>window.apagarConta&&apagarConta())})}
 /* GIFs (KLIPY) */
 function gifs(){const[p,box]=page('GIFs');let k=localStorage.getItem('klipy');const i=E('input','op'),g=E('div','gd');box.append(i,g);
@@ -1625,6 +1624,83 @@ const t0=toast;toast=(...a)=>{rlog(a[0]);return t0(...a)};
 let wasCall='';setInterval(()=>{const c=typeof INCALL!='undefined'&&INCALL?(CM=='p'?'proximidade':'normal'):'';if(c!=wasCall){rlog(c?'entrou na call '+c:'saiu da call');wasCall=c}
 if(!HOST&&RM&&RLQ.length&&window.SRVST&&SRVST.on&&(PEERS||[]).some(p=>p.presence&&p.presence.srvh))RM.emit('rlog',{l:RLQ.splice(0,10)})},2000);
 document.head.insertAdjacentHTML('beforeend',`<style>.srvc{margin:4px 0 2px;width:100%;max-width:380px;border-radius:14px;overflow:hidden;background:var(--sf2,#2b2d31);border:1px solid var(--bd,#ffffff14)}.srvrow .bub{overflow:visible}.srvc.end{opacity:.8}.srvc.end .sb{filter:grayscale(1) brightness(.55)}.srvc.end .sbd{padding:10px 12px}.sys.srvoff{opacity:.8}.srvc .sb{height:130px;background:center/cover;display:flex;align-items:flex-end;gap:10px;padding:12px;color:#fff;text-shadow:0 1px 4px #000}.srvc .sb img{width:46px;height:46px;border-radius:10px;border:2px solid #fff}.srvc .sb b{display:block;font-size:17px}.srvc .sbd{display:flex;flex-direction:column;gap:8px;padding:12px}.srvc .sr{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.srvc .sr{justify-content:space-between}.srvc .sr span{flex:1 1 100%;min-width:0;display:flex;flex-direction:column}.srvc .sr .btn{flex:1}.srvc code{font-weight:600;font-size:13px;overflow-wrap:anywhere}.srvc .sbd>.btn.pr{width:100%;justify-content:center}.pxs{display:block;font-size:11px;font-weight:400;opacity:.75;margin-top:2px}.pxs.warn{color:#f0b232;opacity:1}#cg .ct .cd{position:absolute;top:8px;right:10px;font-size:11px;font-weight:600;padding:2px 7px;border-radius:8px;background:#0008;color:#fff}#cg .ct .cd:empty{display:none}#cg .ct{transition:opacity .3s}</style>`)})();
+</script>
+<script type="text/plain" class="app">/* @@JS_RADAR — radar da call por proximidade + volume de cada pessoa. Só lê o que o MineHost já manda (PX); não mexe no cálculo. */
+(()=>{
+const KV='rs_pxvol',ld=()=>{try{return JSON.parse(localStorage.getItem(KV))||{}}catch(e){return{}}};
+const VOL=ld(),low=n=>String(n||'').toLowerCase();
+window.PXVOL={get:n=>{const v=VOL[low(n)];return typeof v=='number'?v:1},set:(n,v)=>{VOL[low(n)]=v;try{localStorage.setItem(KV,JSON.stringify(VOL))}catch(e){}}};
+const btn=document.createElement('button');btn.id='pxr';btn.className='btn';btn.hidden=true;btn.type='button';
+btn.style.cssText='position:fixed;left:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:64;padding:8px 12px;display:flex;gap:6px;align-items:center';
+btn.innerHTML=ic('radar',18)+'<span>Radar</span>';document.body.append(btn);
+setInterval(()=>{try{btn.hidden=!(CM=='p'&&INCALL)}catch(e){}},700);
+let tm=0,sig='';
+const near=()=>{const o=[];try{const me=PX&&PX.players&&pxk(PX.players,PN);if(!me)return{me:null,list:o};for(const k in PX.mix||{}){if(k.startsWith(me+'>')&&PX.mix[k])o.push({n:k.slice(me.length+1),m:PX.mix[k]})}o.sort((a,b)=>a.m.d-b.m.d);return{me,list:o}}catch(e){return{me:null,list:o}}};
+function draw(){
+ const w=document.getElementById('pxrd'),sh=document.getElementById('sheet');if(!w||!sh||sh.hidden){clearInterval(tm);tm=0;return}
+ const c=w.querySelector('#pxc'),x=c.getContext('2d'),W=c.width,cx=W/2,rad=cx-26,css=getComputedStyle(document.documentElement),tx=(css.getPropertyValue('--tx')||'#888').trim(),bd=(css.getPropertyValue('--bd')||'#888').trim(),AZ='#1f6bff';
+ const {me,list}=near(),R=(PX&&PX.voice)||48,tot=PX&&PX.players?Object.keys(PX.players).length-1:0;
+ x.clearRect(0,0,W,W);x.lineWidth=2;x.strokeStyle=bd;x.fillStyle=tx;x.textAlign='center';x.font='600 20px system-ui,sans-serif';
+ [1/3,2/3,1].forEach(f=>{x.beginPath();x.arc(cx,cx,rad*f,0,7);x.stroke()});
+ x.globalAlpha=.55;x.fillText(Math.round(R)+' m',cx,cx-rad+20);x.globalAlpha=1;
+ x.fillStyle=AZ;x.beginPath();x.moveTo(cx,cx-16);x.lineTo(cx+10,cx+8);x.lineTo(cx-10,cx+8);x.closePath();x.fill();
+ for(const p of list){const m=p.m,f=Math.min(1,(m.d||0)/R),a=(m.a||0)*Math.PI/180,px=cx+rad*f*Math.sin(a),py=cx-rad*f*Math.cos(a),mu=PXVOL.get(p.n)==0;
+  x.globalAlpha=mu?.3:.4+.6*(m.v||0);x.fillStyle=mu?tx:AZ;x.beginPath();x.arc(px,py,13,0,7);x.fill();
+  x.globalAlpha=1;x.fillStyle=tx;x.font='600 18px system-ui,sans-serif';x.fillText(p.n.slice(0,10),px,Math.min(W-6,py+34))}
+ const s=w.querySelector('#pxs');s.textContent=!PX?'Aguardando o servidor…':!me?'Seu nick não está no jogo':list.length+' perto de você'+(tot>list.length?' · '+(tot-list.length)+' fora do alcance':'');
+ const g=list.map(p=>p.n).join('|'),box=w.querySelector('#pxl');
+ if(g!==sig){sig=g;box.innerHTML='';for(const p of list){const r=document.createElement('div');r.style.cssText='display:flex;align-items:center;gap:10px;padding:8px 0';
+  const pct=Math.round(PXVOL.get(p.n)*100);
+  r.innerHTML=`<span style="flex:1;min-width:0"><b>${esc(p.n)}</b><small class="mu" data-d="${esc(p.n)}" style="display:block"></small></span><input type="range" min="0" max="200" step="5" value="${pct}" style="flex:1.3"><span data-p style="width:44px;text-align:right">${pct}%</span>`;
+  const inp=r.querySelector('input'),lb=r.querySelector('[data-p]');inp.oninput=()=>{PXVOL.set(p.n,inp.value/100);lb.textContent=inp.value+'%'};box.append(r)}
+  if(!list.length)box.innerHTML='<small class="mu">Ninguém por perto agora. Quem chegar no alcance aparece aqui.</small>'}
+ for(const p of list){const e=box.querySelector('[data-d="'+(window.CSS&&CSS.escape?CSS.escape(p.n):p.n)+'"]');if(e)e.textContent=p.m.d<2?'do seu lado':Math.round(p.m.d)+' m · volume '+Math.round(p.m.v*100)+'%'}
+}
+btn.onclick=()=>{const w=document.createElement('div');w.id='pxrd';w.innerHTML='<canvas id="pxc" width="520" height="520" style="width:min(280px,100%);aspect-ratio:1;display:block;margin:0 auto"></canvas><small class="mu" id="pxs" style="display:block;text-align:center;margin:8px 0"></small><div id="pxl"></div>';sig='\u0000';sheet('Radar de proximidade',w);clearInterval(tm);tm=setInterval(draw,120);draw()};
+})();
+</script>
+<script type="text/plain" class="app">/* @@JS_CAM — câmera na call: trocar frontal/traseira, escolher câmera, qualidade, espelho, lanterna e zoom. Troca sem derrubar a call (replaceTrack). */
+(()=>{
+const md=navigator.mediaDevices;if(!md||!md.getUserMedia)return;
+const g0=md.getUserMedia.bind(md);
+const LG=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},LS_=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const C=Object.assign({facing:'user',id:null,h:720,mir:true,set:false},LG('rs_cam',{})),save=()=>LS_('rs_cam',C);
+const DIM={360:[640,360],720:[1280,720],1080:[1920,1080]};
+const vc=()=>{const[w,h]=DIM[C.h]||DIM[720];return{width:{ideal:w},height:{ideal:h},frameRate:{ideal:30},...(C.id?{deviceId:{exact:C.id}}:{facingMode:{ideal:C.facing}})}};
+/* a câmera que o usuário escolheu da última vez já abre certa na próxima call */
+md.getUserMedia=c=>{let c2=c;try{if(C.set&&c&&c.video&&!c.audio&&typeof c.video=='object'&&!c.video.deviceId&&!c.video.facingMode)c2={...c,video:{...c.video,...vc()}}}catch(e){}
+ return g0(c2).catch(e=>{if(c2!==c&&/Overconstrained|NotFound/.test(e.name)){C.id=null;save();return g0(c)}throw e})};
+document.head.insertAdjacentHTML('beforeend','<style>body.cam-mir #cg .ct[data-k="me"] video,body.cam-mir .stage25.me video{transform:scaleX(-1)}#camo{position:fixed;right:12px;bottom:calc(120px + env(safe-area-inset-bottom,0px));z-index:64;padding:9px 13px;display:flex;gap:6px;align-items:center}#pxr{left:auto!important;right:12px;top:auto!important;bottom:calc(172px + env(safe-area-inset-bottom,0px))}</style>');
+const mirror=()=>{const on=!!(VID.cam&&C.mir&&!C.id&&C.facing=='user'||VID.cam&&C.mir&&C.id&&!/back|rear|traseira|environment/i.test(label()));document.body.classList.toggle('cam-mir',on)};
+const track=()=>VID.cam&&VID.cam.getVideoTracks()[0],label=()=>{const t=track();return t?t.label||'':''};
+const refresh=s=>document.querySelectorAll('video').forEach(v=>{if(v.srcObject===s){v.srcObject=null;v.srcObject=s;try{v.play().catch(()=>{})}catch(e){}}});
+async function trocar(extra){
+ const s=VID.cam;if(!s)return;const old=track(),prev={...C};Object.assign(C,extra);
+ const por=async()=>{const ns=await g0({video:vc()}),nt=ns.getVideoTracks()[0];
+  Object.values(PC).forEach(pc=>pc.getSenders().forEach(se=>{if(se.track===old)se.replaceTrack(nt).catch(()=>{})}));
+  if(old)s.removeTrack(old);s.addTrack(nt);try{nt.contentHint='motion'}catch(e){}nt.onended=()=>stopVid('cam');return nt};
+ try{if(old)old.stop();await por();C.set=true;save();mirror();refresh(s);try{callUi()}catch(e){}return 1}
+ catch(e){Object.assign(C,prev);try{await por();mirror();refresh(s)}catch(x){try{stopVid('cam')}catch(y){}}toast('Não consegui trocar a câmera');return 0}}
+const btn=document.createElement('button');btn.id='camo';btn.className='btn';btn.type='button';btn.hidden=true;btn.innerHTML=ic('video',18)+'<span>Câmera</span>';document.body.append(btn);
+setInterval(()=>{try{btn.hidden=!(INCALL&&VID.cam);mirror()}catch(e){}},700);
+btn.onclick=async()=>{
+ const w=document.createElement('div');w.id='camp';w.style.cssText='display:flex;flex-direction:column;gap:10px';
+ const row=(t)=>{const h=document.createElement('small');h.className='mu';h.textContent=t;w.append(h);const d=document.createElement('div');d.className='opts';d.style.cssText='display:flex;flex-wrap:wrap;gap:8px';w.append(d);return d};
+ const b=(d,t,fn,on)=>{const x=document.createElement('button');x.className='btn'+(on?' pr':'');x.type='button';x.textContent=t;x.onclick=fn;d.append(x);return x};
+ let devs=[];try{devs=(await md.enumerateDevices()).filter(d=>d.kind=='videoinput')}catch(e){}
+ const tr=track(),st=tr&&tr.getSettings?tr.getSettings():{},cap=tr&&tr.getCapabilities?tr.getCapabilities():{};
+ const fechar=()=>{const s=document.getElementById('sheet');if(s)s.hidden=true};
+ const a=row('Câmera');
+ if(devs.length>1||/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent))b(a,'🔄 Virar câmera (frontal/traseira)',async()=>{const f=(st.facingMode=='environment'||/back|rear|traseira|environment/i.test(label()))?'user':'environment';await trocar({facing:f,id:null});fechar()});
+ devs.forEach((d,i)=>b(a,d.label||('Câmera '+(i+1)),async()=>{await trocar({id:d.deviceId});fechar()},st.deviceId&&st.deviceId==d.deviceId));
+ const q=row('Qualidade');[360,720,1080].forEach(h=>b(q,h+'p',async()=>{await trocar({h});fechar()},C.h==h));
+ const o=row('Imagem');
+ const mi=b(o,C.mir?'Espelhar minha imagem: ligado':'Espelhar minha imagem: desligado',()=>{C.mir=!C.mir;save();mirror();mi.textContent=C.mir?'Espelhar minha imagem: ligado':'Espelhar minha imagem: desligado';mi.classList.toggle('pr',C.mir)},C.mir);
+ if(cap.torch){let on=0;const t=b(o,'🔦 Lanterna',async()=>{on=!on;try{await tr.applyConstraints({advanced:[{torch:on}]});t.classList.toggle('pr',on)}catch(e){on=!on;toast('Esta câmera não tem lanterna')}})}
+ if(cap.zoom&&cap.zoom.max>cap.zoom.min){const z=document.createElement('label');z.className='fl';z.innerHTML='<small class="mu">Zoom</small>';const r=document.createElement('input');r.type='range';r.min=cap.zoom.min;r.max=cap.zoom.max;r.step=cap.zoom.step||.1;r.value=st.zoom||cap.zoom.min;r.oninput=()=>{try{tr.applyConstraints({advanced:[{zoom:+r.value}]})}catch(e){}};z.append(r);w.append(z)}
+ const x=row('');b(x,'Desligar câmera',()=>{try{stopVid('cam')}catch(e){}fechar()});
+ sheet('Câmera',w)};
+})();
 </script>
 <script type="text/plain" class="app">
 /* @@JS_FIX9 — barra de call, horas no hover, teclado, apagar tudo */
@@ -2705,22 +2781,24 @@ async function sync(){if(!NUVEM||!ses||busy)return;busy=1;try{
  else if(S.p){const s=pack();if(s!==LS.getItem('mc_h')){const n=Date.now();await doc({method:'PATCH',body:JSON.stringify({fields:{d:{stringValue:s},t:{integerValue:String(n)}}})});LS.setItem('mc_t',n);LS.setItem('mc_h',s)}}
 }catch(e){console.warn('nuvem',e.message)}finally{busy=0}}
 async function sair(){if(!NUVEM){LS.removeItem('mc_s');return location.reload()}await sync();ses=null;S.p=null;S.m=[];clearTimeout(st);['mc_s','mc_t','mc_h','mc_clr','mc_id','mc_p','mc_g','mc_u','mc2','mc_draft'].forEach(k=>LS.removeItem(k));document.cookie='mc_pc=; max-age=0; path=/';try{indexedDB.deleteDatabase('resenha-conta')}catch(e){}location.reload()}
-const m0=moreAct;moreAct=i=>{if(i.id=='sair')return ask('Sair da conta neste aparelho?',sair);if(i.id=='clear')LS.setItem('mc_clr',Date.now());return m0(i)};
-async function local(u,p){let a=J('mc_conta',null);const s=a?a.s:Math.random().toString(36).slice(2),h=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s+u+':'+p)))).join('.');
+const m0=moreAct;moreAct=i=>{if(i.id=='conta')return ses?toast('Você já está na conta @'+ses.u):tela();if(i.id=='sair')return ask('Sair da conta neste aparelho?',sair);if(i.id=='clear')LS.setItem('mc_clr',Date.now());return m0(i)};
+async function local(u,p,criar){let a=J('mc_conta',null);if(criar&&a&&a.u===u)throw new Error('EXISTS');if(criar)a=null;const s=a?a.s:Math.random().toString(36).slice(2),h=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s+u+':'+p)))).join('.');
  if(!a)LS.setItem('mc_conta',JSON.stringify({u,h,s}));else if(a.u!==u||a.h!==h)throw new Error('INVALID');return{local:1,u}}
-async function nuvem(u,p){const b=post({email:u+'@resenha.app',password:p,returnSecureToken:true}),url=op=>`https://identitytoolkit.googleapis.com/v1/accounts:${op}?key=${C.apiKey}`;let j;
- try{j=await api(url('signInWithPassword'),b)}catch(e){if(!/INVALID|NOT_FOUND/.test(e.message))throw e;try{j=await api(url('signUp'),b)}catch(x){throw /EXISTS/.test(x.message)?e:x}}
+async function nuvem(u,p,criar){const b=post({email:u+'@resenha.app',password:p,returnSecureToken:true}),url=op=>`https://identitytoolkit.googleapis.com/v1/accounts:${op}?key=${C.apiKey}`;let j;
+ if(criar)j=await api(url('signUp'),b);else j=await api(url('signInWithPassword'),b);
  tok=j.idToken;exp=Date.now()+3e6;LS.removeItem('mc_t');LS.removeItem('mc_h');return{id:j.localId,r:j.refreshToken,u}}
-function tela(){const d=document.createElement('div');d.id='login';d.style.cssText='position:fixed;inset:0;z-index:10001;background:var(--bg);color:var(--tx);display:flex;align-items:center;justify-content:center;padding:20px';
- d.innerHTML='<form style="width:min(340px,100%);display:flex;flex-direction:column;gap:12px"><h2>Entrar no Resenha</h2><input class="in" id="lu" placeholder="Usuário" autocomplete="username" autocapitalize="none" maxlength="20"><input class="in" id="ls" type="password" placeholder="Senha" autocomplete="current-password"><button class="btn pr">Entrar</button><small class="mu" id="lm" role="alert"></small></form>';
+function tela(){if(document.getElementById('login'))return;let criar=0;const d=document.createElement('div');d.id='login';d.style.cssText='position:fixed;inset:0;z-index:10001;background:var(--bg);color:var(--tx);display:flex;align-items:center;justify-content:center;padding:20px';
+ d.innerHTML='<form style="width:min(340px,100%);display:flex;flex-direction:column;gap:12px"><h2 id="lt"></h2><input class="in" id="lu" placeholder="Usuário" autocomplete="username" autocapitalize="none" maxlength="20"><input class="in" id="ls" type="password" placeholder="Senha" autocomplete="current-password"><input class="in" id="ls2" type="password" placeholder="Repita a senha" autocomplete="new-password" hidden><button class="btn pr" id="lb"></button><button class="btn" type="button" id="lm2"></button><button class="btn" type="button" id="lx">Continuar sem conta</button><small class="mu" id="lm" role="alert"></small></form>';
  document.body.append(d);const $d=s=>d.querySelector(s),msg=t=>$d('#lm').textContent=t;
- msg((NUVEM?'A mesma conta vale no PC e no celular.':'Sincronização desligada: a conta vale só neste aparelho.')+' No primeiro acesso ela é criada na hora.');
+ const modo=()=>{$d('#lt').textContent=criar?'Criar conta':'Entrar no Resenha';$d('#lb').textContent=criar?'Criar conta':'Entrar';$d('#lm2').textContent=criar?'Já tenho conta':'Criar conta';$d('#ls2').hidden=!criar;$d('#ls').autocomplete=criar?'new-password':'current-password';msg((NUVEM?'A mesma conta vale no PC e no celular.':'Sincronização desligada: a conta vale só neste aparelho.')+' A conta é opcional.')};modo();
+ $d('#lm2').onclick=()=>{criar=!criar;modo()};
+ $d('#lx').onclick=()=>{LS.setItem('mc_skip','1');d.remove()};
  $d('form').onsubmit=async e=>{e.preventDefault();const u=$d('#lu').value.trim().toLowerCase(),p=$d('#ls').value;
-  if(!/^[a-z0-9_]{3,20}$/.test(u))return msg('Usuário: 3 a 20 letras, números ou _');if(p.length<6)return msg('A senha precisa de 6 caracteres ou mais');msg('Aguarde…');
-  try{ses=await(NUVEM?nuvem:local)(u,p);LS.setItem('mc_s',JSON.stringify(ses));d.remove();sync()}
-  catch(x){const m=x.message;msg(/INVALID|EXISTS/.test(m)?'Usuário ou senha incorretos':/NOT_ALLOWED/.test(m)?'Ative o login por e-mail/senha no Firebase':/TOO_MANY/.test(m)?'Muitas tentativas. Espere um pouco':'Não consegui conectar')}}}
-const menu=Object.values(CFG).find(v=>v&&Array.isArray(v.more));if(menu)menu.more.push({id:'sair',icon:'redo',label:'Sair da conta'});
-ses?sync():tela();
+  if(!/^[a-z0-9_]{3,20}$/.test(u))return msg('Usuário: 3 a 20 letras, números ou _');if(p.length<6)return msg('A senha precisa de 6 caracteres ou mais');if(criar&&p!==$d('#ls2').value)return msg('As senhas não são iguais');msg('Aguarde…');
+  try{ses=await(NUVEM?nuvem:local)(u,p,criar);LS.setItem('mc_s',JSON.stringify(ses));LS.removeItem('mc_skip');d.remove();sync();toast(criar?'Conta criada':'Você entrou')}
+  catch(x){const m=x.message;msg(/EXISTS/.test(m)?'Esse usuário já existe. Toque em Já tenho conta':/INVALID|NOT_FOUND/.test(m)?'Usuário ou senha incorretos':/NOT_ALLOWED/.test(m)?'Ative o login por e-mail/senha no Firebase':/TOO_MANY/.test(m)?'Muitas tentativas. Espere um pouco':'Não consegui conectar')}}}
+const menu=Object.values(CFG).find(v=>v&&Array.isArray(v.more));if(menu)menu.more.push({id:'conta',icon:'user',label:'Criar conta / entrar'},{id:'sair',icon:'redo',label:'Sair da conta'});
+ses?sync():(LS.getItem('mc_skip')||tela());
 setInterval(()=>{if(!document.hidden)sync()},20000);document.addEventListener('visibilitychange',()=>sync());
 })();
 </script>
@@ -2783,7 +2861,7 @@ function desenha(){const r=q('#pf25');if(!r)return;const me=!quem,u=quem||S.p.us
  tags.forEach(t=>{const g=tagCv(t);g&&r.querySelector('.bdg').append(g)});
  r.querySelectorAll('[data-f]').forEach(i=>i.oninput=()=>{meu()[i.dataset.f]=i.value;if(i.type=='color')r.querySelector('article').style.setProperty('--c',i.value)});
  r.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a=='x'){if(ed)grava();r.remove()}else if(a=='ed'){if(ed)grava();ed^=1;desenha()}else if(a=='bn')foto(700,x=>{meu().banner=x;grava();desenha()});else if(a=='cv')foto(160,x=>{meu().cover=x;grava();desenha()});else if(a=='av')foto(128,x=>{S.p.avatar=x;U[S.p.user]={...U[S.p.user],av:x};grava();desenha()});else if(a=='sp')window.open('https://open.spotify.com/search/'+encodeURIComponent((d.song||'')+' '+(d.artist||'')),'_blank','noopener');else if(a=='old'){grava();r.remove();tut()}})}
-const m0=moreAct;moreAct=i=>i.id=='profile'?openProfile():m0(i);
+const m0=moreAct;moreAct=i=>i.id=='profile'?tut():m0(i);
 D.addEventListener('click',e=>{const m=e.target.closest('#sheet .mb b');if(m){q('#sheet').hidden=true;openProfile(m.textContent.replace(/^@/,''))}else if(e.target.closest('#me25'))openProfile()});
 let pub=0;setInterval(()=>{if(!S.p||q('#app').hidden)return;if(!pub&&RM){pub=1;publica()}
  const s=q('#pcs');if(s&&!q('#me25')){const b=E('button','me25',`<img src="${esc(av(S.p.user))}" alt=""><span>@${esc(S.p.user)}<small>Ver perfil</small></span>`);s.append(b)}},700);
@@ -3174,5 +3252,91 @@ body #call .main25 .cb #hg,body #call .main25 .cb:has(.cbtn:not(#hg):hover) #hg,
 body #call .main25 .cb .cbtn:active{filter:brightness(1.35)}
 @media(max-width:380px){body #call .main25 .cb{gap:6px}body #call .main25 .cb .cbtn:not(#hg){width:46px!important;height:46px}}
 </style>
+<style id="fx">/* @@CSS_FX — efeitos: só movimento e opacidade (sem sombra, brilho ou degradê, o visual segue sólido).
+   Vem DEPOIS de sem-sombras.css, que zera animações; "html:root" dá força para vencer aquela regra. */
+@keyframes fxUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes fxIn{from{opacity:0}to{opacity:1}}
+@keyframes fxPop{0%{transform:scale(.8);opacity:0}60%{transform:scale(1.06);opacity:1}100%{transform:scale(1)}}
+@keyframes fxSheet{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes fxMenu{from{opacity:0;transform:scale(.94) translateY(-6px)}to{opacity:1;transform:none}}
+@keyframes fxFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes fxBar{from{transform:translateY(100%)}to{transform:none}}
+@keyframes fxRip{from{transform:translate(-50%,-50%) scale(0);opacity:.28}to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+@keyframes fxShake{0%,100%{transform:none}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@keyframes fxBlink{0%,100%{opacity:1}50%{opacity:.45}}
+
+/* mensagens novas entram deslizando */
+html:root #list .row{animation:fxUp .26s cubic-bezier(.2,.8,.3,1) both!important}
+html:root #list{scroll-behavior:smooth!important}
+
+/* botões: sobem ao passar o mouse, afundam ao tocar */
+html:root button,html:root .btn,html:root .tgb,html:root [role=button]{transition:transform .14s cubic-bezier(.2,.8,.3,1),opacity .15s,background-color .18s,border-color .18s,color .18s!important}
+@media (hover:hover){html:root .btn:not(:disabled):hover,html:root .tgb:hover{transform:translateY(-2px)!important}}
+html:root button:not(:disabled):active,html:root .btn:not(:disabled):active,html:root .tgb:active{transform:scale(.95)!important}
+html:root .btn.pr.big{animation:fxPop .5s .25s both!important}
+
+/* tag escolhida dá um "pop" */
+html:root .tgb.on{animation:fxPop .32s both!important}
+
+/* fotos de perfil reagem ao toque */
+html:root img.av,html:root .avb{transition:transform .18s cubic-bezier(.2,.8,.3,1)!important}
+@media (hover:hover){html:root img.av:hover,html:root .avb:hover{transform:scale(1.1)!important}}
+
+/* folha de baixo, menus e páginas */
+html:root #sheet:not([hidden]){animation:fxIn .18s both!important}
+html:root #sheet:not([hidden])>*{animation:fxSheet .26s cubic-bezier(.2,.8,.3,1) both!important}
+html:root .menu{animation:fxMenu .18s cubic-bezier(.2,.8,.3,1) both!important;transform-origin:top right}
+html:root .page{animation:fxUp .24s cubic-bezier(.2,.8,.3,1) both!important}
+
+/* tela de boas-vindas / editar perfil: cartões entram em sequência */
+html:root #tut:not([hidden]){animation:fxIn .2s both!important}
+html:root #tut .brand,html:root #tut .top{animation:fxUp .4s both!important}
+html:root #tut .brand{animation:fxFloat 3.2s ease-in-out infinite!important}
+html:root #tut .card{animation:fxUp .4s cubic-bezier(.2,.8,.3,1) both!important}
+html:root #tut .card:nth-of-type(1){animation-delay:.06s!important}
+html:root #tut .card:nth-of-type(2){animation-delay:.14s!important}
+html:root #tut .card:nth-of-type(3){animation-delay:.22s!important}
+html:root #tut .card:nth-of-type(4){animation-delay:.3s!important}
+html:root #tut .foot{animation:fxUp .4s .36s both!important}
+html:root #tut .er:not(:empty){animation:fxShake .35s both!important}
+html:root #tut .in.bad,html:root #tut .bad{animation:fxShake .35s both!important}
+
+/* login, aviso de atualização e avisos (toast) */
+html:root #login{animation:fxIn .22s both!important}
+html:root #login form>*{animation:fxUp .35s both!important}
+html:root #login form>*:nth-child(2){animation-delay:.05s!important}
+html:root #login form>*:nth-child(3){animation-delay:.1s!important}
+html:root #login form>*:nth-child(5){animation-delay:.15s!important}
+html:root #login form>*:nth-child(6){animation-delay:.2s!important}
+html:root #v10up{animation:fxIn .25s both!important}
+html:root #v10up>*{animation:fxUp .4s both!important}
+html:root #v10up>*:nth-child(2){animation-delay:.08s!important}
+html:root #v10up>*:nth-child(3){animation-delay:.16s!important}
+html:root #v10bar{animation:fxBar .3s cubic-bezier(.2,.8,.3,1) both!important}
+html:root .tst{animation:tin .26s cubic-bezier(.2,.9,.3,1.3) both!important}
+html:root .tst.out{animation:tout .2s forwards!important}
+html:root .tst .tsi{animation:fxPop .4s .1s both!important}
+
+/* "Atualizando…" respira */
+html:root #v10up b{animation:fxBlink 1.4s ease-in-out infinite!important}
+
+/* clique: onda sólida (criada por efeitos.js) */
+.fx-rip{position:fixed;z-index:2147483646;width:120px;height:120px;border-radius:50%;background:currentColor;color:var(--tx,#888);pointer-events:none;animation:fxRip .5s ease-out forwards!important;transition:none!important}
+
+/* quem pede menos movimento no sistema não vê nada disso */
+@media (prefers-reduced-motion:reduce){html:root *,html:root *::before,html:root *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.fx-rip{display:none}}
+</style>
+<script type="text/plain" class="app">/* @@JS_FX — onda ao tocar (botões, tags, menus, linhas) e "pulinho" no avatar ao receber foto nova. Só visual. */
+(()=>{
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+const ALVO='button,.btn,.tgb,.menu *,#sheet .mb,#pcs [data-a],[role=button]';
+document.addEventListener('pointerdown',e=>{
+ try{const t=e.target.closest&&e.target.closest(ALVO);if(!t||t.disabled||t.closest('#call video'))return;
+  const r=document.createElement('span');r.className='fx-rip';r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';
+  try{r.style.color=getComputedStyle(t).color}catch(x){}
+  document.body.append(r);setTimeout(()=>r.remove(),520)}catch(x){}
+},{passive:true,capture:true});
+})();
+</script>
 
 </body></html>

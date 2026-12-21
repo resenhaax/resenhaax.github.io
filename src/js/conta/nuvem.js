@@ -29,21 +29,23 @@ async function sync(){if(!NUVEM||!ses||busy)return;busy=1;try{
  else if(S.p){const s=pack();if(s!==LS.getItem('mc_h')){const n=Date.now();await doc({method:'PATCH',body:JSON.stringify({fields:{d:{stringValue:s},t:{integerValue:String(n)}}})});LS.setItem('mc_t',n);LS.setItem('mc_h',s)}}
 }catch(e){console.warn('nuvem',e.message)}finally{busy=0}}
 async function sair(){if(!NUVEM){LS.removeItem('mc_s');return location.reload()}await sync();ses=null;S.p=null;S.m=[];clearTimeout(st);['mc_s','mc_t','mc_h','mc_clr','mc_id','mc_p','mc_g','mc_u','mc2','mc_draft'].forEach(k=>LS.removeItem(k));document.cookie='mc_pc=; max-age=0; path=/';try{indexedDB.deleteDatabase('resenha-conta')}catch(e){}location.reload()}
-const m0=moreAct;moreAct=i=>{if(i.id=='sair')return ask('Sair da conta neste aparelho?',sair);if(i.id=='clear')LS.setItem('mc_clr',Date.now());return m0(i)};
-async function local(u,p){let a=J('mc_conta',null);const s=a?a.s:Math.random().toString(36).slice(2),h=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s+u+':'+p)))).join('.');
+const m0=moreAct;moreAct=i=>{if(i.id=='conta')return ses?toast('Você já está na conta @'+ses.u):tela();if(i.id=='sair')return ask('Sair da conta neste aparelho?',sair);if(i.id=='clear')LS.setItem('mc_clr',Date.now());return m0(i)};
+async function local(u,p,criar){let a=J('mc_conta',null);if(criar&&a&&a.u===u)throw new Error('EXISTS');if(criar)a=null;const s=a?a.s:Math.random().toString(36).slice(2),h=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s+u+':'+p)))).join('.');
  if(!a)LS.setItem('mc_conta',JSON.stringify({u,h,s}));else if(a.u!==u||a.h!==h)throw new Error('INVALID');return{local:1,u}}
-async function nuvem(u,p){const b=post({email:u+'@resenha.app',password:p,returnSecureToken:true}),url=op=>`https://identitytoolkit.googleapis.com/v1/accounts:${op}?key=${C.apiKey}`;let j;
- try{j=await api(url('signInWithPassword'),b)}catch(e){if(!/INVALID|NOT_FOUND/.test(e.message))throw e;try{j=await api(url('signUp'),b)}catch(x){throw /EXISTS/.test(x.message)?e:x}}
+async function nuvem(u,p,criar){const b=post({email:u+'@resenha.app',password:p,returnSecureToken:true}),url=op=>`https://identitytoolkit.googleapis.com/v1/accounts:${op}?key=${C.apiKey}`;let j;
+ if(criar)j=await api(url('signUp'),b);else j=await api(url('signInWithPassword'),b);
  tok=j.idToken;exp=Date.now()+3e6;LS.removeItem('mc_t');LS.removeItem('mc_h');return{id:j.localId,r:j.refreshToken,u}}
-function tela(){const d=document.createElement('div');d.id='login';d.style.cssText='position:fixed;inset:0;z-index:10001;background:var(--bg);color:var(--tx);display:flex;align-items:center;justify-content:center;padding:20px';
- d.innerHTML='<form style="width:min(340px,100%);display:flex;flex-direction:column;gap:12px"><h2>Entrar no Resenha</h2><input class="in" id="lu" placeholder="Usuário" autocomplete="username" autocapitalize="none" maxlength="20"><input class="in" id="ls" type="password" placeholder="Senha" autocomplete="current-password"><button class="btn pr">Entrar</button><small class="mu" id="lm" role="alert"></small></form>';
+function tela(){if(document.getElementById('login'))return;let criar=0;const d=document.createElement('div');d.id='login';d.style.cssText='position:fixed;inset:0;z-index:10001;background:var(--bg);color:var(--tx);display:flex;align-items:center;justify-content:center;padding:20px';
+ d.innerHTML='<form style="width:min(340px,100%);display:flex;flex-direction:column;gap:12px"><h2 id="lt"></h2><input class="in" id="lu" placeholder="Usuário" autocomplete="username" autocapitalize="none" maxlength="20"><input class="in" id="ls" type="password" placeholder="Senha" autocomplete="current-password"><input class="in" id="ls2" type="password" placeholder="Repita a senha" autocomplete="new-password" hidden><button class="btn pr" id="lb"></button><button class="btn" type="button" id="lm2"></button><button class="btn" type="button" id="lx">Continuar sem conta</button><small class="mu" id="lm" role="alert"></small></form>';
  document.body.append(d);const $d=s=>d.querySelector(s),msg=t=>$d('#lm').textContent=t;
- msg((NUVEM?'A mesma conta vale no PC e no celular.':'Sincronização desligada: a conta vale só neste aparelho.')+' No primeiro acesso ela é criada na hora.');
+ const modo=()=>{$d('#lt').textContent=criar?'Criar conta':'Entrar no Resenha';$d('#lb').textContent=criar?'Criar conta':'Entrar';$d('#lm2').textContent=criar?'Já tenho conta':'Criar conta';$d('#ls2').hidden=!criar;$d('#ls').autocomplete=criar?'new-password':'current-password';msg((NUVEM?'A mesma conta vale no PC e no celular.':'Sincronização desligada: a conta vale só neste aparelho.')+' A conta é opcional.')};modo();
+ $d('#lm2').onclick=()=>{criar=!criar;modo()};
+ $d('#lx').onclick=()=>{LS.setItem('mc_skip','1');d.remove()};
  $d('form').onsubmit=async e=>{e.preventDefault();const u=$d('#lu').value.trim().toLowerCase(),p=$d('#ls').value;
-  if(!/^[a-z0-9_]{3,20}$/.test(u))return msg('Usuário: 3 a 20 letras, números ou _');if(p.length<6)return msg('A senha precisa de 6 caracteres ou mais');msg('Aguarde…');
-  try{ses=await(NUVEM?nuvem:local)(u,p);LS.setItem('mc_s',JSON.stringify(ses));d.remove();sync()}
-  catch(x){const m=x.message;msg(/INVALID|EXISTS/.test(m)?'Usuário ou senha incorretos':/NOT_ALLOWED/.test(m)?'Ative o login por e-mail/senha no Firebase':/TOO_MANY/.test(m)?'Muitas tentativas. Espere um pouco':'Não consegui conectar')}}}
-const menu=Object.values(CFG).find(v=>v&&Array.isArray(v.more));if(menu)menu.more.push({id:'sair',icon:'redo',label:'Sair da conta'});
-ses?sync():tela();
+  if(!/^[a-z0-9_]{3,20}$/.test(u))return msg('Usuário: 3 a 20 letras, números ou _');if(p.length<6)return msg('A senha precisa de 6 caracteres ou mais');if(criar&&p!==$d('#ls2').value)return msg('As senhas não são iguais');msg('Aguarde…');
+  try{ses=await(NUVEM?nuvem:local)(u,p,criar);LS.setItem('mc_s',JSON.stringify(ses));LS.removeItem('mc_skip');d.remove();sync();toast(criar?'Conta criada':'Você entrou')}
+  catch(x){const m=x.message;msg(/EXISTS/.test(m)?'Esse usuário já existe. Toque em Já tenho conta':/INVALID|NOT_FOUND/.test(m)?'Usuário ou senha incorretos':/NOT_ALLOWED/.test(m)?'Ative o login por e-mail/senha no Firebase':/TOO_MANY/.test(m)?'Muitas tentativas. Espere um pouco':'Não consegui conectar')}}}
+const menu=Object.values(CFG).find(v=>v&&Array.isArray(v.more));if(menu)menu.more.push({id:'conta',icon:'user',label:'Criar conta / entrar'},{id:'sair',icon:'redo',label:'Sair da conta'});
+ses?sync():(LS.getItem('mc_skip')||tela());
 setInterval(()=>{if(!document.hidden)sync()},20000);document.addEventListener('visibilitychange',()=>sync());
 })();

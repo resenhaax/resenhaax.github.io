@@ -115,6 +115,7 @@ public class MainActivity extends Activity {
         super.onResume();
         visivel = true;
         iniciarServico(); // só pode ser iniciado com o app visível
+        if (!notifPendente()) { pedirSegundoPlano(false); pedirFabricante(false); }
         Atualizador.verificar(this, false, ouvinteAtualizacao);
         web.removeCallbacks(verificaSempre);
         web.postDelayed(verificaSempre, 150000);
@@ -151,6 +152,104 @@ public class MainActivity extends Activity {
         }
     };
 
+    private boolean notifPendente() {
+        return Build.SDK_INT >= 33
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED;
+    }
+
+    private boolean dialogoBateria;
+
+    /** Sem isso o Android pausa o app (chat e call) quando a tela apaga. Explica e abre a tela do sistema. */
+    private void pedirSegundoPlano(boolean forcar) {
+        try {
+            PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+            if (dialogoBateria || pm.isIgnoringBatteryOptimizations(getPackageName())) return;
+            android.content.SharedPreferences sp = getSharedPreferences("resenha", MODE_PRIVATE);
+            int n = sp.getInt("bat_n", 0);
+            if (!forcar && n >= 3) return; // não fica insistindo
+            dialogoBateria = true;
+            sp.edit().putInt("bat_n", n + 1).apply();
+            new android.app.AlertDialog.Builder(this)
+                    .setTitle("Permitir segundo plano")
+                    .setMessage("Para o chat e as calls continuarem funcionando com a tela desligada, o Resenha precisa ficar fora da economia de bateria. Na próxima tela, toque em Permitir.")
+                    .setPositiveButton("Continuar", (d, w) -> {
+                        dialogoBateria = false;
+                        try {
+                            startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                                    Uri.parse("package:" + getPackageName())));
+                        } catch (Exception e) {
+                            try { startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)); } catch (Exception ignored) {}
+                        }
+                    })
+                    .setNegativeButton("Agora não", (d, w) -> dialogoBateria = false)
+                    .setOnCancelListener(d -> dialogoBateria = false)
+                    .show();
+        } catch (Exception e) {
+            dialogoBateria = false;
+        }
+    }
+
+    private String fabricante() {
+        String f = (Build.MANUFACTURER + " " + Build.BRAND).toLowerCase();
+        if (f.contains("xiaomi") || f.contains("redmi") || f.contains("poco")) return "xiaomi";
+        if (f.contains("samsung")) return "samsung";
+        return "";
+    }
+
+    private boolean abrirUm(Intent... lista) {
+        for (Intent i : lista) {
+            try {
+                startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                return true;
+            } catch (Exception ignored) {}
+        }
+        return false;
+    }
+
+    private Intent detalhesApp() {
+        return new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()));
+    }
+
+    /** Xiaomi e Samsung têm uma economia de bateria própria, além da do Android: guia o usuário até ela. */
+    private void pedirFabricante(boolean forcar) {
+        try {
+            final String fab = fabricante();
+            if (fab.isEmpty() || dialogoBateria) return;
+            PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+            if (!pm.isIgnoringBatteryOptimizations(getPackageName())) return; // um passo de cada vez
+            android.content.SharedPreferences sp = getSharedPreferences("resenha", MODE_PRIVATE);
+            int n = sp.getInt("fab_n", 0);
+            if (!forcar && (n >= 2 || sp.getBoolean("fab_ok", false))) return;
+            dialogoBateria = true;
+            sp.edit().putInt("fab_n", n + 1).apply();
+            final boolean mi = fab.equals("xiaomi");
+            String msg = mi
+                    ? "No Xiaomi o Resenha também precisa de 3 ajustes:\n\n1. Início automático: ligado\n2. Economia de bateria: Sem restrições\n3. Nos apps recentes, puxe o card do Resenha para baixo e toque no cadeado"
+                    : "No Samsung o Resenha também precisa de ajustes:\n\n1. Bateria do app: Sem restrições\n2. Em Bateria > Limites de uso em segundo plano, desligue \"Colocar apps não usados em suspensão\" ou coloque o Resenha em \"Apps que nunca suspendem\"";
+            new android.app.AlertDialog.Builder(this)
+                    .setTitle("Ajuste do " + (mi ? "Xiaomi" : "Samsung"))
+                    .setMessage(msg)
+                    .setPositiveButton(mi ? "Início automático" : "Bateria do app", (d, w) -> {
+                        dialogoBateria = false;
+                        sp.edit().putBoolean("fab_ok", true).apply();
+                        if (mi) abrirUm(new Intent().setClassName("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"), detalhesApp());
+                        else abrirUm(new Intent().setClassName("com.samsung.android.lool", "com.samsung.android.sm.ui.battery.BatteryActivity"), detalhesApp());
+                    })
+                    .setNeutralButton(mi ? "Economia de bateria" : "Detalhes do app", (d, w) -> {
+                        dialogoBateria = false;
+                        sp.edit().putBoolean("fab_ok", true).apply();
+                        if (mi) abrirUm(new Intent().setClassName("com.miui.powerkeeper", "com.miui.powerkeeper.ui.HiddenAppsConfigActivity")
+                                .putExtra("package_name", getPackageName()).putExtra("package_label", "Resenha"), detalhesApp());
+                        else abrirUm(detalhesApp());
+                    })
+                    .setNegativeButton("Agora não", (d, w) -> dialogoBateria = false)
+                    .setOnCancelListener(d -> dialogoBateria = false)
+                    .show();
+        } catch (Exception e) {
+            dialogoBateria = false;
+        }
+    }
+
     private void iniciarServico() {
         try { startForegroundService(new Intent(this, KeepAliveService.class)); } catch (Exception ignored) {}
     }
@@ -175,6 +274,7 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int rq, String[] perms, int[] res) {
         boolean ok = res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED;
+        if (rq == RQ_NOTIF) pedirSegundoPlano(false); // depois das notificações, pede o segundo plano
         if (rq == RQ_MIC) {
             if (micPendente != null) {
                 // libera só o que o Android realmente concedeu (microfone e/ou câmera)
@@ -455,14 +555,26 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void pedirBateria() {
-            runOnUiThread(() -> {
-                try {
-                    PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
-                    if (pm.isIgnoringBatteryOptimizations(getPackageName())) return;
-                    startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-                            Uri.parse("package:" + getPackageName())));
-                } catch (Exception ignored) {}
-            });
+            runOnUiThread(() -> pedirSegundoPlano(true));
+        }
+
+        @JavascriptInterface
+        public String fabricante() {
+            return MainActivity.this.fabricante();
+        }
+
+        @JavascriptInterface
+        public void pedirFabricante() {
+            runOnUiThread(() -> pedirFabricante(true));
+        }
+
+        @JavascriptInterface
+        public boolean bateriaOk() {
+            try {
+                return ((PowerManager) getSystemService(POWER_SERVICE)).isIgnoringBatteryOptimizations(getPackageName());
+            } catch (Exception e) {
+                return false;
+            }
         }
 
         /** Salva em Downloads/Resenha. Recebe o conteúdo em base64 (sem o prefixo data:). */

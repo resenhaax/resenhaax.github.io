@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  pages: write
 
 concurrency:
   group: build-${{ github.ref }}
@@ -24,6 +25,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Montar o index.html a partir de src/
+        run: node tools/montar.js
       - name: Carimbar (chave + assinatura)
         run: node stamp.js check
       - name: Gravar o carimbo no repositório (se mudou)
@@ -34,6 +37,7 @@ jobs:
             git config user.email "bot@users.noreply.github.com"
             git commit -am "Carimba nova chave e assinatura do app [skip ci]"
             git push
+            GH_TOKEN=${{ github.token }} gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || true
           fi
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 

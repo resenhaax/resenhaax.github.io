@@ -164,7 +164,6 @@ final class Atualizador {
     private static String[] metaRemota() throws IOException {
         HttpURLConnection c = abrir(SITE + "index.html?_=" + System.currentTimeMillis());
         try {
-            c.setRequestProperty("Range", "bytes=0-4095");
             int cod = c.getResponseCode();
             if (cod != 200 && cod != 206) return null;
             try (InputStream in = c.getInputStream()) {

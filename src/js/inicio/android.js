@@ -1,5 +1,5 @@
 
-/* @@JS_ANDROID — dentro do APK: botão Minecraft, salvar arquivos, segundo plano. No navegador Android: oferece baixar o APK. */
+/* @@JS_ANDROID — dentro do APK: botão Minecraft, salvar arquivos, segundo plano. No navegador: guarda o pedido de instalação. */
 (()=>{
 const APK_URL='https://github.com/resenhaax/resenhaax.github.io/releases/latest/download/Resenha.apk';
 const A=window.ResenhaApp;
@@ -38,14 +38,6 @@ if(A){ready(()=>{
   if(c!==on){on=c;try{A.emCall(c)}catch(e){}
    if(c&&!asked){asked=true;try{if(!localStorage.getItem('bat_ok')){localStorage.setItem('bat_ok','1');A.pedirBateria()}}catch(e){}}}},2000);
 })}
-else if(!window.ResenhaPC&&!/SEU_USUARIO/.test(APK_URL)&&!/[?&]prox=/.test(location.search)&&!matchMedia('(display-mode: standalone)').matches){
- const android=/Android/i.test(navigator.userAgent),win=/Windows/i.test(navigator.userAgent)&&matchMedia('(pointer:fine)').matches;
- if(android||win)ready(()=>{
-  const key=android?'apk_no':'pc_no';
-  try{if(localStorage.getItem(key))return}catch(e){}
-  const base=APK_URL.slice(0,APK_URL.lastIndexOf('/')+1);
-  const d=mk('div','position:fixed;left:10px;right:10px;bottom:10px;z-index:99998;display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:14px;background:#1b1f2a;color:#fff;font:600 13px system-ui,sans-serif;max-width:460px;margin:auto','<span style="flex:1">'+(android?'Quer o app Android? Roda em segundo plano e abre o Minecraft.':'Quer o app para Windows? Abre como programa e fica na bandeja.')+'</span>');
-  const g=mk('a','background:#3ba55d;color:#fff;border-radius:10px;padding:8px 12px;text-decoration:none;font-weight:700',android?'Baixar APK':'Baixar para Windows');g.href=android?APK_URL:base+'Resenha-Setup.exe';
-  const x=mk('button','border:0;background:none;color:#fff;opacity:.7;font-size:18px;padding:4px 6px','✕');x.onclick=()=>{try{localStorage.setItem(key,'1')}catch(e){}d.remove()};
-  d.append(g,x);document.body.append(d)})}
+/* no navegador: guarda o pedido de instalação para o convite do chat (js/chat/convite-app.js) */
+if(!A)addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__pwa=e});
 })();

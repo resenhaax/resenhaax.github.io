@@ -13,7 +13,13 @@ service cloud.firestore {
     function versaoOk() { return request.resource.data.get('v', 0) is int && request.resource.data.get('v', 0) >= 18; }
     function perfilOk() { return request.resource.data.keys().hasOnly(['uid','av','mc','ed','tags','v'])
       && request.resource.data.get('av','') is string && request.resource.data.get('av','').size() < 60000
+      && request.resource.data.get('mc','') is string && request.resource.data.get('mc','').size() <= 40
+      && request.resource.data.get('ed','') is string && request.resource.data.get('ed','').size() <= 16
+      && request.resource.data.get('tags',[]) is list && request.resource.data.get('tags',[]).size() <= 3
       && versaoOk(); }
+    // reação (rx) e prévia de link (lp): tipos e tamanhos limitados, ninguém enche o documento de lixo
+    function reacaoOk() { return (!('rx' in request.resource.data) || (request.resource.data.rx is map && request.resource.data.rx.size() <= 40))
+      && (!('lp' in request.resource.data) || (request.resource.data.lp is map && request.resource.data.lp.size() <= 8)); }
     function msgOk() { return request.resource.data.keys().size() <= 30
       && request.resource.data.u is string && request.resource.data.u.size() <= 40
       && request.resource.data.get('x','') is string && request.resource.data.get('x','').size() <= 4000
@@ -54,7 +60,9 @@ service cloud.firestore {
       allow read: if entrou();
       allow create: if entrou() && msgOk()
         && get(/databases/$(database)/documents/users/$(request.resource.data.u)).data.uid == request.auth.uid;
-      allow update: if entrou() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rx','lp']);
+      allow update: if entrou() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rx','lp']) && reacaoOk()
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['lp'])
+          || get(/databases/$(database)/documents/users/$(resource.data.u)).data.uid == request.auth.uid);
     }
 
     // ---------- banimentos ----------

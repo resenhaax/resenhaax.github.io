@@ -67,6 +67,9 @@ final class Mc {
     }
 
     static void escolher(Context c, String pkg) {
+        boolean ok = false;
+        for (String[] m : LISTA) if (m[0].equals(pkg)) ok = true;
+        if (!ok) return; // só pacotes conhecidos (Minecraft e launchers)
         prefs(c).edit().putString("mc", pkg).apply();
     }
 

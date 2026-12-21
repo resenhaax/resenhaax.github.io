@@ -12,7 +12,7 @@ while ($l.IsListening) {
     $p = [Uri]::UnescapeDataString($c.Request.Url.AbsolutePath.TrimStart('/'))
     if ($p -eq '') { $p = 'index.html' }
     $f = Join-Path $raiz $p
-    if ((Test-Path $f -PathType Leaf) -and ((Resolve-Path $f).Path.StartsWith($raiz, [StringComparison]::OrdinalIgnoreCase))) {
+    if ((Test-Path $f -PathType Leaf) -and ((Resolve-Path $f).Path.StartsWith($raiz + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase))) {
       $b = [IO.File]::ReadAllBytes($f)
       $e = [IO.Path]::GetExtension($f).ToLower()
       $c.Response.ContentType = if ($tipos.ContainsKey($e)) { $tipos[$e] } else { 'application/octet-stream' }

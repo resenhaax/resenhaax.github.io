@@ -37,7 +37,7 @@ final class Atualizador {
     static final String APK = "https://github.com/" + REPO + "/releases/latest/download/Resenha.apk";
     private static final String API = "https://api.github.com/repos/" + REPO + "/releases/latest";
 
-    private static final long INTERVALO_WEB = 15L * 60 * 1000;
+    private static final long INTERVALO_WEB = 2L * 60 * 1000;
     private static final long INTERVALO_APK = 3L * 60 * 60 * 1000;
     private static final long RETENTAR_FALHA = 6L * 60 * 60 * 1000;
 
@@ -47,6 +47,8 @@ final class Atualizador {
 
     private static final Object TRAVA = new Object();
     private static volatile boolean ocupado;
+    /** baixado, mas a tela ainda não recarregou */
+    static volatile boolean pendente;
 
     interface Ouvinte {
         /** Mensagem curta para o usuário (vira Toast). */
@@ -135,6 +137,7 @@ final class Atualizador {
     }
 
     private static HttpURLConnection abrir(String url) throws IOException {
+        if (!url.startsWith("https://")) throw new IOException("só HTTPS");
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         c.setConnectTimeout(10000);
         c.setReadTimeout(30000);
@@ -192,8 +195,10 @@ final class Atualizador {
         String[] a = metaAtual(app);
         long vr = Long.parseLong(r[0]), va = a == null ? 0 : Long.parseLong(a[0]);
         boolean nova = a == null || vr > va || (vr == va && !r[1].isEmpty() && !r[1].equals(a[1]));
-        if (!nova) return; // o app web (JS) mostra "você já está na versão mais recente"
-        if (baixarWeb(app) && o != null) o.webPronta();
+        if (!nova) { if (pendente && o != null) o.webPronta(); return; } // o app web (JS) mostra "você já está na versão mais recente"
+        boolean ok = baixarWeb(app);
+        if (ok) pendente = true;
+        if (ok && o != null) o.webPronta();
         else if (forcar && o != null) o.aviso("Não consegui baixar a atualização. Tente de novo.");
     }
 

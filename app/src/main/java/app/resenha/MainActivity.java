@@ -50,6 +50,9 @@ public class MainActivity extends Activity {
     /** true enquanto o app está na tela (o instalador só pode abrir sua tela de confirmação nesse caso). */
     static volatile boolean visivel;
 
+    /** true só enquanto a página aberta é a do app (appassets...). A ponte JS ignora chamadas de qualquer outra origem. */
+    static volatile boolean origemOk = true;
+
     private WebView web;
     private PermissionRequest micPendente;
     private ValueCallback<Uri[]> seletorArq;
@@ -68,6 +71,9 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
+        s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        s.setAllowFileAccessFromFileURLs(false);
+        s.setAllowUniversalAccessFromFileURLs(false);
         s.setSupportZoom(false);
         s.setTextZoom(100);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
@@ -110,11 +116,23 @@ public class MainActivity extends Activity {
         visivel = true;
         iniciarServico(); // só pode ser iniciado com o app visível
         Atualizador.verificar(this, false, ouvinteAtualizacao);
+        web.removeCallbacks(verificaSempre);
+        web.postDelayed(verificaSempre, 150000);
     }
+
+    /** com o app aberto, procura versão nova sozinho (sem precisar sair e voltar) */
+    private final Runnable verificaSempre = new Runnable() {
+        @Override
+        public void run() {
+            Atualizador.verificar(MainActivity.this, false, ouvinteAtualizacao);
+            web.postDelayed(this, 150000);
+        }
+    };
 
     @Override
     protected void onPause() {
         visivel = false;
+        web.removeCallbacks(verificaSempre);
         super.onPause();
     }
 
@@ -208,9 +226,24 @@ public class MainActivity extends Activity {
         @Override
         public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
             Uri u = r.getUrl();
-            if (HOST.equals(u.getHost())) return false;
-            try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception ignored) {}
+            if (HOST.equals(u.getHost()) && "https".equals(u.getScheme())) return false;
+            // só abre http/https fora do app (nada de intent:, file:, content:, market: etc.)
+            String esq = u.getScheme();
+            if ("https".equals(esq) || "http".equals(esq)) {
+                try {
+                    Intent i = new Intent(Intent.ACTION_VIEW, u).addCategory(Intent.CATEGORY_BROWSABLE);
+                    i.setComponent(null);
+                    startActivity(i);
+                } catch (Exception ignored) {}
+            }
             return true;
+        }
+
+        @Override
+        public void onPageStarted(WebView v, String url, android.graphics.Bitmap ic) {
+            super.onPageStarted(v, url, ic);
+            Uri u = Uri.parse(url == null ? "" : url);
+            origemOk = HOST.equals(u.getHost()) && "https".equals(u.getScheme());
         }
     }
 
@@ -231,6 +264,7 @@ public class MainActivity extends Activity {
         try {
             // cópia mais nova baixada do site (atualização sem reinstalar) tem prioridade sobre a que veio no APK
             File ota = p.startsWith("app/") ? Atualizador.arquivoWeb(this, p.substring(4)) : null;
+            if (p.equals("app/index.html")) Atualizador.pendente = false;
             InputStream in = ota != null ? new FileInputStream(ota) : getAssets().open(p);
             String mime = mime(p);
             boolean texto = mime.startsWith("text/") || mime.contains("json");
@@ -322,12 +356,14 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void definirBotaoMinecraft(boolean on) {
+            if (!origemOk) return;
             Mc.botaoDefinir(MainActivity.this, on);
         }
 
         /** Compartilhar tela (celular): pede permissão ao sistema e começa a capturar. */
         @JavascriptInterface
         public void iniciarTela() {
+            if (!origemOk) return;
             Tela.pedindo();
             runOnUiThread(() -> {
                 try {
@@ -353,6 +389,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public boolean abrirMinecraft() {
+            if (!origemOk) return false;
             return Mc.abrir(MainActivity.this);
         }
 
@@ -363,12 +400,16 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void escolherPacote(String pkg) {
+            if (!origemOk || pkg == null || !pkg.matches("[A-Za-z0-9_.]{1,100}")) return;
             Mc.escolher(MainActivity.this, pkg);
         }
 
         /** Notificação de mensagem/chamada quando o app está em segundo plano. */
         @JavascriptInterface
         public void notificar(String titulo, String texto) {
+            if (!origemOk) return;
+            if (titulo != null && titulo.length() > 120) titulo = titulo.substring(0, 120);
+            if (texto != null && texto.length() > 300) texto = texto.substring(0, 300);
             try {
                 if (Build.VERSION.SDK_INT >= 33
                         && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return;
@@ -391,12 +432,14 @@ public class MainActivity extends Activity {
         /** Procura app web novo e APK novo agora (ignora o intervalo). */
         @JavascriptInterface
         public void verificarAtualizacao() {
+            if (!origemOk) return;
             Atualizador.verificar(MainActivity.this, true, ouvinteAtualizacao);
         }
 
         /** O app web achou versão nova no site: baixa os arquivos; ao terminar chama window.__otaPronta(). */
         @JavascriptInterface
         public void baixarAtualizacao() {
+            if (!origemOk) return;
             Atualizador.verificar(MainActivity.this, true, ouvinteAtualizacao);
         }
 
@@ -425,6 +468,7 @@ public class MainActivity extends Activity {
         /** Salva em Downloads/Resenha. Recebe o conteúdo em base64 (sem o prefixo data:). */
         @JavascriptInterface
         public void salvar(final String nome, final String mime, final String b64) {
+            if (!origemOk || b64 == null || b64.length() > 70_000_000) return; // ~50 MB
             new Thread(() -> {
                 try {
                     byte[] d = Base64.decode(b64, Base64.DEFAULT);

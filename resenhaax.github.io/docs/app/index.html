@@ -1395,7 +1395,7 @@ new MutationObserver(()=>{const h=[...document.querySelectorAll('.pg2 h4')].find
 </script>
 <style>
 :root :is(*,*::before,*::after){box-shadow:none!important;text-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important}
-:root *:not(:where(#call,#call *)){animation:none!important;transition:none!important}
+:root *:not(:where(#call,#call *,#mini,#mini *)){animation:none!important;transition:none!important}
 #list .row,#list .row:hover,#list .row:active{background:none!important}
 #list .row .bub,#list .row .bub:not(.emo),#list .row.me .bub{background:none!important;border:0!important;border-radius:0!important;padding:0!important;min-width:0!important;color:var(--tx)!important}
 #list .row .bub::before{display:none!important}
@@ -2413,7 +2413,7 @@ tut=function(...a){const r=tut1.apply(this,a);bootOk();return r};
 @media(hover:none){.btn:active,.ib:active,.pill:active,.tgb:active{transform:none;opacity:.7}}
 .cbtn:active{opacity:.7}
 button:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}
-@media(prefers-reduced-motion:reduce){*:not(:where(#call,#call *)){animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media(prefers-reduced-motion:reduce){*:not(:where(#call,#call *,#mini,#mini *)){animation-duration:.01ms!important;transition-duration:.01ms!important}}
 .hh{background:#000!important}
 .stk{display:inline-flex;vertical-align:middle}.stk img{width:24px;height:24px;border-radius:50%;object-fit:cover;border:2px solid var(--bg);margin-left:-8px}.stk img:first-child{margin-left:0}
 #on25{display:flex;align-items:center;gap:6px;background:var(--sf);border:1px solid var(--bd);border-radius:99px;padding:3px 10px 3px 4px;color:var(--tx);font:600 13px system-ui}
@@ -2956,9 +2956,9 @@ body #call #cpop25 .cbtn::after{width:21px;height:21px}
 document.addEventListener('error',e=>{const i=e.target;if(i.matches&&i.matches('img.av[data-u]')&&!i.dataset.f){i.dataset.f=1;try{i.src=avUrl(defAv(i.dataset.u))}catch(x){}}},true);</script>
 <style id="tema-call">
 html:root,html:root[data-theme]{color-scheme:dark;--bg:#1a1a1a;--sf:#252525;--sf2:#2d2d2d;--tx:#ececec;--mu:#9a9aa5;--bd:#333338;--ac:#3a9d6a;--act:#fff;--ok:#3a9d6a}
-#call button{transition:transform .15s,filter .15s,background-color .2s!important;touch-action:manipulation}
-#call button:hover{transform:translateY(-2px);filter:brightness(1.2)!important}
-#call button:active{transform:scale(.88)}
+#call button{touch-action:manipulation}
+body #call .main25 .cb .cbtn,body #call .main25 .cb:hover .cbtn{transition:width .35s cubic-bezier(.33,1,.68,1),transform .15s ease,filter .2s ease,background-color .25s ease,border-color .25s ease}
+body #call .main25 .cb .cbtn:active{transform:scale(.9)}
 #call button.on{animation:bpop .3s}
 @keyframes bpop{50%{transform:scale(1.15)}}
 .sons{display:flex!important;flex-direction:column;gap:6px;overflow:auto}

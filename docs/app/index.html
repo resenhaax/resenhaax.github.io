@@ -7,8 +7,8 @@
 <meta name="claude:search" content="Resenha: chat em tempo real no estilo Discord para jogadores de Minecraft: canal Geral, presença online, calls de voz normal e por proximidade (MineHost), áudio, imagens e arquivos. Uma tag pixelada por usuário feita a partir dos emojis do aparelho e seletor com todos os emojis. Login opcional com usuário e senha para sincronizar entre aparelhos.">
 <meta name="app-version" content="26">
 <meta name="app-min" content="26">
-<meta name="app-key" content="da721c1c9a2df572ae694cda">
-<meta name="app-hash" content="5b15f4e185f24b8cf94f12acd29c7c981fab1ef16e3f215375df38b979942d21">
+<meta name="app-key" content="483df228c8751f0c6986cb23">
+<meta name="app-hash" content="5ddd324f83386f7cab71b9042e5e79f78d80c389719e4cace8b9c9dccd23c29d">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <script>
 /* @@VIGIA — se o app não abrir 3 vezes seguidas, limpa só o CACHE do navegador (nunca os dados da conta) e recarrega uma vez */
@@ -2824,15 +2824,15 @@ async function nuvem(u,p,criar){const b=post({email:u+'@resenha.app',password:p,
  tok=j.idToken;exp=Date.now()+3e6;LS.removeItem('mc_t');LS.removeItem('mc_h');return{id:j.localId,r:j.refreshToken,u}}
 function tela(){if(document.getElementById('login'))return;let criar=0;const d=document.createElement('div');d.id='login';d.style.cssText='position:fixed;inset:0;z-index:10001;background:var(--bg);color:var(--tx);display:flex;justify-content:center;overflow:auto';
  const I=p=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">${p}</svg>`,cad=I('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'),olho='<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';
- d.innerHTML=`<form><header><h2 id="lt"></h2><p id="lsub"></p></header><label>${I('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-9 15-9 16 0"/>')}<input id="lu" placeholder="Usuário" aria-label="Usuário" autocomplete="username" autocapitalize="none" maxlength="20"></label><label>${cad}<input id="ls" type="password" placeholder="Senha" aria-label="Senha"><button type="button" id="lv" aria-label="Mostrar senha" aria-pressed="false">${I(olho)}</button></label><label id="l2">${cad}<input id="ls2" type="password" placeholder="Repita a senha" aria-label="Repita a senha" autocomplete="new-password"></label><small id="lm" role="alert"></small><footer><button id="lb"></button><div><button type="button" id="lm2"></button><button type="button" id="lx">Continuar sem conta</button></div></footer></form>`;
+ d.innerHTML=`<form><header><h2 id="lt"></h2><p id="lsub"></p></header><label>${I('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-9 15-9 16 0"/>')}<input id="lu" autocomplete="username" autocapitalize="none" maxlength="60"></label><label>${cad}<input id="ls" type="password" placeholder="Senha" aria-label="Senha"><button type="button" id="lv" aria-label="Mostrar senha" aria-pressed="false">${I(olho)}</button></label><label id="l2">${cad}<input id="ls2" type="password" placeholder="Repita a senha" aria-label="Repita a senha" autocomplete="new-password"></label><small id="lm" role="alert"></small><footer><button id="lb"></button><div><button type="button" id="lm2"></button><button type="button" id="lx">Continuar sem conta</button></div></footer></form>`;
  document.body.append(d);const $d=s=>d.querySelector(s),msg=t=>$d('#lm').textContent=t;
- const modo=()=>{$d('#lt').textContent=criar?'Chame a sua galera':'Bora pra resenha?';$d('#lsub').textContent=criar?'Crie sua conta e entre na conversa.':'Sua galera está a um toque de distância.';$d('#lb').textContent=criar?'Criar conta':'Entrar';$d('#lm2').textContent=criar?'Já tenho conta':'Criar conta';$d('#l2').hidden=!criar;$d('#ls').autocomplete=criar?'new-password':'current-password';msg(NUVEM?'':'Sincronização desligada: a conta vale só neste aparelho.')};modo();
+ const modo=()=>{$d('#lt').textContent=criar?'Chame a sua galera':'Bora pra resenha?';$d('#lsub').textContent=criar?'Crie sua conta e entre na conversa.':'Sua galera está a um toque de distância.';$d('#lb').textContent=criar?'Criar conta':'Entrar';$d('#lm2').textContent=criar?'Já tenho conta':'Criar conta';$d('#l2').hidden=!criar;$d('#lu').placeholder=criar?'Usuário':'Usuário ou e-mail';$d('#lu').setAttribute('aria-label',$d('#lu').placeholder);$d('#ls').autocomplete=criar?'new-password':'current-password';msg(NUVEM?'':'Sincronização desligada: a conta vale só neste aparelho.')};modo();
  $d('#lm2').onclick=()=>{criar=!criar;modo()};
  $d('#lv').onclick=()=>{const t=$d('#ls').type=='password';$d('#ls').type=t?'text':'password';$d('#ls2').type=t?'text':'password';$d('#lv').setAttribute('aria-label',t?'Ocultar senha':'Mostrar senha');$d('#lv').setAttribute('aria-pressed',t)};
  $d('#lx').onclick=()=>{LS.setItem('mc_skip','1');d.remove()};
- $d('form').onsubmit=async e=>{e.preventDefault();const u=$d('#lu').value.trim().toLowerCase(),p=$d('#ls').value;
-  if(!/^[a-z0-9_]{3,20}$/.test(u))return msg('Usuário: 3 a 20 letras, números ou _');if(p.length<6)return msg('A senha precisa de 6 caracteres ou mais');if(criar&&p!==$d('#ls2').value)return msg('As senhas não são iguais');msg('Aguarde…');
-  try{ses=await(NUVEM?nuvem:local)(u,p,criar);LS.setItem('mc_s',JSON.stringify(ses));LS.removeItem('mc_skip');if(!criar){msg('Carregando sua conta…');await sync()}d.remove();if(criar)sync();toast(criar?'Conta criada':'Você entrou');if(criar&&S.p&&window.boasVindas)boasVindas()}
+ $d('form').onsubmit=async e=>{e.preventDefault();const u=$d('#lu').value.trim().toLowerCase().replace(/^@/,''),p=$d('#ls').value,email=!criar&&NUVEM&&u.includes('@');
+  if(!email&&!/^[a-z0-9_]{3,20}$/.test(u))return msg('Usuário: 3 a 20 letras, números ou _');if(p.length<6)return msg('A senha precisa de 6 caracteres ou mais');if(criar&&p!==$d('#ls2').value)return msg('As senhas não são iguais');msg('Aguarde…');
+  try{if(email)await window.Conta.entrar(u,p,false);else ses=await(NUVEM?nuvem:local)(u,p,criar);LS.setItem('mc_s',JSON.stringify(ses));LS.removeItem('mc_skip');if(!criar){msg('Carregando sua conta…');await sync()}d.remove();if(criar)sync();toast(criar?'Conta criada':'Você entrou');if(criar&&S.p&&window.boasVindas)boasVindas()}
   catch(x){const m=x.message;msg(/EXISTS/.test(m)?'Esse usuário já existe. Toque em Já tenho conta':/INVALID|NOT_FOUND/.test(m)?'Usuário ou senha incorretos':/NOT_ALLOWED/.test(m)?'Ative o login por e-mail/senha no Firebase':/TOO_MANY/.test(m)?'Muitas tentativas. Espere um pouco':'Não consegui conectar')}}}
 /* alterar a senha (a senha em si nunca é guardada: só um hash; por isso dá para trocar, mas não para "ver" a antiga) */
 function telaSenha(){if(document.getElementById('pwd'))return;const d=document.createElement('div');d.id='pwd';d.style.cssText='position:fixed;inset:0;z-index:10001;background:var(--bg);color:var(--tx);display:flex;align-items:center;justify-content:center;padding:20px';
@@ -2882,15 +2882,16 @@ tut=function(){if(S.p&&S.p.user)return antigo.apply(this,arguments);if(document.
    async()=>{if(!await C.verificado())throw new Error('Ainda não foi verificado.');presente()});
    link('Reenviar e-mail',()=>C.enviar().then(()=>erro('E-mail enviado.'),()=>erro('Espere um pouco antes de reenviar.')));link('Verificar depois',presente);
    timer=setInterval(()=>C.verificado().then(ok=>ok&&q('.bv-spin')&&presente(),()=>{}),4000)}
- function nome(){pag(1,'Qual é o seu nome?','É assim que seus amigos vão te ver.','<input class="bv-i" id="bn" maxlength="24" placeholder="Seu nome">','Continuar',()=>{const x=q('#bn').value.trim();if(!x)throw new Error('Escreva seu nome.');d.nome=x;foto()});q('#bn').value=d.nome;if(C.on&&!C.ses)link('Já tenho conta',login)}
+ function nome(){pag(1,'Bem-vindo ao Resenha! 👋','Sua galera te espera. É por esse nome que ela vai te ver.','<input class="bv-i" id="bn" maxlength="24" placeholder="Qual é o seu nome?">','Continuar',()=>{const x=q('#bn').value.trim();if(!x)throw new Error('Escreva seu nome.');d.nome=x;foto()});q('#bn').value=d.nome;if(C.on&&!C.ses)link('Já tenho conta',login)}
  function foto(){pag(2,'Escolha uma foto','Toque no círculo. Você pode trocar depois.','<label class="bv-foto"><img alt="" hidden><span>+</span><input type="file" accept="image/*" hidden></label>','Continuar',jogo,nome);
   const mostrar=()=>{if(!d.avatar)return;const i=q('.bv-foto img');i.src=d.avatar;i.hidden=false;q('.bv-foto span').hidden=true};mostrar();
   q('input').onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);avMake(u,r=>{d.avatar=r;URL.revokeObjectURL(u);mostrar()})}}
  function jogo(){pag(3,'Seu nome no jogo','Pode deixar em branco.','<div class="bv-ops"><button type="button" data-e="Bedrock">Bedrock</button><button type="button" data-e="Java">Java</button></div><input class="bv-i" id="bj" maxlength="32" placeholder="Nick no Minecraft">','Continuar',()=>{const x=q('#bj').value.trim();d.mcB=d.edition=='Bedrock'?x:'';d.mcJ=d.edition=='Java'?x:'';arroba()},foto);
   q('#bj').value=d.mcB||d.mcJ;const marca=()=>v.querySelectorAll('[data-e]').forEach(b=>b.classList.toggle('on',b.dataset.e==d.edition));v.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{d.edition=b.dataset.e;marca()});marca()}
  function arroba(){pag(4,'Crie seu @','De 3 a 20 letras, números, ponto ou _.','<input class="bv-i" id="bu" maxlength="20" autocapitalize="none" placeholder="@seunome" required>','Continuar',()=>{const x=q('#bu').value.trim().toLowerCase().replace(/^@/,'');if(!/^[a-z0-9_.]{3,20}$/.test(x))throw new Error('Esse @ não é válido.');d.user=x;conta()},jogo);q('#bu').value=d.user}
- function presente(){pag(7,'Um presente para você','A tag <b>boost</b> já vem no seu perfil.','<div class="bv-gift"><span>🎁</span><b>BOOST</b></div>','Entrar no Resenha',()=>{
-  S.p={...d,mc:d.mcB||d.mcJ,edition:d.mcB?'Bedrock':d.mcJ?'Java':d.edition,avatar:d.avatar||defAv(d.user)};save();if(C.on&&!C.ses)Guarda.gravar('mc_skip','1');localStorage.removeItem(K);theme('dark');v.remove();start();if(d.novo&&C.ses)setTimeout(boasVindas,2500)})}
+ function presente(){pag(7,'Tudo pronto!','Essa é a tag <b>boost</b> que já vem no seu perfil.','<div class="bv-perfil"><img alt=""><strong></strong><small></small><span class="bv-tag"></span></div>','Entrar no Resenha',()=>{
+  S.p={...d,mc:d.mcB||d.mcJ,edition:d.mcB?'Bedrock':d.mcJ?'Java':d.edition,avatar:d.avatar||defAv(d.user)};save();if(C.on&&!C.ses)Guarda.gravar('mc_skip','1');localStorage.removeItem(K);theme('dark');v.remove();start();if(d.novo&&C.ses)setTimeout(boasVindas,2500)});
+  q('.bv-perfil img').src=d.avatar||defAv(d.user);q('.bv-perfil strong').textContent=d.nome;q('.bv-perfil small').textContent='@'+d.user;const t=tagCv('boost');t&&q('.bv-tag').append(t)}
  nome();
 }})();
 
@@ -3333,6 +3334,13 @@ body #app .head,body #bar,body #side,body #sheet,body .menu{background:#252525}
 body .bub{background:#2b2b2b;border:1px solid #3a3a3a;border-radius:16px}
 body #app .head button,body #bar button{background:#333;color:#f4f4f4;border:1px solid transparent;border-radius:14px}
 body #ced{background:#333;border:1px solid transparent;outline:0;box-shadow:none;border-radius:14px}
+
+.tag{display:inline-block;animation:tagfx 2.4s ease-in-out infinite}
+@keyframes tagfx{50%{filter:drop-shadow(0 0 5px #1f6bff) brightness(1.25);transform:translateY(-1px)}}
+.bv-perfil{display:flex;flex-direction:column;align-items:center;gap:6px;padding:22px;border-radius:18px;background:#252525;animation:bvin .4s ease}
+.bv-perfil img{width:96px;height:96px;border-radius:50%;object-fit:cover}.bv-perfil strong{font-size:22px}.bv-perfil small{color:#9a9aa5}
+.bv-tag{display:flex;justify-content:center;padding:10px;zoom:2}
+@media(prefers-reduced-motion:reduce){.tag{animation:none}}
 </style>
 <style id="v5">
 #pcs small:has(+[data-a=call]),#pcs [data-a=call],#pcs small:has(+.ou),#pcs .ou,#pcs small:has(+.ou)~.ou{display:none!important}

@@ -20,15 +20,16 @@ tut=function(){if(S.p&&S.p.user)return antigo.apply(this,arguments);if(document.
    async()=>{if(!await C.verificado())throw new Error('Ainda não foi verificado.');presente()});
    link('Reenviar e-mail',()=>C.enviar().then(()=>erro('E-mail enviado.'),()=>erro('Espere um pouco antes de reenviar.')));link('Verificar depois',presente);
    timer=setInterval(()=>C.verificado().then(ok=>ok&&q('.bv-spin')&&presente(),()=>{}),4000)}
- function nome(){pag(1,'Qual é o seu nome?','É assim que seus amigos vão te ver.','<input class="bv-i" id="bn" maxlength="24" placeholder="Seu nome">','Continuar',()=>{const x=q('#bn').value.trim();if(!x)throw new Error('Escreva seu nome.');d.nome=x;foto()});q('#bn').value=d.nome;if(C.on&&!C.ses)link('Já tenho conta',login)}
+ function nome(){pag(1,'Bem-vindo ao Resenha! 👋','Sua galera te espera. É por esse nome que ela vai te ver.','<input class="bv-i" id="bn" maxlength="24" placeholder="Qual é o seu nome?">','Continuar',()=>{const x=q('#bn').value.trim();if(!x)throw new Error('Escreva seu nome.');d.nome=x;foto()});q('#bn').value=d.nome;if(C.on&&!C.ses)link('Já tenho conta',login)}
  function foto(){pag(2,'Escolha uma foto','Toque no círculo. Você pode trocar depois.','<label class="bv-foto"><img alt="" hidden><span>+</span><input type="file" accept="image/*" hidden></label>','Continuar',jogo,nome);
   const mostrar=()=>{if(!d.avatar)return;const i=q('.bv-foto img');i.src=d.avatar;i.hidden=false;q('.bv-foto span').hidden=true};mostrar();
   q('input').onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);avMake(u,r=>{d.avatar=r;URL.revokeObjectURL(u);mostrar()})}}
  function jogo(){pag(3,'Seu nome no jogo','Pode deixar em branco.','<div class="bv-ops"><button type="button" data-e="Bedrock">Bedrock</button><button type="button" data-e="Java">Java</button></div><input class="bv-i" id="bj" maxlength="32" placeholder="Nick no Minecraft">','Continuar',()=>{const x=q('#bj').value.trim();d.mcB=d.edition=='Bedrock'?x:'';d.mcJ=d.edition=='Java'?x:'';arroba()},foto);
   q('#bj').value=d.mcB||d.mcJ;const marca=()=>v.querySelectorAll('[data-e]').forEach(b=>b.classList.toggle('on',b.dataset.e==d.edition));v.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{d.edition=b.dataset.e;marca()});marca()}
  function arroba(){pag(4,'Crie seu @','De 3 a 20 letras, números, ponto ou _.','<input class="bv-i" id="bu" maxlength="20" autocapitalize="none" placeholder="@seunome" required>','Continuar',()=>{const x=q('#bu').value.trim().toLowerCase().replace(/^@/,'');if(!/^[a-z0-9_.]{3,20}$/.test(x))throw new Error('Esse @ não é válido.');d.user=x;conta()},jogo);q('#bu').value=d.user}
- function presente(){pag(7,'Um presente para você','A tag <b>boost</b> já vem no seu perfil.','<div class="bv-gift"><span>🎁</span><b>BOOST</b></div>','Entrar no Resenha',()=>{
-  S.p={...d,mc:d.mcB||d.mcJ,edition:d.mcB?'Bedrock':d.mcJ?'Java':d.edition,avatar:d.avatar||defAv(d.user)};save();if(C.on&&!C.ses)Guarda.gravar('mc_skip','1');localStorage.removeItem(K);theme('dark');v.remove();start();if(d.novo&&C.ses)setTimeout(boasVindas,2500)})}
+ function presente(){pag(7,'Tudo pronto!','Essa é a tag <b>boost</b> que já vem no seu perfil.','<div class="bv-perfil"><img alt=""><strong></strong><small></small><span class="bv-tag"></span></div>','Entrar no Resenha',()=>{
+  S.p={...d,mc:d.mcB||d.mcJ,edition:d.mcB?'Bedrock':d.mcJ?'Java':d.edition,avatar:d.avatar||defAv(d.user)};save();if(C.on&&!C.ses)Guarda.gravar('mc_skip','1');localStorage.removeItem(K);theme('dark');v.remove();start();if(d.novo&&C.ses)setTimeout(boasVindas,2500)});
+  q('.bv-perfil img').src=d.avatar||defAv(d.user);q('.bv-perfil strong').textContent=d.nome;q('.bv-perfil small').textContent='@'+d.user;const t=tagCv('boost');t&&q('.bv-tag').append(t)}
  nome();
 }})();
 

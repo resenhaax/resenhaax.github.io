@@ -91,12 +91,27 @@ async function apply(L){
   try{if(window.ResenhaApp.baixarAtualizacao){window.ResenhaApp.baixarAtualizacao();return}}catch(e){}
   try{window.open(APK,'_blank')}catch(e){location.href=APK}return}
  overlay();try{save()}catch(e){}
+ sairDaCall();
  try{await Promise.race([window.flushAll?window.flushAll():0,new Promise(r=>setTimeout(r,3500))])}catch(e){}
  try{sessionStorage.setItem('v10t',JSON.stringify({v:L?L.v:0,k:L?L.k:'',t:Date.now()}))}catch(e){}
  try{if('caches' in window)await Promise.all((await caches.keys()).map(k=>caches.delete(k)))}catch(e){}
  try{if(navigator.serviceWorker)await Promise.all((await navigator.serviceWorker.getRegistrations()).map(r=>r.unregister()))}catch(e){}
  setTimeout(()=>{try{const u=new URL(location.href);u.searchParams.set('_u',Date.now());location.replace(u.href)}catch(e){location.reload()}},500);
 }
+/* atualizando no meio da call: guarda onde estava, sai (fica em silêncio) e volta sozinho depois de reiniciar */
+const VK='rs_volta';
+function sairDaCall(){try{if(!INCALL)return;sessionStorage.setItem(VK,JSON.stringify({m:CM,mudo:MUTED?1:0,t:Date.now()}));hang()}catch(e){console.warn('atualização: call',e)}}
+function voltarCall(){let v=null;try{v=JSON.parse(sessionStorage.getItem(VK)||'null');sessionStorage.removeItem(VK)}catch(e){}
+ if(!v||Date.now()-v.t>180000)return;let n=0;
+ const mudar=()=>{if(!v.mudo)return;let k=0;const i=setInterval(()=>{if(++k>150)return clearInterval(i);if(INCALL&&q('#mu')){clearInterval(i);if(!MUTED)q('#mu').click()}},100)};
+ const entrar=()=>{const b=q('#v10bar');b&&b.remove();mudar();window.conectar(v.m)};
+ const iv=setInterval(async()=>{n++;let ok=0;try{ok=!!(S.p&&!q('#app').hidden&&RM&&RM.ok!==0&&window.conectar&&(v.m!='p'||srvOn()))}catch(e){}
+  if(!ok){if(n>60){clearInterval(iv);T('Não consegui voltar à call. Entre de novo.')}return}
+  clearInterval(iv);if(INCALL)return;
+  /* o navegador pode exigir um toque para liberar o áudio: nesse caso mostra o botão */
+  try{AC=AC||novoAC();await Promise.race([AC.resume(),new Promise(r=>setTimeout(r,800))])}catch(e){}
+  if(AC&&AC.state=='running')entrar();else{bar('Atualizado! Toque para voltar à call.',entrar);q('#v10bar button').textContent='Voltar à call'}},500)}
+voltarCall();
 let busy=0;
 async function check(auto,manual){
  if(busy||location.protocol=='file:')return;busy=1;

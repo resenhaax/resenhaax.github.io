@@ -3,7 +3,7 @@
 (()=>{
 /* cabeçalho (foto, nome, tag) volta: depois de emoji grande, depois de 2 min e a cada 6 mensagens seguidas */
 const RUN=6,GAP=12e4,isEmo=m=>m&&m.type=='text'&&(emoSize(m)>0||/^(\s*:r\d{1,3}:\s*)+$/.test(m.x||''));
-const fresh=(m,p)=>{if(!p||p.u!=m.u||m.t-p.t>=GAP||isEmo(p))return true;const i=S.m.indexOf(p);if(i<0)return false;let k=i;
+const fresh=(m,p)=>{if(!p||p.u!=m.u||(p.type=='file'&&p.mod)||String(p.x||'').startsWith('\u2063')||m.t-p.t>=GAP||isEmo(p))return true;const i=S.m.indexOf(p);if(i<0)return false;let k=i;
 while(k>0&&S.m[k-1].u==m.u&&S.m[k].t-S.m[k-1].t<GAP&&!isEmo(S.m[k-1]))k--;return (i-k+1)%RUN==0};
 const NOPREV={u:'\0',t:0},el7=el;el=(m,p)=>el7(m,p&&fresh(m,p)?NOPREV:p);
 try{S.p&&draw()}catch(e){}

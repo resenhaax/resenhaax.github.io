@@ -41,3 +41,5 @@ body #call #cpop25 .cbtn::after{width:21px;height:21px}
 @keyframes menu30{from{opacity:0;transform:translateY(-6px) scale(.97)}}
 @media(prefers-reduced-motion:reduce){body #call #cpop25:not([hidden]){animation:menufade30 .2s!important}}
 @keyframes menufade30{from{opacity:0}}
+/* falar não pode reiniciar animação: ao sair o destaque, a entrada rodava de novo e o palco (e a tela compartilhada) piscava */
+body #call .stage25,body #call .stage25.sp,body #call .stage25 .mid img,body #call .stage25.sp .mid img,body #call .main25 #cg .ct .cav,body #call .main25 #cg .ct.sp .cav{animation:none!important}

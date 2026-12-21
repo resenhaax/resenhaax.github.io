@@ -37,6 +37,14 @@ const OPUS=s=>{try{const m=/a=rtpmap:(\d+) opus\/48000/i.exec(s);if(!m)return s;
 // Microfone -> redutor de ruído NATIVO do aparelho (o antigo) -> corte de graves -> limitador suave
 // v5.2.7: o RNNoise foi retirado. Ele mudava a escala do sinal, entrava num ganho de 1,6x e passava por 3 compressores em cascata + limitador duro:
 // o resultado chegava estourado e rouco. Agora é só o tratamento nativo (eco + ruído + ganho automático) e UM limitador suave, sem ganho extra.
+/* anti-sopro: quando os graves dominam (sopro/vento no microfone), corta abaixo de 600 Hz e abaixa o volume; na voz normal o som passa intacto */
+const VENTO = `registerProcessor('vento',class extends AudioWorkletProcessor{
+ constructor(){super();this.l=this.el=this.eh=this.a=this.x1=this.x2=this.y1=this.y2=0;const w=2*Math.PI*600/sampleRate,al=Math.sin(w)/1.414,c=Math.cos(w),n=1+al;this.b=(1+c)/2/n;this.a1=-2*c/n;this.a2=(1-al)/n;const k=t=>1-Math.exp(-1/(t*sampleRate));this.kl=k(.00065);this.up=k(.008);this.dn=k(.12)}
+ process(I,O){const i=I[0][0],o=O[0][0];if(!i)return true;for(let n=0;n<i.length;n++){const x=i[n];this.l+=this.kl*(x-this.l);const lo=this.l*this.l,h=x-this.l,hi=h*h;
+  this.el+=(lo>this.el?this.up:this.dn)*(lo-this.el);this.eh+=(hi>this.eh?this.up:this.dn)*(hi-this.eh);
+  const t=this.el>2e-4&&this.el>5*this.eh?1:0;this.a+=(t>this.a?this.up:this.dn)*(t-this.a);
+  const y=this.b*(x-2*this.x1+this.x2)-this.a1*this.y1-this.a2*this.y2;this.x2=this.x1;this.x1=x;this.y2=this.y1;this.y1=y;
+  o[n]=x+(y*.6-x)*this.a}return true}})`;
 async function criarMicrofone(ac, { reduzirRuido = true, nivel = 1 } = {}) {
   const cons = { audio: { echoCancellation: { ideal: true }, noiseSuppression: { ideal: true }, autoGainControl: { ideal: true }, channelCount: 1, sampleRate: { ideal: 48000 } } };
   let bruto = (window._preMic && window._preMic.getAudioTracks().some(t => t.readyState == 'live')) ? window._preMic : await navigator.mediaDevices.getUserMedia(cons); window._preMic = null; let src = null, entrada = null, mm = false, fim = false;
@@ -44,7 +52,8 @@ async function criarMicrofone(ac, { reduzirRuido = true, nivel = 1 } = {}) {
   const saida = ac.createMediaStreamDestination();
   src = ac.createMediaStreamSource(bruto); entrada = new GainNode(ac);
   const cad = [src, entrada];
-  if (!MOB) cad.push(new BiquadFilterNode(ac, { type: 'highpass', frequency: 70, Q: .7 })); // tira só o ronco/vento grave
+  cad.push(new BiquadFilterNode(ac, { type: 'highpass', frequency: 90, Q: .7 })); // tira o ronco grave (PC e celular)
+  try { const u = URL.createObjectURL(new Blob([VENTO], { type: 'text/javascript' })); if (!ac._vento) { await ac.audioWorklet.addModule(u); ac._vento = 1 } URL.revokeObjectURL(u); cad.push(new AudioWorkletNode(ac, 'vento', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], channelCount: 1, channelCountMode: 'explicit' })) } catch (e) { console.warn('anti-sopro', e) }
   cad.push(new DynamicsCompressorNode(ac, { threshold: -6, knee: 12, ratio: 6, attack: .004, release: .2 })); // limitador SUAVE: protege contra pico sem esmagar a voz
   cad.push(saida); cad.reduce((x, y) => (x.connect(y), y));
   let stream = saida.stream;

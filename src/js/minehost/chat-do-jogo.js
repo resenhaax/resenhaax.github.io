@@ -31,7 +31,7 @@ function redraw(){const l=L();if(!l)return;l.textContent='';const f=document.cre
 function put(a){const l=L(),near=l&&CHN=='mc'&&l.scrollHeight-l.scrollTop-l.clientHeight<140,novos=[];
   for(const m of a){if(!m||typeof m.u!='string'||typeof m.x!='string'||seen.has(m.id))continue;seen.add(m.id);
     const o={id:m.id,t:+m.t,u:m.u.slice(0,40),x:m.x.slice(0,300),k:m.k||'c',g:typeof m.g=='string'?m.g.slice(0,20):'',r:!!m.r};
-    if(CHN=='mc'&&l){const prev=log[log.length-1];if(!prev||new Date(prev.t).toDateString()!=new Date(o.t).toDateString())l.append(sep(o.t));l.append(linha(o,prev))}
+    if(CHN=='mc'&&l){const prev=log[log.length-1];try{if(!prev||new Date(prev.t).toDateString()!=new Date(o.t).toDateString())l.append(sep(o.t));l.append(linha(o,prev))}catch(e){console.warn('chat do jogo',e);try{l.append(h('div','sys',o.u+': '+o.x))}catch(x){}}}
     log.push(o);novos.push(o)}
   while(log.length>200)log.shift();if(!novos.length)return;
   if(CHN=='mc'){if(l.children.length>320)redraw();else if(near||novos.some(m=>m.r))l.scrollTop=1e9}

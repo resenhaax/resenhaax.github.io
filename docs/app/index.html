@@ -6,8 +6,8 @@
 <title>Resenha</title>
 <meta name="claude:search" content="Resenha: chat em tempo real no estilo Discord para jogadores de Minecraft: canal Geral, presença online, calls de voz normal e por proximidade (MineHost), áudio, imagens e arquivos. Uma tag pixelada por usuário feita a partir dos emojis do aparelho e seletor com todos os emojis. Sem conta e sem senha: abre direto com a criação de perfil (nome, tag e nick do jogo).">
 <meta name="app-version" content="21">
-<meta name="app-key" content="91e18e39be4160c8f2696d40">
-<meta name="app-hash" content="7eb7800cbde5eb50e02e9ec4c5d097104f64eaf0914b232096af155b674c6c0f">
+<meta name="app-key" content="6c2a4d787557b84cfd112a12">
+<meta name="app-hash" content="c02134383db7703197ddc8823d8634aa243da6e2bc63966f42222ebaff2887eb">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <script>
 /* @@VIGIA — se o app não abrir 3 vezes seguidas, limpa só o CACHE do navegador (nunca os dados da conta) e recarrega uma vez */
@@ -274,7 +274,7 @@ addEventListener('DOMContentLoaded',()=>{zap(document);document.body&&mo.observe
 {"title":"Aparência","sub":"Tema e botão de enviar. Dá para mudar depois em Configurações.","fields":[{"type":"settings"}]},
 {"title":"Regras do chat","sub":"Ao entrar você concorda com elas.","fields":[{"type":"info"}]}
 ]</script>
-<script type="application/json" id="cfg-settings">[{"k":"theme","lb":"Tema","type":"choice","options":[{"v":"light","s":"sun","t":"Claro"},{"v":"dark","s":"moon","t":"Escuro"}]},{"k":"btn","lb":"Botão de enviar","type":"choice","options":[{"v":"lado","s":"arR","t":"Ao lado"},{"v":"acima","s":"arU","t":"Acima da barra"}]},{"k":"teste","lb":"Modo teste (bots simulados)","type":"choice","options":[{"v":"0","s":"plug","t":"Desligado"},{"v":"1","s":"bot","t":"Ligado"}]}]</script>
+<script type="application/json" id="cfg-settings">[{"k":"theme","lb":"Tema","type":"choice","options":[{"v":"light","s":"sun","t":"Claro"},{"v":"dark","s":"moon","t":"Escuro"}]},{"k":"btn","lb":"Botão de enviar","type":"choice","options":[{"v":"lado","s":"arR","t":"Ao lado"},{"v":"acima","s":"arU","t":"Acima da barra"}]}]</script>
 <script type="application/json" id="cfg-logo">{"id":"logo","w":16,"h":16,"cores":{"v":"#1f6bff","w":"#fff","g":"#6abe30","d":"#7a4a21","k":"#3d2a14"},"px":["v@X0-15,Y0-15","_@X0,Y0","_@X15,Y0","_@X0,Y15","_@X15,Y15","w@X3-12,Y3-10","w@X4-6,Y11","w@X4-5,Y12","w@X4,Y13","g@X3-12,Y3-4","d@X3-12,Y5-10","k@X5,Y7","k@X9,Y6","k@X11,Y9","k@X7,Y9"]}</script>
 <script type="application/json" id="cfg-ui">{"emojis":["😀","😂","🥹","😍","😎","🤔","😭","😡","😴","🤯","🥳","😇","👍","👎","🙏","👏","💪","👀","🔥","💎","⛏️","🗡️","🏹","🧱","🌲","🐷","🐮","🐔","🐺","🧟","💀","👻","❤️","💚","💙","💛","⭐","✨","🎉","🎮","🍎","🍖","🍞","🌙","☀️","⚡","💣","🚀","💯"],"bots":["Alguém quer minerar hoje? ⛏️","Achei diamante!! 💎💎","bora construir a base","https://minecraft.net","🔥","😂😂😂","Quem vai pra ligação?","kkkk boa","⛏️","gg","❤️","Cuidado com o creeper 🧟"],"sala":"mcgeral-x7k2q","grupo":"Geral","max":150,"inicial":40,"filtro":["merda","porra","caralho","puta","droga"],
 "regras":["Um @ por pessoa e uma guia aberta por vez.","Sem spam: 1 mensagem a cada 0,6 s e no máximo 6 em 5 s.","Passou do limite? Você fica 10 s silenciado.","Texto até 1000 letras; imagens, áudios e arquivos até 150 KB.","Palavrões são filtrados. Respeite todo mundo."],
@@ -830,7 +830,7 @@ function callKind(){return window.CHN=='mc'?'p':'n'}
 function callPeers(k){if(k=='p'&&!srvOn())return[];return(PEERS||[]).filter(p=>!p.isMe&&p.presence&&p.presence.call==k)}
 function callCount(k){return callPeers(k).length+(typeof INCALL!='undefined'&&INCALL&&CM==k?1:0)}
 function online(){if(RM&&RM.p2p){if(RM.ok===0&&RM.fails>=2&&!window._dn){window._dn=1;toast('Sem conexão com a sala. Tentando reconectar…')}else if(RM.ok&&window._dn){window._dn=0;toast('Reconectado à sala')}}const on=new Set(),cn=callCount(callKind());PEERS.forEach(p=>p.presence&&p.presence.u&&on.add(p.presence.u));if(S.p.teste=='1')BOTS.forEach(b=>on.add(b.u));$('#sub').textContent=(RM?(RM.ok===0?(RM.fails>=2?'sem conexão ('+(RM.err||'rede')+') · tentando de novo…':RM.fails==1?'reconectando…':(RM.st||'conectando')+'…'):on.size+' online'+(RM.p2p?' · P2P':'')):'modo local')+(cn?' · '+cn+' na ligação':'')+' · sala '+SEED.slice(0,4).toUpperCase()}
-function onPeers(c){PEERS=c.peers;PEERS.forEach(p=>{const q=p.presence;if(q&&q.u&&q.av&&avOk(q.av))U[q.u]={av:q.av,mc:q.mc,ed:q.ed,tags:q.tags}});document.querySelectorAll('img.av[data-u]').forEach(i=>{const a=av(i.dataset.u);if(i.getAttribute('src')!=a)i.src=a});const me=PEERS.find(p=>p.isMe);let nw=0;
+function onPeers(c){PEERS=c.peers;setTimeout(()=>window.refRows&&refRows(),0);PEERS.forEach(p=>{const q=p.presence;if(q&&q.u&&q.av&&avOk(q.av))U[q.u]={av:q.av,mc:q.mc,ed:q.ed,tags:q.tags}});document.querySelectorAll('img.av[data-u]').forEach(i=>{const a=av(i.dataset.u);if(i.getAttribute('src')!=a)i.src=a});const me=PEERS.find(p=>p.isMe);let nw=0;
 if(me&&me.presence&&me.presence.u&&PEERS.some(p=>!p.isMe&&p.presence&&p.presence.u==S.p.user&&!sameAcc(p.presence,me.presence)&&(p.presence.t<me.presence.t||(p.presence.t==me.presence.t&&p.peer<me.peer))))return block('Seu @ já está conectado em outra guia ou aparelho.');
 const now={};PEERS.forEach(p=>{const u=p.presence&&p.presence.u;if(u&&!p.isMe){now[p.peer]=u;if(!KNOWN[p.peer])nw=1}});
 /* Reconexão gera um peer novo para o mesmo @: o aviso é por @ e só sai se a pessoa sumir por mais de 25 s */
@@ -841,7 +841,7 @@ if(nw&&RM.p2p){setTimeout(()=>RM.emit('hist',histPack()),800);setTimeout(()=>RM.
 KNOWN=now;online();if(INCALL)callUi()}
 async function netStart(){await NET;if(DB){const d=DB.collection('users').doc(S.p.user);try{const s=await d.get();if(s.exists&&s.data().uid&&s.data().uid!==(uid||localStorage.getItem('mc_id')))return block('O @ '+S.p.user+' pertence a outra conta.')}catch(e){}
 d.set({uid:uid||localStorage.getItem('mc_id'),av:S.p.avatar,mc:S.p.mc,ed:S.p.edition,tags:S.p.tags}).catch(()=>{});
-DB.collection('users').onSnapshot(s=>{s.docs.forEach(x=>U[x.id]=x.data());document.querySelectorAll('img.av[data-u]').forEach(i=>{const a=av(i.dataset.u);if(i.getAttribute('src')!=a)i.src=a})},()=>{});
+DB.collection('users').onSnapshot(s=>{s.docs.forEach(x=>U[x.id]=x.data());window.refRows&&refRows();document.querySelectorAll('img.av[data-u]').forEach(i=>{const a=av(i.dataset.u);if(i.getAttribute('src')!=a)i.src=a})},()=>{});
 DB.collection('chat').orderBy('t','desc').limit(60).onSnapshot(s=>s.docChanges().forEach(c=>{const m={id:c.doc.id,...c.doc.data()};if(c.type=='added')incoming(m);if(c.type=='modified'){const o=S.m.find(x=>x.id==m.id);if(o){if(m.lp&&!o.lp){const l=cleanLp(m.lp);l&&setLp(o,l)}o.rx=m.rx||{};const d=document.querySelector(`[data-id="${m.id}"]`);d&&rx(d,o);save()}}}),()=>{})}
 if(RM){const autor=(e,u)=>{const p=RM.peers().find(x=>x.peer==e.peer);return !!(u&&p&&p.presence&&p.presence.u===u)};RM.on('m',e=>{if(!e.isMe&&e.data&&autor(e,e.data.u))incoming(e.data)});RM.on('r',e=>{if(e.isMe)return;const d=e.data||{},m=S.m.find(x=>x.id==d.id);if(m&&typeof d.e=='string'&&d.e.length<=8&&autor(e,d.u))react(m,d.e,d.u)});RM.on('rtc',rtc);RM.on('hist',e=>{if(!e.isMe&&Array.isArray(e.data))e.data.slice(0,40).forEach(incoming)});RM.on('lp',e=>{if(e.isMe||!e.data)return;const m=S.m.find(x=>x.id==e.data.id);if(m&&!m.lp){const l=cleanLp(e.data.lp);l&&setLp(m,l)}});RM.on('typ',typRx);RM.on('avs',avRx);setInterval(online,2000);RM.onPeers(onPeers);
 await RM.presence({u:S.p.user,uid,t:Date.now(),tags:S.p.tags,mc:S.p.mc,ed:S.p.edition,av:S.p.avatar});onPeers({peers:RM.peers(),joined:[],left:[]});setTimeout(()=>live=1,2500)}else online()}
@@ -1204,9 +1204,9 @@ function config(){if(window.openSettings)return openSettings();const[p,box]=page
 const row=(t,s,fn,on)=>{const b=E('button','op',`<span>${t}<small>${s}</small></span>${on==null?'<span>›</span>':`<span class="sw${on?' on':''}"></span>`}`);b.onclick=fn;box.append(b)};
 const tg=fn=>()=>{fn();save();p.remove();config()},act=id=>()=>{p.remove();moreAct({id})};
 sec('Aplicativo');row('Atualizar agora','Versão '+(window.V10?V10.ver:'')+' · busca e reinicia já novo',()=>{p.remove();window.V10&&V10.update(true)});row('Volume do som','Agora: '+(window.V10?V10.volName():'Médio')+' · toque para trocar (mínimo, médio, máximo)',tg(()=>{window.V10&&V10.volNext()}));sec('Segurança');row('Filtro inteligente','Esconde xingamentos, racismo e bullying neste aparelho',tg(()=>{S.p.filtro=S.p.filtro=='0'?'1':'0';draw()}),S.p.filtro!='0');
-row('Filtrar mensagens','Fotos, áudios, arquivos e links',()=>{p.remove();filtrar()});sec('Aparência e envio');row('Tema escuro','Cores do aplicativo',tg(()=>{S.p.theme=S.p.theme=='dark'?'light':'dark';theme(S.p.theme)}),S.p.theme=='dark');row('Botão de enviar acima','Fica acima da caixa de texto',tg(()=>{S.p.btn=S.p.btn=='acima'?'lado':'acima';ui()}),S.p.btn=='acima');row('Mais opções','Outros ajustes do app',act('settings'));
-if(window.ResenhaApp&&window.mcBtnSet){sec('Minecraft');row('Botão do Minecraft','Atalho flutuante e botão na notificação. Escondido por padrão',tg(()=>window.mcBtnSet(!window.mcBtnOn())),window.mcBtnOn())}sec('Conta e servidor');row('Seu ID',localStorage.getItem('mc_id')||'',()=>navigator.clipboard?.writeText(localStorage.getItem('mc_id')).then(()=>toast('ID copiado')));row('Editar perfil','Foto, nome e tag',act('profile'));row('Membros','Quem faz parte',act('members'));row('Regras','Regras do servidor',act('rules'));
-sec('Dados');row('Trocar de nome','Entrar de novo com outro nome',()=>ask('Trocar de nome? O perfil deste aparelho será apagado.',act('redo')));row('Limpar mensagens','Só neste aparelho',()=>{p.remove();ask('Apagar as mensagens deste aparelho?',()=>moreAct({id:'clear'}))})}
+sec('Aparência e envio');row('Tema escuro','Cores do aplicativo',tg(()=>{S.p.theme=S.p.theme=='dark'?'light':'dark';theme(S.p.theme)}),S.p.theme=='dark');row('Botão de enviar acima','Fica acima da caixa de texto',tg(()=>{S.p.btn=S.p.btn=='acima'?'lado':'acima';ui()}),S.p.btn=='acima');row('Mais opções','Outros ajustes do app',act('settings'));
+if(window.ResenhaApp&&window.mcBtnSet){sec('Minecraft');row('Botão do Minecraft','Atalho flutuante e botão na notificação. Escondido por padrão',tg(()=>window.mcBtnSet(!window.mcBtnOn())),window.mcBtnOn())}sec('Conta e servidor');row('Editar perfil','Foto, nome e tag',act('profile'));row('Membros','Quem faz parte',act('members'));row('Regras','Regras do servidor',act('rules'));
+sec('Dados');row('Trocar de nome','Entrar de novo com outro nome',()=>ask('Trocar de nome? O perfil deste aparelho será apagado.',act('redo')));row('Limpar mensagens','Só neste aparelho',()=>{p.remove();ask('Apagar as mensagens deste aparelho?',()=>moreAct({id:'clear'}))});row('Apagar conta','Remove @, nome e dados para sempre',()=>{p.remove();ask('Apagar a conta para sempre? Não dá para desfazer.',()=>window.apagarConta&&apagarConta())})}
 /* GIFs (KLIPY) */
 function gifs(){const[p,box]=page('GIFs');let k=localStorage.getItem('klipy');const i=E('input','op'),g=E('div','gd');box.append(i,g);
 if(!k){i.placeholder='Cole sua chave grátis da KLIPY (klipy.com/developers) e aperte Enter';i.onkeydown=e=>{if(e.key=='Enter'&&i.value.trim()){localStorage.setItem('klipy',i.value.trim());p.remove();gifs()}};return}
@@ -1376,7 +1376,7 @@ new MutationObserver(()=>{const h=[...document.querySelectorAll('.pg2 h4')].find
 </script>
 <style>
 :root :is(*,*::before,*::after){box-shadow:none!important;text-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important}
-:root *:not(:where(#call,#call *,#mini,#mini *)){animation:none!important;transition:none!important}
+:root *:not(:where(#call,#call *,#mini,#mini *,#cbar,#cbar *)){animation:none!important;transition:none!important}
 #list .row,#list .row:hover,#list .row:active{background:none!important}
 #list .row .bub,#list .row .bub:not(.emo),#list .row.me .bub{background:none!important;border:0!important;border-radius:0!important;padding:0!important;min-width:0!important;color:var(--tx)!important}
 #list .row .bub::before{display:none!important}
@@ -1597,7 +1597,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>.srvc{margin:4px 0 2px;widt
 <script type="text/plain" class="app">
 /* @@JS_FIX9 — barra de call, horas no hover, teclado, apagar tudo */
 (()=>{
-const css=`#cbar{display:none;align-items:center;gap:8px;padding:9px 14px;background:#1f6bff;color:#fff;font-weight:600;font-size:14px;cursor:pointer;flex:none}#cbar.on{display:flex}#cbar svg{flex:none}#cbar>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+const css=`#cbar{display:none;align-items:center;gap:8px;padding:9px 14px;background:#1f6bff;color:#fff;font-weight:600;font-size:14px;cursor:pointer;flex:none}#cbar.on{display:flex;animation:cbIn .4s cubic-bezier(.2,.9,.2,1) both;transform-origin:top}#cbar svg{flex:none;animation:cbRing 1.8s ease-in-out infinite}#cbar b{background:#ffffff26;border-radius:99px;padding:4px 12px;font-size:13px;transition:transform .15s,background .15s}#cbar:hover b{background:#ffffff40}#cbar:active b{transform:scale(.94)}@keyframes cbIn{from{opacity:0;transform:translateY(-100%)}}@keyframes cbRing{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}@media(prefers-reduced-motion:reduce){#cbar,#cbar svg{animation:none!important}}#cbar>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #list .row[data-call]{display:none!important}
 @media(hover:hover){#list .row time{opacity:0;transition:opacity .15s}#list .row:hover time{opacity:1}}
 #bar~*:not(.tst):not(#sheet):not(.menu):not(.page):not(#call):not(#epn){display:none!important}
@@ -1865,7 +1865,7 @@ function redraw(){const l=L();if(!l)return;l.textContent='';const f=document.cre
 function put(a){const l=L(),near=l&&CHN=='mc'&&l.scrollHeight-l.scrollTop-l.clientHeight<140,novos=[];
   for(const m of a){if(!m||typeof m.u!='string'||typeof m.x!='string'||seen.has(m.id))continue;seen.add(m.id);
     const o={id:m.id,t:+m.t,u:m.u.slice(0,40),x:m.x.slice(0,300),k:m.k||'c',g:typeof m.g=='string'?m.g.slice(0,20):'',r:!!m.r};
-    if(CHN=='mc'&&l){const prev=log[log.length-1];if(!prev||new Date(prev.t).toDateString()!=new Date(o.t).toDateString())l.append(sep(o.t));l.append(linha(o,prev))}
+    if(CHN=='mc'&&l){const prev=log[log.length-1];try{if(!prev||new Date(prev.t).toDateString()!=new Date(o.t).toDateString())l.append(sep(o.t));l.append(linha(o,prev))}catch(e){console.warn('chat do jogo',e);try{l.append(h('div','sys',o.u+': '+o.x))}catch(x){}}}
     log.push(o);novos.push(o)}
   while(log.length>200)log.shift();if(!novos.length)return;
   if(CHN=='mc'){if(l.children.length>320)redraw();else if(near||novos.some(m=>m.r))l.scrollTop=1e9}
@@ -2359,7 +2359,7 @@ tut=function(...a){const r=tut1.apply(this,a);bootOk();return r};
 @media(hover:none){.btn:active,.ib:active,.pill:active,.tgb:active{transform:none;opacity:.7}}
 .cbtn:active{opacity:.7}
 button:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}
-@media(prefers-reduced-motion:reduce){*:not(:where(#call,#call *,#mini,#mini *)){animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media(prefers-reduced-motion:reduce){*:not(:where(#call,#call *,#mini,#mini *,#cbar,#cbar *)){animation-duration:.01ms!important;transition-duration:.01ms!important}}
 .hh{background:#000!important}
 .stk{display:inline-flex;vertical-align:middle}.stk img{width:24px;height:24px;border-radius:50%;object-fit:cover;border:2px solid var(--bg);margin-left:-8px}.stk img:first-child{margin-left:0}
 #on25{display:flex;align-items:center;gap:6px;background:var(--sf);border:1px solid var(--bd);border-radius:99px;padding:3px 10px 3px 4px;color:var(--tx);font:600 13px system-ui}
@@ -2458,14 +2458,13 @@ function pagina(box){
  if(aba=='aparencia'){sec(box,'Tema','Escolha o tema do aplicativo.');const g=el_('div','temas');const at=S.p.tm=='system'?'system':S.p.theme;
   [['system','s','Padrão do sistema'],['light','l','Claro'],['dark','d','Escuro']].forEach(([v,k,n])=>{const b=el_('button',at==v?'on':'',`<span>${mini(k)}</span><b>${n}</b>`);b.setAttribute('aria-pressed',at==v);b.onclick=()=>{S.p.tm=v=='system'?v:'';if(v!='system')S.p.theme=v;aplicaTema();save();re()};g.append(b)});box.append(g);
   sec(box,'Envio');linha(box,'Botão de enviar acima','Fica acima da caixa de texto',S.p.btn=='acima',()=>{S.p.btn=S.p.btn=='acima'?'lado':'acima';ui();save();re()})}
- if(aba=='conta'){sec(box,'Seu perfil','@'+esc(S.p.user));linha(box,'Editar perfil','Foto, nome, tag e jogo',null,mais('profile'));linha(box,'Seu ID',esc(LS_('mc_id')||'—'),null,()=>navigator.clipboard&&navigator.clipboard.writeText(LS_('mc_id')||'').then(()=>toast('ID copiado')));linha(box,'Membros','Quem faz parte',null,mais('members'));linha(box,'Regras','Regras do servidor',null,mais('rules'))}
- if(aba=='chat'){sec(box,'Mensagens');linha(box,'Filtro inteligente','Esconde xingamentos e bullying neste aparelho',S.p.filtro!='0',()=>{S.p.filtro=S.p.filtro=='0'?'1':'0';draw();save();re()});linha(box,'Filtrar mensagens','Fotos, áudios, arquivos e links',null,()=>{fecha();window.filtrar&&filtrar()})}
- if(aba=='call'){sec(box,'Chamadas');linha(box,'Sons do app','Mensagens e chamadas',S.p.sons!='0',()=>{S.p.sons=S.p.sons=='0'?'1':'0';save();re()});linha(box,'Volume do som',window.V10?V10.volName():'Médio',null,()=>{window.V10&&V10.volNext&&V10.volNext();re()});
-  sec(box,'Testar','Uma ligação simulada, sem chamar ninguém.');const b=el_('button','b25 pri','Fazer ligação falsa');b.onclick=()=>{fecha();ligacaoFalsa()};box.append(b)}
+ if(aba=='conta'){sec(box,'Seu perfil','@'+esc(S.p.user));linha(box,'Editar perfil','Foto, nome, tag e jogo',null,mais('profile'));linha(box,'Membros','Quem faz parte',null,mais('members'));linha(box,'Regras','Regras do servidor',null,mais('rules'))}
+ if(aba=='chat'){sec(box,'Mensagens');linha(box,'Filtro inteligente','Esconde xingamentos e bullying neste aparelho',S.p.filtro!='0',()=>{S.p.filtro=S.p.filtro=='0'?'1':'0';draw();save();re()})}
+ if(aba=='call'){sec(box,'Chamadas');linha(box,'Sons do app','Mensagens e chamadas',S.p.sons!='0',()=>{S.p.sons=S.p.sons=='0'?'1':'0';save();re()});}
  if(aba=='mc'){sec(box,'Jogo');linha(box,'Conectar o chat do jogo','Mostra o canal Servidor',LS_('rs_chatjogo')!='0',()=>{setJogo('rs_chatjogo',LS_('rs_chatjogo')=='0');re()});linha(box,'Jogadores de fora falam com os de dentro','Vale na call por proximidade',LS_('rs_fora')=='1',()=>{setJogo('rs_fora',LS_('rs_fora')!='1');re()});
   if(window.ResenhaApp&&window.mcBtnSet)linha(box,'Botão do Minecraft','Atalho flutuante e botão na notificação',window.mcBtnOn(),()=>{mcBtnSet(!mcBtnOn());re()})}
- if(aba=='dados'){sec(box,'Aplicativo');linha(box,'Atualizar agora','Busca e reinicia já novo',null,()=>{fecha();window.V10&&V10.update(true)});linha(box,'Modo teste','Bots simulados',S.p.teste=='1',()=>{S.p.teste=S.p.teste=='1'?'0':'1';bots(S.p.teste=='1');save();re()});
-  sec(box,'Dados');linha(box,'Limpar mensagens','Só neste aparelho',null,()=>confirma(box,'Apagar as mensagens deste aparelho?',mais('clear')));linha(box,'Trocar de nome','Entrar de novo com outro nome',null,()=>confirma(box,'Apagar o perfil e entrar com outro nome?',mais('redo')))}}
+ if(aba=='dados'){sec(box,'Aplicativo');linha(box,'Atualizar agora','Busca e reinicia já novo',null,()=>{fecha();window.V10&&V10.update(true)});
+  sec(box,'Dados');linha(box,'Limpar mensagens','Só neste aparelho',null,()=>confirma(box,'Apagar as mensagens deste aparelho?',mais('clear')));linha(box,'Trocar de nome','Entrar de novo com outro nome',null,()=>confirma(box,'Apagar o perfil e entrar com outro nome?',mais('redo')));linha(box,'Apagar conta','Remove @, nome e dados para sempre',null,()=>confirma(box,'Apagar a conta para sempre? Não dá para desfazer.',()=>window.apagarConta&&apagarConta()))}}
 function confirma(box,t,fn){q('.cf25')&&q('.cf25').remove();const c=el_('div','cf25',`<span>${t}</span><button class="b25">Cancelar</button><button class="b25 no">Confirmar</button>`);const [a,b]=c.querySelectorAll('button');a.onclick=()=>c.remove();b.onclick=fn;box.append(c);c.scrollIntoView({block:'nearest'})}
 function render(){const r=q('#cfg25');if(!r)return;const todas=TABS.flatMap(t=>t[0]=='Geral'?t[1]:[t]),nome=(todas.find(t=>t[0]==aba)||todas[0])[1];
  const top=r.querySelector('.pn')?r.querySelector('.pn').scrollTop:0;
@@ -2547,6 +2546,29 @@ setInterval(()=>{if(!S.p)return;const on=new Set(PEERS.map(p=>p.presence&&p.pres
 aplicaJogo();if(S.p&&S.p.tm=='system')aplicaTema();
 if(/[?&#]fake=1/.test(location.href)){const iv=setInterval(()=>{if(S.p&&!q('#app').hidden){clearInterval(iv);ligacaoFalsa()}},500)}
 })();
+</script>
+<script type="text/plain" class="app">
+/* apagar conta de verdade: remove @, nome e dados do banco e depois limpa este aparelho */
+(()=>{
+const me=()=>uid||localStorage.getItem('mc_id');
+window.apagarConta=async()=>{
+const u=S.p&&S.p.user;if(!u)return;
+toast('Apagando conta…');
+let falhou=0;
+try{if(DB){const m=me(),ns=(S.p.nome&&slug(S.p.nome))||u;
+const dono=async(c,i)=>{const r=DB.collection(c).doc(i),s=await r.get();if(s.exists&&(!s.data().uid||s.data().uid==m))await r.delete()};
+const r=await Promise.allSettled([dono('users',u),dono('names',ns),ns!=u?dono('names',u):0,DB.collection('data/users/'+m).doc('profile').delete(),DB.collection('data/users/'+m).doc('meta').delete()]);
+falhou=r.filter(x=>x.status=='rejected').length}}catch(e){falhou=1}
+if(falhou)return toast('Não consegui apagar tudo. Verifique a internet e tente de novo');
+S.m=[];try{localStorage.removeItem('wipe_t')}catch(e){}
+await moreAct({id:'redo'})};
+})();
+</script>
+<script type="text/plain" class="app">
+/* foto e tag chegam do banco depois da 1ª mensagem ser desenhada: atualiza as linhas já na tela (antes só a foto era trocada, e só se o src mudasse) */
+window.refRows=()=>{try{document.querySelectorAll('#list .row[data-id]').forEach(d=>{const i=d.querySelector('img.av[data-u]');if(i){const a=av(i.dataset.u);if(i.getAttribute('src')!=a){i.dataset.f='';i.src=a}}
+const g=d.querySelector('.tgs');if(g&&!g.firstChild){const m=S.m.find(x=>x.id==d.dataset.id);if(m){const t=((m.tags&&m.tags.length?m.tags:(U[m.u]||{}).tags)||[])[0],x=t&&tagCv(t);x&&g.append(x)}}})}catch(e){}};
+setTimeout(refRows,1500);setTimeout(refRows,5000);
 </script>
 <style>
 /* @@CSS_V26 */

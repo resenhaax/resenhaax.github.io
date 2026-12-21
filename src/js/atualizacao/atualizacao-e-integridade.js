@@ -149,7 +149,11 @@ async function check(auto,manual){
 function update(manual){return check(1,!!manual)}
 V10.update=update;V10.check=check;
 /* o app Android chama isto quando os arquivos novos já estão no aparelho */
-window.__otaPronta=V10.otaPronta=()=>{OTA=1;if(FORCED)return apply(null);pagina(null,()=>apply(null))};
+let otaT=0;
+window.__otaPronta=V10.otaPronta=()=>{OTA=1;if(FORCED)return apply(null);clearTimeout(otaT);
+ (function tenta(){let ocupado=false;try{ocupado=!!INCALL||!!(q('#inp')&&q('#inp').value.trim())}catch(e){}
+  if(ocupado){otaT=setTimeout(tenta,3000);return}
+  try{save()}catch(e){}otaT=setTimeout(()=>apply(null),700)})()};
 setTimeout(()=>check(1),2000);setTimeout(measure,2500);
 setInterval(()=>{if(!D.hidden)check(1)},60000);
 D.addEventListener('visibilitychange',()=>{if(!D.hidden)check(1)});addEventListener('online',()=>check(1));
@@ -215,7 +219,7 @@ function tune(){
    const tr=se.track;if(!tr)return;
    const p=se.getParameters(),video=tr.kind=='video';
    if(!video){ /* voz: teto baixo só na economia; fora dela volta ao padrão */
-    const e=p.encodings&&p.encodings[0];if(!e||e.maxBitrate==(eco?24000:undefined))return;
+    const e=p.encodings&&p.encodings[0];if(!e||(se._voz&&e.maxBitrate==(eco?24000:undefined)))return;se._voz=1;e.priority=e.networkPriority='high';
     if(eco)e.maxBitrate=24000;else delete e.maxBitrate;se.setParameters(p).catch(()=>{});return}
    if(!XS.some(s=>s.getTracks().includes(tr)))return;
    try{tr.contentHint='detail'}catch(e){}

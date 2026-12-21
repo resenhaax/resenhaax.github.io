@@ -2,6 +2,7 @@
    Uso: node tools/montar.js   (depois: node stamp.js check)
    Também confere: include que não existe = erro; arquivo em src/ que ninguém inclui = aviso (código morto). */
 const fs=require('fs'),path=require('path'),raiz=path.join(__dirname,'..'),P=path.join(raiz,'docs/app/index.html');
+require('./regras.js'); // obrigatório: regra quebrada = não monta
 const usados=new Set();
 let t=fs.readFileSync(path.join(raiz,'src/pagina.html'),'utf8')
   .replace(/<!--#inclui ([\w./-]+)-->/g,(_,f)=>{

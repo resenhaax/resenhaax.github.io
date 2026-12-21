@@ -225,7 +225,7 @@ function proxKeep(ac) {
 }
 // Áudio espacial: só 3 modos.  2D = igual nos dois lados · 3D = esquerda/direita (estéreo) · 3D+ = HRTF (frente, trás, lados e altura, com fones)
 const D3={mode:(()=>{let m='3d';try{m=localStorage.getItem('rs_3d')||'3d'}catch(e){}return({off:'2d',auto:'3d',suave:'3d',on:'3d',frente:'3d',amplo:'3dp','3dplus':'3dp'})[m]||m})(),ui:null,
-  M:[['2d','2D','2D','Som igual nos dois lados'],['3d','3D','3D','Esquerda e direita, como no jogo'],['3dp','3D+','3D+','HRTF + aprimorador de voz: frente, trás e altura (use fones)']]};
+  M:[['2d','Normal','2D','Igual nos dois lados'],['3d','Estéreo','3D','Esquerda e direita'],['3dp','Imersivo','3D+','Use fones']]};
 if(!D3.M.some(x=>x[0]==D3.mode))D3.mode='3d';
 // azimute (0 = frente, +90 = direita, ±180 = atrás) e altura em graus; sem o campo novo do servidor, deduz do lado (pan)
 const d3Pos=m=>{let az=m.a,el=m.h||0;if(az==null||isNaN(az))az=Math.asin(Math.max(-1,Math.min(1,m.p/.85)))*180/Math.PI;return[az*Math.PI/180,el*Math.PI/180]};
@@ -273,14 +273,15 @@ function criarVozRemota(ac, stream) {
       ap.hp.connect(ap.pr); ap.pr.connect(ap.ar); ap.ar.connect(ap.cp) }
       par.disconnect(pan); par.connect(ap.hp); ap.cp.connect(hr); hr.connect(vol) }
     else { if (hr) { par.disconnect(ap.hp); ap.cp.disconnect(); hr.disconnect() } par.connect(pan) } rota = r } catch (e) {} };
-  const lugar = (az, el, t, d) => { // fonte a 1 m do ouvinte (o volume por distância já vem do MineHost); ouvinte olha para -Z, +X é a direita
+  let uL = '', uV = -1;
+  const lugar = (az, el, t, d) => { const k = az.toFixed(2) + el.toFixed(2) + Math.round(d || 0); if (k === uL) return; uL = k; // parado = não agenda nada // fonte a 1 m do ouvinte (o volume por distância já vem do MineHost); ouvinte olha para -Z, +X é a direita
     const R = 1 + Math.min(6, (d || 0) * .12), x = R * Math.sin(az) * Math.cos(el), y = R * Math.sin(el), z = -R * Math.cos(az) * Math.cos(el);
     if (hr.positionX) { hr.positionX.setTargetAtTime(x, t, .05); hr.positionY.setTargetAtTime(y, t, .05); hr.positionZ.setTargetAtTime(z, t, .05) } else hr.setPosition(x, y, z) };
   return {
     atualizar(dados, eu, outro) {
       const m = pxPar(dados, eu, outro), kv = (window.PXVOL ? PXVOL.get(outro) : 1), v = (m === undefined ? 1 : m ? m.v : 0) * kv; // kv = volume que a pessoa escolheu para esse jogador (radar)
       const t = ac.currentTime, md = D3.mode;
-      vol.gain.setTargetAtTime(v, t, .09);
+      if (Math.abs(v - uV) > .004 || (v === 0 && uV !== 0)) { uV = v; vol.gain.setTargetAtTime(v, t, .09) }
       if (m && md == '3dp') { girar('hr'); if (rota == 'hr') { let [az, el] = d3Pos(m); el = Math.max(-1.35, Math.min(1.35, el * 1.35)); lugar(az, el, t, m.d); alt.gain.setTargetAtTime(Math.max(-9, Math.min(6, el * 5)), t, .2); par.gain.setTargetAtTime(m.c < 6000 ? -5 : 0, t, .2) } pan.pan.setTargetAtTime(0, t, .15) }
       else { girar('st'); alt.gain.setTargetAtTime(0, t, .2); par.gain.setTargetAtTime(0, t, .2); pan.pan.setTargetAtTime(m && md == '3d' ? Math.max(-1, Math.min(1, m.p)) : 0, t, .15) }
       // corte em CENTS (escala de oitavas): a transição soa uniforme. Fecha rápido (parede, água), abre devagar (sair do abafado)

@@ -29,23 +29,40 @@ async function sync(){if(!NUVEM||!ses||busy)return;busy=1;try{
  else if(S.p){const s=pack();if(s!==LS.getItem('mc_h')){const n=Date.now();await doc({method:'PATCH',body:JSON.stringify({fields:{d:{stringValue:s},t:{integerValue:String(n)}}})});LS.setItem('mc_t',n);LS.setItem('mc_h',s)}}
 }catch(e){console.warn('nuvem',e.message)}finally{busy=0}}
 async function sair(){if(!NUVEM){LS.removeItem('mc_s');return location.reload()}await sync();ses=null;S.p=null;S.m=[];clearTimeout(st);['mc_s','mc_t','mc_h','mc_clr','mc_id','mc_p','mc_g','mc_u','mc2','mc_draft'].forEach(k=>LS.removeItem(k));document.cookie='mc_pc=; max-age=0; path=/';try{indexedDB.deleteDatabase('resenha-conta')}catch(e){}location.reload()}
-const m0=moreAct;moreAct=i=>{if(i.id=='conta')return ses?toast('Você já está na conta @'+ses.u):tela();if(i.id=='sair')return ask('Sair da conta neste aparelho?',sair);if(i.id=='clear')LS.setItem('mc_clr',Date.now());return m0(i)};
+const m0=moreAct;moreAct=i=>{if(i.id=='senha')return ses?telaSenha():toast('Crie uma conta ou entre primeiro');if(i.id=='conta')return ses?toast('Você já está na conta @'+ses.u):tela();if(i.id=='sair')return ask('Sair da conta neste aparelho?',sair);if(i.id=='clear')LS.setItem('mc_clr',Date.now());return m0(i)};
 async function local(u,p,criar){let a=J('mc_conta',null);if(criar&&a&&a.u===u)throw new Error('EXISTS');if(criar)a=null;const s=a?a.s:Math.random().toString(36).slice(2),h=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s+u+':'+p)))).join('.');
  if(!a)LS.setItem('mc_conta',JSON.stringify({u,h,s}));else if(a.u!==u||a.h!==h)throw new Error('INVALID');return{local:1,u}}
 async function nuvem(u,p,criar){const b=post({email:u+'@resenha.app',password:p,returnSecureToken:true}),url=op=>`https://identitytoolkit.googleapis.com/v1/accounts:${op}?key=${C.apiKey}`;let j;
  if(criar)j=await api(url('signUp'),b);else j=await api(url('signInWithPassword'),b);
  tok=j.idToken;exp=Date.now()+3e6;LS.removeItem('mc_t');LS.removeItem('mc_h');return{id:j.localId,r:j.refreshToken,u}}
 function tela(){if(document.getElementById('login'))return;let criar=0;const d=document.createElement('div');d.id='login';d.style.cssText='position:fixed;inset:0;z-index:10001;background:var(--bg);color:var(--tx);display:flex;align-items:center;justify-content:center;padding:20px';
- d.innerHTML='<form style="width:min(340px,100%);display:flex;flex-direction:column;gap:12px"><h2 id="lt"></h2><input class="in" id="lu" placeholder="Usuário" autocomplete="username" autocapitalize="none" maxlength="20"><input class="in" id="ls" type="password" placeholder="Senha" autocomplete="current-password"><input class="in" id="ls2" type="password" placeholder="Repita a senha" autocomplete="new-password" hidden><button class="btn pr" id="lb"></button><button class="btn" type="button" id="lm2"></button><button class="btn" type="button" id="lx">Continuar sem conta</button><small class="mu" id="lm" role="alert"></small></form>';
+ d.innerHTML='<form style="width:min(340px,100%);display:flex;flex-direction:column;gap:12px"><h2 id="lt"></h2><input class="in" id="lu" placeholder="Usuário" autocomplete="username" autocapitalize="none" maxlength="20"><input class="in" id="ls" type="password" placeholder="Senha" autocomplete="current-password"><input class="in" id="ls2" type="password" placeholder="Repita a senha" autocomplete="new-password" hidden><button class="btn" type="button" id="lv">Mostrar senha</button><button class="btn pr" id="lb"></button><button class="btn" type="button" id="lm2"></button><button class="btn" type="button" id="lx">Continuar sem conta</button><small class="mu" id="lm" role="alert"></small></form>';
  document.body.append(d);const $d=s=>d.querySelector(s),msg=t=>$d('#lm').textContent=t;
  const modo=()=>{$d('#lt').textContent=criar?'Criar conta':'Entrar no Resenha';$d('#lb').textContent=criar?'Criar conta':'Entrar';$d('#lm2').textContent=criar?'Já tenho conta':'Criar conta';$d('#ls2').hidden=!criar;$d('#ls').autocomplete=criar?'new-password':'current-password';msg((NUVEM?'A mesma conta vale no PC e no celular.':'Sincronização desligada: a conta vale só neste aparelho.')+' A conta é opcional.')};modo();
  $d('#lm2').onclick=()=>{criar=!criar;modo()};
+ $d('#lv').onclick=()=>{const t=$d('#ls').type=='password';$d('#ls').type=t?'text':'password';$d('#ls2').type=t?'text':'password';$d('#lv').textContent=t?'Ocultar senha':'Mostrar senha'};
  $d('#lx').onclick=()=>{LS.setItem('mc_skip','1');d.remove()};
  $d('form').onsubmit=async e=>{e.preventDefault();const u=$d('#lu').value.trim().toLowerCase(),p=$d('#ls').value;
   if(!/^[a-z0-9_]{3,20}$/.test(u))return msg('Usuário: 3 a 20 letras, números ou _');if(p.length<6)return msg('A senha precisa de 6 caracteres ou mais');if(criar&&p!==$d('#ls2').value)return msg('As senhas não são iguais');msg('Aguarde…');
   try{ses=await(NUVEM?nuvem:local)(u,p,criar);LS.setItem('mc_s',JSON.stringify(ses));LS.removeItem('mc_skip');d.remove();sync();toast(criar?'Conta criada':'Você entrou')}
   catch(x){const m=x.message;msg(/EXISTS/.test(m)?'Esse usuário já existe. Toque em Já tenho conta':/INVALID|NOT_FOUND/.test(m)?'Usuário ou senha incorretos':/NOT_ALLOWED/.test(m)?'Ative o login por e-mail/senha no Firebase':/TOO_MANY/.test(m)?'Muitas tentativas. Espere um pouco':'Não consegui conectar')}}}
-const menu=Object.values(CFG).find(v=>v&&Array.isArray(v.more));if(menu)menu.more.push({id:'conta',icon:'user',label:'Criar conta / entrar'},{id:'sair',icon:'redo',label:'Sair da conta'});
+/* alterar a senha (a senha em si nunca é guardada: só um hash; por isso dá para trocar, mas não para "ver" a antiga) */
+function telaSenha(){if(document.getElementById('pwd'))return;const d=document.createElement('div');d.id='pwd';d.style.cssText='position:fixed;inset:0;z-index:10001;background:var(--bg);color:var(--tx);display:flex;align-items:center;justify-content:center;padding:20px';
+ d.innerHTML='<form style="width:min(340px,100%);display:flex;flex-direction:column;gap:12px"><h2>Alterar senha</h2><input class="in" id="p0" type="password" placeholder="Senha atual" autocomplete="current-password"><input class="in" id="p1" type="password" placeholder="Nova senha" autocomplete="new-password"><input class="in" id="p2" type="password" placeholder="Repita a nova senha" autocomplete="new-password"><button class="btn" type="button" id="pv">Mostrar senha</button><button class="btn pr" id="ps">Salvar nova senha</button><button class="btn" type="button" id="pc">Cancelar</button><small class="mu" id="pm" role="alert"></small></form>';
+ document.body.append(d);const $d=s=>d.querySelector(s),msg=t=>$d('#pm').textContent=t;
+ $d('#pc').onclick=()=>d.remove();
+ $d('#pv').onclick=()=>{const t=$d('#p0').type=='password';['#p0','#p1','#p2'].forEach(k=>$d(k).type=t?'text':'password');$d('#pv').textContent=t?'Ocultar senha':'Mostrar senha'};
+ $d('form').onsubmit=async e=>{e.preventDefault();const a=$d('#p0').value,b=$d('#p1').value;
+  if(b.length<6)return msg('A nova senha precisa de 6 caracteres ou mais');if(b!==$d('#p2').value)return msg('As senhas novas não são iguais');if(a===b)return msg('A nova senha é igual à atual');msg('Aguarde…');
+  try{
+   if(NUVEM){const url=op=>`https://identitytoolkit.googleapis.com/v1/accounts:${op}?key=${C.apiKey}`;
+    const j=await api(url('signInWithPassword'),post({email:ses.u+'@resenha.app',password:a,returnSecureToken:true}));
+    const k=await api(url('update'),post({idToken:j.idToken,password:b,returnSecureToken:true}));
+    ses={...ses,r:k.refreshToken||ses.r};tok=k.idToken||'';exp=Date.now()+3e6;LS.setItem('mc_s',JSON.stringify(ses))}
+   else{await local(ses.u,a,0);LS.removeItem('mc_conta');await local(ses.u,b,1)}
+   d.remove();toast('Senha alterada')}
+  catch(x){const m=x.message;msg(/INVALID|WRONG|PASSWORD|CREDENTIAL/.test(m)&&!/WEAK/.test(m)?'Senha atual incorreta':/WEAK/.test(m)?'Senha fraca demais':/TOO_MANY/.test(m)?'Muitas tentativas. Espere um pouco':'Não consegui alterar agora')}}}
+const menu=Object.values(CFG).find(v=>v&&Array.isArray(v.more));if(menu)menu.more.push({id:'conta',icon:'user',label:'Criar conta / entrar'},{id:'senha',icon:'gear',label:'Alterar senha'},{id:'sair',icon:'redo',label:'Sair da conta'});
 ses?sync():(LS.getItem('mc_skip')||tela());
 setInterval(()=>{if(!document.hidden)sync()},20000);document.addEventListener('visibilitychange',()=>sync());
 })();

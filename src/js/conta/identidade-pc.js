@@ -1,6 +1,6 @@
 
 (()=>{
-let ID=localStorage.getItem('mc_id');if(!ID){ID=crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);localStorage.setItem('mc_id',ID)}
+let ID=localStorage.getItem('mc_id');if(!ID){ID=crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);Guarda.gravar('mc_id',ID)}
 const okU=u=>/^[a-z0-9_.]{2,20}$/.test(u),side=()=>dispatchEvent(new Event('resize'));
 window.ask=(t,fn)=>{const b=document.createElement('button');b.className='btn pr';b.textContent='Confirmar';b.onclick=()=>{$('#sheet').hidden=true;fn()};sheet(t,b)};
 const redraw=()=>{draw();save()};

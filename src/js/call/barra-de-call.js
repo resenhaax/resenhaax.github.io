@@ -27,6 +27,6 @@ const L=$('#list'),fix=()=>{const nb=L.scrollHeight-L.scrollTop-L.clientHeight<1
 $('#inp').addEventListener('focus',()=>setTimeout(fix,60));window.visualViewport&&visualViewport.addEventListener('resize',fix);window.addEventListener('scroll',()=>{if(window.scrollY)window.scrollTo(0,0)});
 /* apagar todas as mensagens */
 let WT=+localStorage.getItem('wipe_t')||0;
-window.onWipe=ts=>{if(ts<=WT)return;WT=ts;localStorage.setItem('wipe_t',ts);S.m=S.m.filter(m=>m.t>ts);shown=0;draw();save();toast('O admin apagou as mensagens')};
+window.onWipe=ts=>{if(ts<=WT)return;WT=ts;Guarda.gravar('wipe_t',ts);S.m=S.m.filter(m=>m.t>ts);shown=0;draw();save();toast('O admin apagou as mensagens')};
 const inc3=incoming;incoming=m=>{if(m&&m.t<=WT)return;inc3(m)};
 })();

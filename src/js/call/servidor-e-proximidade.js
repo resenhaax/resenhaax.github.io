@@ -2,7 +2,7 @@
 /* @@JS_SRV — servidor ligou, IPs, proximidade sem porta */
 (()=>{const MK='\u2063SRV:',q=new URLSearchParams(location.search),K='mc_srv';
 const cfg=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return{}}};
-if(q.get('j')||q.get('b'))localStorage.setItem(K,JSON.stringify({n:q.get('n')||'Servidor',j:q.get('j')||'',b:q.get('b')||''}));
+if(q.get('j')||q.get('b'))Guarda.gravar(K,JSON.stringify({n:q.get('n')||'Servidor',j:q.get('j')||'',b:q.get('b')||''}));
 const HOST=!!(q.get('prox')&&q.get('k'));Object.defineProperty(window,'SRV_ON',{get:()=>srvOn()?1:0,set(v){},configurable:true});
 const cp=(t,b)=>{navigator.clipboard?.writeText(t).then(()=>{toast('Copiado: '+t);if(b){const o=b.textContent;b.textContent='Copiado!';setTimeout(()=>b.textContent=o,1500)}})};
 const split=s=>{const m=String(s).trim().match(/^\[?([^\]]+?)\]?(?::(\d+))?$/);return m?[m[1],m[2]]:[s,'']};

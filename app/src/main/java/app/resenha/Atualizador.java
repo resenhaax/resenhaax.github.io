@@ -37,7 +37,7 @@ final class Atualizador {
     static final String APK = "https://github.com/" + REPO + "/releases/latest/download/Resenha.apk";
     private static final String API = "https://api.github.com/repos/" + REPO + "/releases/latest";
 
-    private static final long INTERVALO_WEB = 2L * 60 * 1000;
+    private static final long INTERVALO_WEB = 25L * 1000;
     private static final long INTERVALO_APK = 3L * 60 * 60 * 1000;
     private static final long RETENTAR_FALHA = 6L * 60 * 60 * 1000;
 

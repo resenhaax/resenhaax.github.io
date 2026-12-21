@@ -9,8 +9,8 @@ const has=(pid,t)=>FREE.includes(t)||!!G[pid+'|'+t]?.on||!!(window.gtHas&&window
 const only=(pid,a)=>{const r=(Array.isArray(a)?a:[]).filter(t=>has(pid,t));return r.length?r:['player']};
 async function take(list){const pubs=await Promise.all([K.p,K.p2].map(x=>crypto.subtle.importKey('spki',b64(x),EC,false,['verify'])));let n=0;
 for(const g of (Array.isArray(list)?list:[]).slice(0,500)){try{const k=g.to+'|'+g.tag;if(G[k]&&G[k].ts>=g.ts)continue;if((await Promise.all(pubs.map(p=>crypto.subtle.verify(SG,p,b64(g.sig),body(g))))).some(Boolean)){G[k]=g;n++;if(g.tag=='wipe'&&window.onWipe)window.onWipe(g.ts)}}catch(e){}}
-if(n){localStorage.setItem('mc_g',JSON.stringify(Object.values(G)));if(S.p){S.p.tags=only(ID,S.p.tags);RM&&RM.presence({tags:S.p.tags});save();draw()}}enforce();return n}
-const ready=take(JSON.parse(localStorage.getItem('mc_g')||'[]'));
+if(n){Guarda.gravar('mc_g',JSON.stringify(Object.values(G)));if(S.p){S.p.tags=only(ID,S.p.tags);RM&&RM.presence({tags:S.p.tags});save();draw()}}enforce();return n}
+const ready=take(Guarda.ler('mc_g',[])).catch(e=>{console.warn('tags:',e.message);return 0});
 const share=()=>RM&&Object.keys(G).length&&RM.emit('grant',Object.values(G));
 async function grant(to,tag,v){const g={to,tag,on:v,ts:Date.now()};g.sig=to64(await crypto.subtle.sign(SG,priv,body(g)));await take([g]);share()}
 async function owner(){return !!(S.p&&S.p.user=='spoofzinho')}
@@ -44,7 +44,7 @@ if(!pid)return toast('@'+u+' precisa estar online');if(!CFG.tags.some(x=>x.id==t
 window.dono=()=>!!priv;window.donoWipe=async()=>{if(!priv)return toast('Só o admin pode apagar');await grant('*wipe*','wipe',Date.now())};window.donoOwner=owner;window.donoLogin=login;window.donoTake=take;const send0=send;send=o=>{if(o.type=='text'&&/^\/(dono|dar|tirar|help)(\s|$)/i.test(o.x)){cmd(o.x);return}return send0(o)};
 const el0=el;el=(m,p)=>{if(m.bot)return el0(m,p);const t=m.tags;m.tags=only(m.pid,t);const d=el0(m,p);m.tags=t;return d};
 const peers0=onPeers;let seen='';onPeers=c=>{peers0({...c,peers:c.peers.map(p=>p.presence?{...p,isMe:p.isMe,peer:p.peer,presence:{...p.presence,tags:only(p.presence.pid,p.presence.tags)}}:p)});const now=c.peers.map(p=>p.peer).sort().join();if(now!=seen){seen=now;setTimeout(share,1200)}};
-const start0=start;start=()=>{ready.then(()=>{if(S.p)S.p.tags=only(ID,S.p.tags);start0();enforce();if(!on){on=1;Promise.resolve(NET).then(()=>{RM&&RM.on('grant',e=>{if(!e.isMe)take(e.data)});DB&&DB.collection('bans').onSnapshot(s=>take(s.docs.map(d=>d.data())),()=>{})})}})};
+const start0=start;start=()=>{ready.then(()=>{if(S.p)S.p.tags=only(ID,S.p.tags);start0();enforce();if(!on){on=1;Promise.resolve(NET).then(()=>{RM&&RM.on('grant',e=>{if(!e.isMe)take(e.data)});DB&&DB.collection('bans').onSnapshot(s=>take(s.docs.map(d=>d.data())),e=>console.warn('chaves:',e.code||e.message))})}})};
 const tut0=tut;tut=(...a)=>{const r=tut0(...a),box=$('#tgr');if(box){const bs=[...box.querySelectorAll('.tgb')],by={};CFG.tags.forEach((t,i)=>by[t.id]=bs[i]);box.innerHTML='';
 const tabs=document.createElement('div'),g=document.createElement('div');tabs.className='tabs';g.className='grd';
 const cats=[['Liberadas',CFG.tags.map(t=>t.id).filter(i=>has(ID,i))],...GR.slice(1)];

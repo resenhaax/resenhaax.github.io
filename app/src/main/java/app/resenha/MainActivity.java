@@ -118,7 +118,7 @@ public class MainActivity extends Activity {
         if (!notifPendente()) { pedirSegundoPlano(false); pedirFabricante(false); }
         Atualizador.verificar(this, false, ouvinteAtualizacao);
         web.removeCallbacks(verificaSempre);
-        web.postDelayed(verificaSempre, 150000);
+        web.postDelayed(verificaSempre, 30000);
     }
 
     /** com o app aberto, procura versão nova sozinho (sem precisar sair e voltar) */
@@ -126,7 +126,7 @@ public class MainActivity extends Activity {
         @Override
         public void run() {
             Atualizador.verificar(MainActivity.this, false, ouvinteAtualizacao);
-            web.postDelayed(this, 150000);
+            web.postDelayed(this, 30000);
         }
     };
 

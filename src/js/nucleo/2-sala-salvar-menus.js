@@ -40,7 +40,8 @@ const av=u=>avUrl(okImg(S.p&&u==S.p.user&&S.p.avatar)||okImg(U[u]&&U[u].av)||def
 /* @@JS_SAVE */
 async function zip(o){const s=new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('gzip'));const u=new Uint8Array(await new Response(s).arrayBuffer());let t='';for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(t)}
 async function unzip(t){const u=Uint8Array.from(atob(t),c=>c.charCodeAt(0));return JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text())}
-let st;function save(){clearTimeout(st);st=setTimeout(async()=>{S.m=S.m.slice(-CFG.ui.max);S.U=U;for(let n=0;n<4;n++){try{localStorage.setItem('mc2',await zip({...S,m:S.m.filter(m=>!m.bot)}));return}catch(e){S.m.slice(0,Math.ceil(S.m.length/2)).forEach(m=>{if(m.src)m.src=null})}}},600)}
+let st;function save(){clearTimeout(st);st=setTimeout(async()=>{S.m=S.m.slice(-CFG.ui.max);S.U=U;for(let n=0;n<4;n++){try{localStorage.setItem('mc2',await zip({...S,m:S.m.filter(m=>!m.bot)}));return}catch(e){S.m.slice(0,Math.ceil(S.m.length/2)).forEach(m=>{if(m.src)m.src=null})}}
+ console.warn('Armazenamento cheio: conversa não salva neste aparelho');window.toast&&toast('Memória cheia: a conversa não foi salva');},600)}
 
 /* @@JS_MENU */
 function closeMenu(){document.querySelectorAll('.menu,.bk').forEach(e=>e.remove())}

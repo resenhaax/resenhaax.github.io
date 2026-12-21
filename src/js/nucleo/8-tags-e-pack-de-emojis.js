@@ -59,8 +59,8 @@ if(S.p&&S.p.tags)S.p.tags=S.p.tags.filter(t=>CFG.tags.some(x=>x.id==t));
 function emojiPicker(){const A=$('#app');let p=$('#epn');if(p){p.remove();A.classList.remove('ep');return $('#inp').focus()}if(matchMedia('(pointer:coarse)').matches)$('#inp').blur();A.classList.add('ep');
 p=document.createElement('div');p.id='epn';p.addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()});const tb=document.createElement('div');tb.className='et';const g=document.createElement('div');g.className='eg';
 const ins=v=>cedIns(v);
-const tabs=[['<span class="pti">'+PACK[0]+'</span>',()=>PACK.map((v,n)=>[v,':r'+n+':'])],...EGRP.map((e,k)=>[ic(e[0],20),()=>(k?emoSets()[k-1]:(JSON.parse(localStorage.getItem(EK)||'[]').length?JSON.parse(localStorage.getItem(EK)):CFG.ui.emojis)).map(v=>[v,v])])];
-const show=k=>{tb.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',j==k));g.innerHTML='';tabs[k][1]().forEach(([h,v])=>{const b=document.createElement('button');b.innerHTML=h;b.onclick=()=>{ins(v);if(v[0]!=':'){let r=[];try{r=JSON.parse(localStorage.getItem(EK))||[]}catch(e){}localStorage.setItem(EK,JSON.stringify([v,...r.filter(x=>x!=v)].slice(0,32)))}};g.append(b)});g.scrollTop=0};
+const tabs=[['<span class="pti">'+PACK[0]+'</span>',()=>PACK.map((v,n)=>[v,':r'+n+':'])],...EGRP.map((e,k)=>[ic(e[0],20),()=>(k?emoSets()[k-1]:(Guarda.ler(EK,[]).length?Guarda.ler(EK,[]):CFG.ui.emojis)).map(v=>[v,v])])];
+const show=k=>{tb.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',j==k));g.innerHTML='';tabs[k][1]().forEach(([h,v])=>{const b=document.createElement('button');b.innerHTML=h;b.onclick=()=>{ins(v);if(v[0]!=':'){let r=[];try{r=JSON.parse(localStorage.getItem(EK))||[]}catch(e){}Guarda.gravar(EK,JSON.stringify([v,...r.filter(x=>x!=v)].slice(0,32)))}};g.append(b)});g.scrollTop=0};
 tabs.forEach((t,k)=>{const b=document.createElement('button');b.innerHTML=t[0];b.onclick=()=>show(k);tb.append(b)});p.append(tb,g);A.append(p);show(0);window.somTab&&somTab(tb,g);$('#list').scrollTop=1e9}
 /* painel de emojis fica aberto enquanto você digita (só fecha no botão do emoji) */
 /* PC: responder e reagir passando o mouse */

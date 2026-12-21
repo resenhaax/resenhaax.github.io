@@ -7,8 +7,8 @@
 <meta name="claude:search" content="Resenha: chat em tempo real no estilo Discord para jogadores de Minecraft: canal Geral, presença online, calls de voz normal e por proximidade (MineHost), áudio, imagens e arquivos. Uma tag pixelada por usuário feita a partir dos emojis do aparelho e seletor com todos os emojis. Login opcional com usuário e senha para sincronizar entre aparelhos.">
 <meta name="app-version" content="26">
 <meta name="app-min" content="26">
-<meta name="app-key" content="c381991ce89138f9eaeb21ff">
-<meta name="app-hash" content="37464fd48c3e6e0c41043e84d25c1979b36128b46cd08814cfa05da439e8fad0">
+<meta name="app-key" content="8a885cbb342190d014c95db5">
+<meta name="app-hash" content="81cb3c5b4b886b4a4ee437fff7c58b7dc58fad3be4a28e5c8317ada77e92dab0">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <script>
 /* @@VIGIA — se o app não abrir 3 vezes seguidas, limpa só o CACHE do navegador (nunca os dados da conta) e recarrega uma vez */
@@ -302,6 +302,14 @@ addEventListener('DOMContentLoaded',()=>{zap(document);document.body&&mo.observe
 </div>
 <input type="file" id="fi" hidden>
 
+<script>/* Guarda: acesso seguro ao armazenamento. Dado corrompido ou memória cheia não podem derrubar o app. */
+window.Guarda={
+ ler(k,padrao){let s=null;try{s=localStorage.getItem(k);if(s===null)return padrao;const v=JSON.parse(s);
+   if(v===null||(Array.isArray(padrao)&&!Array.isArray(v)))throw new Error('formato inválido');return v}
+  catch(e){console.warn('Guarda: "'+k+'" ilegível',e.message);if(s!==null)try{localStorage.setItem(k+'_corrompido',s);localStorage.removeItem(k)}catch(_){}return padrao}},
+ gravar(k,v){try{localStorage.setItem(k,v);return true}catch(e){console.warn('Guarda: não gravou "'+k+'"',e.name);return false}}
+};
+</script>
 <script>
 /* LNA — única porta para o MineHost (127.0.0.1).
    O Chrome só deixa um site https falar com o PC da pessoa depois da permissão "loopback-network".
@@ -567,7 +575,7 @@ function proxKeep(ac) {
 }
 // Áudio espacial: só 3 modos.  2D = igual nos dois lados · 3D = esquerda/direita (estéreo) · 3D+ = HRTF (frente, trás, lados e altura, com fones)
 const D3={mode:(()=>{let m='3d';try{m=localStorage.getItem('rs_3d')||'3d'}catch(e){}return({off:'2d',auto:'3d',suave:'3d',on:'3d',frente:'3d',amplo:'3dp','3dplus':'3dp'})[m]||m})(),ui:null,
-  M:[['2d','2D','2D','Som igual nos dois lados'],['3d','3D','3D','Esquerda e direita, como no jogo'],['3dp','3D+','3D+','HRTF + aprimorador de voz: frente, trás e altura (use fones)']]};
+  M:[['2d','Normal','2D','Igual nos dois lados'],['3d','Estéreo','3D','Esquerda e direita'],['3dp','Imersivo','3D+','Use fones']]};
 if(!D3.M.some(x=>x[0]==D3.mode))D3.mode='3d';
 // azimute (0 = frente, +90 = direita, ±180 = atrás) e altura em graus; sem o campo novo do servidor, deduz do lado (pan)
 const d3Pos=m=>{let az=m.a,el=m.h||0;if(az==null||isNaN(az))az=Math.asin(Math.max(-1,Math.min(1,m.p/.85)))*180/Math.PI;return[az*Math.PI/180,el*Math.PI/180]};
@@ -615,14 +623,15 @@ function criarVozRemota(ac, stream) {
       ap.hp.connect(ap.pr); ap.pr.connect(ap.ar); ap.ar.connect(ap.cp) }
       par.disconnect(pan); par.connect(ap.hp); ap.cp.connect(hr); hr.connect(vol) }
     else { if (hr) { par.disconnect(ap.hp); ap.cp.disconnect(); hr.disconnect() } par.connect(pan) } rota = r } catch (e) {} };
-  const lugar = (az, el, t, d) => { // fonte a 1 m do ouvinte (o volume por distância já vem do MineHost); ouvinte olha para -Z, +X é a direita
+  let uL = '', uV = -1;
+  const lugar = (az, el, t, d) => { const k = az.toFixed(2) + el.toFixed(2) + Math.round(d || 0); if (k === uL) return; uL = k; // parado = não agenda nada // fonte a 1 m do ouvinte (o volume por distância já vem do MineHost); ouvinte olha para -Z, +X é a direita
     const R = 1 + Math.min(6, (d || 0) * .12), x = R * Math.sin(az) * Math.cos(el), y = R * Math.sin(el), z = -R * Math.cos(az) * Math.cos(el);
     if (hr.positionX) { hr.positionX.setTargetAtTime(x, t, .05); hr.positionY.setTargetAtTime(y, t, .05); hr.positionZ.setTargetAtTime(z, t, .05) } else hr.setPosition(x, y, z) };
   return {
     atualizar(dados, eu, outro) {
       const m = pxPar(dados, eu, outro), kv = (window.PXVOL ? PXVOL.get(outro) : 1), v = (m === undefined ? 1 : m ? m.v : 0) * kv; // kv = volume que a pessoa escolheu para esse jogador (radar)
       const t = ac.currentTime, md = D3.mode;
-      vol.gain.setTargetAtTime(v, t, .09);
+      if (Math.abs(v - uV) > .004 || (v === 0 && uV !== 0)) { uV = v; vol.gain.setTargetAtTime(v, t, .09) }
       if (m && md == '3dp') { girar('hr'); if (rota == 'hr') { let [az, el] = d3Pos(m); el = Math.max(-1.35, Math.min(1.35, el * 1.35)); lugar(az, el, t, m.d); alt.gain.setTargetAtTime(Math.max(-9, Math.min(6, el * 5)), t, .2); par.gain.setTargetAtTime(m.c < 6000 ? -5 : 0, t, .2) } pan.pan.setTargetAtTime(0, t, .15) }
       else { girar('st'); alt.gain.setTargetAtTime(0, t, .2); par.gain.setTargetAtTime(0, t, .2); pan.pan.setTargetAtTime(m && md == '3d' ? Math.max(-1, Math.min(1, m.p)) : 0, t, .15) }
       // corte em CENTS (escala de oitavas): a transição soa uniforme. Fecha rápido (parede, água), abre devagar (sair do abafado)
@@ -674,7 +683,8 @@ const av=u=>avUrl(okImg(S.p&&u==S.p.user&&S.p.avatar)||okImg(U[u]&&U[u].av)||def
 /* @@JS_SAVE */
 async function zip(o){const s=new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('gzip'));const u=new Uint8Array(await new Response(s).arrayBuffer());let t='';for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(t)}
 async function unzip(t){const u=Uint8Array.from(atob(t),c=>c.charCodeAt(0));return JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text())}
-let st;function save(){clearTimeout(st);st=setTimeout(async()=>{S.m=S.m.slice(-CFG.ui.max);S.U=U;for(let n=0;n<4;n++){try{localStorage.setItem('mc2',await zip({...S,m:S.m.filter(m=>!m.bot)}));return}catch(e){S.m.slice(0,Math.ceil(S.m.length/2)).forEach(m=>{if(m.src)m.src=null})}}},600)}
+let st;function save(){clearTimeout(st);st=setTimeout(async()=>{S.m=S.m.slice(-CFG.ui.max);S.U=U;for(let n=0;n<4;n++){try{localStorage.setItem('mc2',await zip({...S,m:S.m.filter(m=>!m.bot)}));return}catch(e){S.m.slice(0,Math.ceil(S.m.length/2)).forEach(m=>{if(m.src)m.src=null})}}
+ console.warn('Armazenamento cheio: conversa não salva neste aparelho');window.toast&&toast('Memória cheia: a conversa não foi salva');},600)}
 
 /* @@JS_MENU */
 function closeMenu(){document.querySelectorAll('.menu,.bk').forEach(e=>e.remove())}
@@ -834,7 +844,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)lastRx=Dat
 return X}
 async function net(){const c=window.claude;if(c&&c.use){const g=n=>c.use(n).catch(()=>null);[RM,DB]=await Promise.all([g('room'),g('db')]);const us=await g('user');try{uid=us?await us.id():null}catch(e){}}
 /* fora do claude.ai não há login: usa a identidade do aparelho. Sem uid a sala descarta mensagens, áudios e chamadas */
-if(!uid){uid=localStorage.getItem('mc_id');if(!uid){uid=crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);localStorage.setItem('mc_id',uid)}}
+if(!uid){uid=localStorage.getItem('mc_id');if(!uid){uid=crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);Guarda.gravar('mc_id',uid)}}
 if(!RM){for(let i=0;i<3&&!RM;i++){try{await loadPeer();RM=p2p()}catch(e){console.warn('PeerJS',e);if(i<2)await new Promise(r=>setTimeout(r,1500*(i+1)))}}if(!RM)addEventListener('online',()=>location.reload(),{once:true});if(!RM)setTimeout(()=>toast('Não consegui carregar o P2P (internet ou bloqueio). Verifique a conexão e recarregue.'),1500)}}
 let KNOWN={},live=0;
 function histPack(){const L=S.m.slice(-20),ix=f=>{for(let i=S.m.length-1;i>=0;i--){const x=S.m[i];if(f(x))return i}return -1},tx=(x,k)=>x&&x.type=='text'&&typeof x.x=='string'&&x.x.startsWith(k);
@@ -862,8 +872,8 @@ if(nw&&RM.p2p){setTimeout(()=>RM.emit('hist',histPack()),800);setTimeout(()=>RM.
 KNOWN=now;online();if(INCALL)callUi()}
 async function netStart(){await NET;if(DB){const d=DB.collection('users').doc(S.p.user);try{const s=await d.get();if(s.exists&&s.data().uid&&s.data().uid!==(uid||localStorage.getItem('mc_id')))return block('O @ '+S.p.user+' pertence a outra conta.')}catch(e){}
 d.set({uid:uid||localStorage.getItem('mc_id'),av:S.p.avatar,mc:S.p.mc,ed:S.p.edition,tags:S.p.tags}).catch(()=>{});
-DB.collection('users').onSnapshot(s=>{s.docs.forEach(x=>U[x.id]=x.data());window.refRows&&refRows();document.querySelectorAll('img.av[data-u]').forEach(i=>{const a=av(i.dataset.u);if(i.getAttribute('src')!=a)i.src=a})},()=>{});
-DB.collection('chat').orderBy('t','desc').limit(60).onSnapshot(s=>s.docChanges().forEach(c=>{const m={id:c.doc.id,...c.doc.data()};if(c.type=='added')incoming(m);if(c.type=='modified'){const o=S.m.find(x=>x.id==m.id);if(o){if(m.lp&&!o.lp){const l=cleanLp(m.lp);l&&setLp(o,l)}o.rx=m.rx||{};const d=document.querySelector(`[data-id="${m.id}"]`);d&&rx(d,o);save()}}}),()=>{})}
+DB.collection('users').onSnapshot(s=>{s.docs.forEach(x=>U[x.id]=x.data());window.refRows&&refRows();document.querySelectorAll('img.av[data-u]').forEach(i=>{const a=av(i.dataset.u);if(i.getAttribute('src')!=a)i.src=a})},e=>console.warn('sincronização:',e.code||e.message));
+DB.collection('chat').orderBy('t','desc').limit(60).onSnapshot(s=>s.docChanges().forEach(c=>{const m={id:c.doc.id,...c.doc.data()};if(c.type=='added')incoming(m);if(c.type=='modified'){const o=S.m.find(x=>x.id==m.id);if(o){if(m.lp&&!o.lp){const l=cleanLp(m.lp);l&&setLp(o,l)}o.rx=m.rx||{};const d=document.querySelector(`[data-id="${m.id}"]`);d&&rx(d,o);save()}}}),e=>console.warn('sincronização:',e.code||e.message))}
 if(RM){const autor=(e,u)=>{const p=RM.peers().find(x=>x.peer==e.peer);return !!(u&&p&&p.presence&&p.presence.u===u)},doSrv=(e,d)=>{const p=RM.peers().find(x=>x.peer==e.peer),q=p&&p.presence;return !!(q&&q.srvh&&q.srvu===d.u&&((d.type=='file'&&d.mod)||(d.type=='text'&&String(d.x).startsWith('\u2063SRV'))))};RM.on('m',e=>{if(!e.isMe&&e.data&&(autor(e,e.data.u)||doSrv(e,e.data)))incoming(e.data)});RM.on('r',e=>{if(e.isMe)return;const d=e.data||{},m=S.m.find(x=>x.id==d.id);if(m&&typeof d.e=='string'&&d.e.length<=8&&autor(e,d.u))react(m,d.e,d.u)});RM.on('rtc',rtc);RM.on('hist',e=>{if(!e.isMe&&Array.isArray(e.data))e.data.slice(0,40).forEach(incoming)});RM.on('lp',e=>{if(e.isMe||!e.data)return;const m=S.m.find(x=>x.id==e.data.id);if(m&&!m.lp){const l=cleanLp(e.data.lp);l&&setLp(m,l)}});RM.on('typ',typRx);RM.on('avs',avRx);setInterval(online,2000);RM.onPeers(onPeers);
 await RM.presence({u:S.p.user,uid,t:Date.now(),tags:S.p.tags,mc:S.p.mc,ed:S.p.edition,av:S.p.avatar});onPeers({peers:RM.peers(),joined:[],left:[]});setTimeout(()=>live=1,2500)}else online()}
 
@@ -962,8 +972,8 @@ CI=setInterval(()=>{t++;$('#ct').textContent=String(t/60|0).padStart(2,'0')+':'+
 const base=LS.getAudioTracks().length?level(LS):()=>0;LV.me=()=>MUTED?0:base();if(S.p.teste=='1')BOTS.forEach((b,i)=>LV[b.u]=()=>((Date.now()/1000+i*3)%8<3)?.25+Math.random()*.5:0);
 $('#mu').onclick=e=>{MUTED=MUTED?0:1;MIC?MIC.mudo(MUTED):LS.getAudioTracks().forEach(a=>a.enabled=!MUTED);e.currentTarget.classList.toggle('on',!!MUTED);e.currentTarget.innerHTML=ic(MUTED?'mute':'mic',24);RM&&RM.presence({mute:MUTED});callUi()};
 $('#add').onclick=()=>invitePick();
-{const b=$('#d3');if(b){const cur=()=>D3.M.find(x=>x[0]==D3.mode)||D3.M[1];D3.ui=()=>{const c=cur();b.textContent=c[2];b.dataset.m=D3.mode;b.classList.toggle('on',D3.mode!='2d');b.title='Áudio: '+c[1]};D3.ui();
-b.onclick=()=>{const w=document.createElement('div');w.className='cpk';D3.M.forEach(([k,t,l,d])=>{const x=document.createElement('button');x.className='btn'+(k==D3.mode?' pr':'');x.dataset.m=k;x.innerHTML=`<span class="ci" style="font-weight:800;font-size:14px;min-width:34px">${l}</span><span><b>${t}</b><small>${d}</small></span>`;x.onclick=()=>{D3.mode=k;try{localStorage.setItem('rs_3d',k)}catch(e){}D3.ui();$('#sheet').hidden=true;toast('Áudio: '+t);try{proxTick()}catch(e){}};w.append(x)});sheet('Áudio espacial',w)}}}$('#scr').onclick=()=>vid('scr');$('#cam').onclick=()=>vid('cam');$('#hg').onclick=()=>hang();
+{const b=$('#d3');if(b){const cur=()=>D3.M.find(x=>x[0]==D3.mode)||D3.M[1];D3.ui=()=>{const c=cur();b.textContent=c[2];b.dataset.m=D3.mode;b.classList.toggle('on',D3.mode!='2d');b.title='Som: '+c[1]};D3.ui();
+b.onclick=()=>{const w=document.createElement('div');w.className='cpk';D3.M.forEach(([k,t,l,d])=>{const x=document.createElement('button');x.className='btn'+(k==D3.mode?' pr':'');x.dataset.m=k;x.innerHTML=`<span class="ci" style="font-weight:800;font-size:14px;min-width:34px">${l}</span><span><b>${t}</b><small>${d}</small></span>`;x.onclick=()=>{D3.mode=k;try{localStorage.setItem('rs_3d',k)}catch(e){}D3.ui();$('#sheet').hidden=true;toast('Som: '+t);try{proxTick()}catch(e){}};w.append(x)});sheet('Som',w)}}}$('#scr').onclick=()=>vid('scr');$('#cam').onclick=()=>vid('cam');$('#hg').onclick=()=>hang();
 SPI=setInterval(()=>document.querySelectorAll('#cg .ct').forEach(x=>x.classList.toggle('sp',(LV[x.dataset.k]?LV[x.dataset.k]():0)>.12)),MOB?350:150);
 WD=setInterval(watch,2000);AC.onstatechange=()=>{if(INCALL&&AC.state!='running')AC.resume().catch(()=>{})};window._pxNick=0;
 callUi();if(RM){try{await RM.presence({call:CM,mute:0,pn:CM=='p'?PN:null});for(const p of PEERS)if(!p.isMe&&sameCall(p.peer))await mkpc(p.peer,true)}catch(e){console.warn('call',e)}}
@@ -1135,8 +1145,8 @@ if(S.p&&S.p.tags)S.p.tags=S.p.tags.filter(t=>CFG.tags.some(x=>x.id==t));
 function emojiPicker(){const A=$('#app');let p=$('#epn');if(p){p.remove();A.classList.remove('ep');return $('#inp').focus()}if(matchMedia('(pointer:coarse)').matches)$('#inp').blur();A.classList.add('ep');
 p=document.createElement('div');p.id='epn';p.addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()});const tb=document.createElement('div');tb.className='et';const g=document.createElement('div');g.className='eg';
 const ins=v=>cedIns(v);
-const tabs=[['<span class="pti">'+PACK[0]+'</span>',()=>PACK.map((v,n)=>[v,':r'+n+':'])],...EGRP.map((e,k)=>[ic(e[0],20),()=>(k?emoSets()[k-1]:(JSON.parse(localStorage.getItem(EK)||'[]').length?JSON.parse(localStorage.getItem(EK)):CFG.ui.emojis)).map(v=>[v,v])])];
-const show=k=>{tb.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',j==k));g.innerHTML='';tabs[k][1]().forEach(([h,v])=>{const b=document.createElement('button');b.innerHTML=h;b.onclick=()=>{ins(v);if(v[0]!=':'){let r=[];try{r=JSON.parse(localStorage.getItem(EK))||[]}catch(e){}localStorage.setItem(EK,JSON.stringify([v,...r.filter(x=>x!=v)].slice(0,32)))}};g.append(b)});g.scrollTop=0};
+const tabs=[['<span class="pti">'+PACK[0]+'</span>',()=>PACK.map((v,n)=>[v,':r'+n+':'])],...EGRP.map((e,k)=>[ic(e[0],20),()=>(k?emoSets()[k-1]:(Guarda.ler(EK,[]).length?Guarda.ler(EK,[]):CFG.ui.emojis)).map(v=>[v,v])])];
+const show=k=>{tb.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',j==k));g.innerHTML='';tabs[k][1]().forEach(([h,v])=>{const b=document.createElement('button');b.innerHTML=h;b.onclick=()=>{ins(v);if(v[0]!=':'){let r=[];try{r=JSON.parse(localStorage.getItem(EK))||[]}catch(e){}Guarda.gravar(EK,JSON.stringify([v,...r.filter(x=>x!=v)].slice(0,32)))}};g.append(b)});g.scrollTop=0};
 tabs.forEach((t,k)=>{const b=document.createElement('button');b.innerHTML=t[0];b.onclick=()=>show(k);tb.append(b)});p.append(tb,g);A.append(p);show(0);window.somTab&&somTab(tb,g);$('#list').scrollTop=1e9}
 /* painel de emojis fica aberto enquanto você digita (só fecha no botão do emoji) */
 /* PC: responder e reagir passando o mouse */
@@ -1234,7 +1244,7 @@ if(window.ResenhaApp&&window.mcBtnSet){sec('Minecraft');row('Botão do Minecraft
 sec('Dados');row('Trocar de nome','Entrar de novo com outro nome',()=>ask('Trocar de nome? O perfil deste aparelho será apagado.',act('redo')));row('Limpar mensagens','Só neste aparelho',()=>{p.remove();ask('Apagar as mensagens deste aparelho?',()=>moreAct({id:'clear'}))});row('Apagar conta','Remove @, nome e dados para sempre',()=>{p.remove();ask('Apagar a conta para sempre? Não dá para desfazer.',()=>window.apagarConta&&apagarConta())})}
 /* GIFs (KLIPY) */
 function gifs(){const[p,box]=page('GIFs');let k=localStorage.getItem('klipy');const i=E('input','op'),g=E('div','gd');box.append(i,g);
-if(!k){i.placeholder='Cole sua chave grátis da KLIPY (klipy.com/developers) e aperte Enter';i.onkeydown=e=>{if(e.key=='Enter'&&i.value.trim()){localStorage.setItem('klipy',i.value.trim());p.remove();gifs()}};return}
+if(!k){i.placeholder='Cole sua chave grátis da KLIPY (klipy.com/developers) e aperte Enter';i.onkeydown=e=>{if(e.key=='Enter'&&i.value.trim()){Guarda.gravar('klipy',i.value.trim());p.remove();gifs()}};return}
 i.placeholder='Buscar na KLIPY';const load=async q=>{try{const r=await(await fetch(`https://api.klipy.com/api/v1/${encodeURIComponent(k)}/gifs/${q?'search':'trending'}?per_page=24&rating=pg&q=${encodeURIComponent(q)}`)).json();g.innerHTML='';r.data.data.forEach(x=>{const u=(x.file.sm||x.file.md).gif.url,im=E('img');im.src=u;im.onclick=()=>{p.remove();send({type:'text',x:u})};g.append(im)})}catch(e){localStorage.removeItem('klipy');g.textContent='Não consegui carregar. Feche, abra de novo e confira a chave.'}};
 let w;i.oninput=()=>{clearTimeout(w);w=setTimeout(()=>load(i.value),500)};load('')}
 function top2(){const h=$('#hdr');if(h.children.length>=3){const b=h.children[2],n=E('button','ib','<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>');n.title='Configurações';n.onclick=config;b.replaceWith(n);
@@ -1246,7 +1256,7 @@ if(!$('#app').hidden){top2();draw()}
 </script>
 <script type="text/plain" class="app">
 (()=>{
-let ID=localStorage.getItem('mc_id');if(!ID){ID=crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);localStorage.setItem('mc_id',ID)}
+let ID=localStorage.getItem('mc_id');if(!ID){ID=crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);Guarda.gravar('mc_id',ID)}
 const okU=u=>/^[a-z0-9_.]{2,20}$/.test(u),side=()=>dispatchEvent(new Event('resize'));
 window.ask=(t,fn)=>{const b=document.createElement('button');b.className='btn pr';b.textContent='Confirmar';b.onclick=()=>{$('#sheet').hidden=true;fn()};sheet(t,b)};
 const redraw=()=>{draw();save()};
@@ -1283,8 +1293,8 @@ const has=(pid,t)=>FREE.includes(t)||!!G[pid+'|'+t]?.on||!!(window.gtHas&&window
 const only=(pid,a)=>{const r=(Array.isArray(a)?a:[]).filter(t=>has(pid,t));return r.length?r:['player']};
 async function take(list){const pubs=await Promise.all([K.p,K.p2].map(x=>crypto.subtle.importKey('spki',b64(x),EC,false,['verify'])));let n=0;
 for(const g of (Array.isArray(list)?list:[]).slice(0,500)){try{const k=g.to+'|'+g.tag;if(G[k]&&G[k].ts>=g.ts)continue;if((await Promise.all(pubs.map(p=>crypto.subtle.verify(SG,p,b64(g.sig),body(g))))).some(Boolean)){G[k]=g;n++;if(g.tag=='wipe'&&window.onWipe)window.onWipe(g.ts)}}catch(e){}}
-if(n){localStorage.setItem('mc_g',JSON.stringify(Object.values(G)));if(S.p){S.p.tags=only(ID,S.p.tags);RM&&RM.presence({tags:S.p.tags});save();draw()}}enforce();return n}
-const ready=take(JSON.parse(localStorage.getItem('mc_g')||'[]'));
+if(n){Guarda.gravar('mc_g',JSON.stringify(Object.values(G)));if(S.p){S.p.tags=only(ID,S.p.tags);RM&&RM.presence({tags:S.p.tags});save();draw()}}enforce();return n}
+const ready=take(Guarda.ler('mc_g',[])).catch(e=>{console.warn('tags:',e.message);return 0});
 const share=()=>RM&&Object.keys(G).length&&RM.emit('grant',Object.values(G));
 async function grant(to,tag,v){const g={to,tag,on:v,ts:Date.now()};g.sig=to64(await crypto.subtle.sign(SG,priv,body(g)));await take([g]);share()}
 async function owner(){return !!(S.p&&S.p.user=='spoofzinho')}
@@ -1318,7 +1328,7 @@ if(!pid)return toast('@'+u+' precisa estar online');if(!CFG.tags.some(x=>x.id==t
 window.dono=()=>!!priv;window.donoWipe=async()=>{if(!priv)return toast('Só o admin pode apagar');await grant('*wipe*','wipe',Date.now())};window.donoOwner=owner;window.donoLogin=login;window.donoTake=take;const send0=send;send=o=>{if(o.type=='text'&&/^\/(dono|dar|tirar|help)(\s|$)/i.test(o.x)){cmd(o.x);return}return send0(o)};
 const el0=el;el=(m,p)=>{if(m.bot)return el0(m,p);const t=m.tags;m.tags=only(m.pid,t);const d=el0(m,p);m.tags=t;return d};
 const peers0=onPeers;let seen='';onPeers=c=>{peers0({...c,peers:c.peers.map(p=>p.presence?{...p,isMe:p.isMe,peer:p.peer,presence:{...p.presence,tags:only(p.presence.pid,p.presence.tags)}}:p)});const now=c.peers.map(p=>p.peer).sort().join();if(now!=seen){seen=now;setTimeout(share,1200)}};
-const start0=start;start=()=>{ready.then(()=>{if(S.p)S.p.tags=only(ID,S.p.tags);start0();enforce();if(!on){on=1;Promise.resolve(NET).then(()=>{RM&&RM.on('grant',e=>{if(!e.isMe)take(e.data)});DB&&DB.collection('bans').onSnapshot(s=>take(s.docs.map(d=>d.data())),()=>{})})}})};
+const start0=start;start=()=>{ready.then(()=>{if(S.p)S.p.tags=only(ID,S.p.tags);start0();enforce();if(!on){on=1;Promise.resolve(NET).then(()=>{RM&&RM.on('grant',e=>{if(!e.isMe)take(e.data)});DB&&DB.collection('bans').onSnapshot(s=>take(s.docs.map(d=>d.data())),e=>console.warn('chaves:',e.code||e.message))})}})};
 const tut0=tut;tut=(...a)=>{const r=tut0(...a),box=$('#tgr');if(box){const bs=[...box.querySelectorAll('.tgb')],by={};CFG.tags.forEach((t,i)=>by[t.id]=bs[i]);box.innerHTML='';
 const tabs=document.createElement('div'),g=document.createElement('div');tabs.className='tabs';g.className='grd';
 const cats=[['Liberadas',CFG.tags.map(t=>t.id).filter(i=>has(ID,i))],...GR.slice(1)];
@@ -1497,7 +1507,7 @@ const st1=start;start=(...a)=>{const r=st1(...a);setTimeout(()=>{try{if(!S.p)ret
 /* @@JS_SRV — servidor ligou, IPs, proximidade sem porta */
 (()=>{const MK='\u2063SRV:',q=new URLSearchParams(location.search),K='mc_srv';
 const cfg=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return{}}};
-if(q.get('j')||q.get('b'))localStorage.setItem(K,JSON.stringify({n:q.get('n')||'Servidor',j:q.get('j')||'',b:q.get('b')||''}));
+if(q.get('j')||q.get('b'))Guarda.gravar(K,JSON.stringify({n:q.get('n')||'Servidor',j:q.get('j')||'',b:q.get('b')||''}));
 const HOST=!!(q.get('prox')&&q.get('k'));Object.defineProperty(window,'SRV_ON',{get:()=>srvOn()?1:0,set(v){},configurable:true});
 const cp=(t,b)=>{navigator.clipboard?.writeText(t).then(()=>{toast('Copiado: '+t);if(b){const o=b.textContent;b.textContent='Copiado!';setTimeout(()=>b.textContent=o,1500)}})};
 const split=s=>{const m=String(s).trim().match(/^\[?([^\]]+?)\]?(?::(\d+))?$/);return m?[m[1],m[2]]:[s,'']};
@@ -1732,7 +1742,7 @@ const L=$('#list'),fix=()=>{const nb=L.scrollHeight-L.scrollTop-L.clientHeight<1
 $('#inp').addEventListener('focus',()=>setTimeout(fix,60));window.visualViewport&&visualViewport.addEventListener('resize',fix);window.addEventListener('scroll',()=>{if(window.scrollY)window.scrollTo(0,0)});
 /* apagar todas as mensagens */
 let WT=+localStorage.getItem('wipe_t')||0;
-window.onWipe=ts=>{if(ts<=WT)return;WT=ts;localStorage.setItem('wipe_t',ts);S.m=S.m.filter(m=>m.t>ts);shown=0;draw();save();toast('O admin apagou as mensagens')};
+window.onWipe=ts=>{if(ts<=WT)return;WT=ts;Guarda.gravar('wipe_t',ts);S.m=S.m.filter(m=>m.t>ts);shown=0;draw();save();toast('O admin apagou as mensagens')};
 const inc3=incoming;incoming=m=>{if(m&&m.t<=WT)return;inc3(m)};
 })();
 </script>
@@ -2318,7 +2328,11 @@ async function check(auto,manual){
 function update(manual){return check(1,!!manual)}
 V10.update=update;V10.check=check;
 /* o app Android chama isto quando os arquivos novos já estão no aparelho */
-window.__otaPronta=V10.otaPronta=()=>{OTA=1;if(FORCED)return apply(null);pagina(null,()=>apply(null))};
+let otaT=0;
+window.__otaPronta=V10.otaPronta=()=>{OTA=1;if(FORCED)return apply(null);clearTimeout(otaT);
+ (function tenta(){let ocupado=false;try{ocupado=!!INCALL||!!(q('#inp')&&q('#inp').value.trim())}catch(e){}
+  if(ocupado){otaT=setTimeout(tenta,3000);return}
+  try{save()}catch(e){}otaT=setTimeout(()=>apply(null),700)})()};
 setTimeout(()=>check(1),2000);setTimeout(measure,2500);
 setInterval(()=>{if(!D.hidden)check(1)},60000);
 D.addEventListener('visibilitychange',()=>{if(!D.hidden)check(1)});addEventListener('online',()=>check(1));
@@ -2384,7 +2398,7 @@ function tune(){
    const tr=se.track;if(!tr)return;
    const p=se.getParameters(),video=tr.kind=='video';
    if(!video){ /* voz: teto baixo só na economia; fora dela volta ao padrão */
-    const e=p.encodings&&p.encodings[0];if(!e||e.maxBitrate==(eco?24000:undefined))return;
+    const e=p.encodings&&p.encodings[0];if(!e||(se._voz&&e.maxBitrate==(eco?24000:undefined)))return;se._voz=1;e.priority=e.networkPriority='high';
     if(eco)e.maxBitrate=24000;else delete e.maxBitrate;se.setParameters(p).catch(()=>{});return}
    if(!XS.some(s=>s.getTracks().includes(tr)))return;
    try{tr.contentHint='detail'}catch(e){}
@@ -2707,7 +2721,7 @@ function monta(){const c=q('#call');if(!c||!INCALL||c.querySelector('.main25'))r
  bc.classList.add('bc-top');head.prepend(bc);
  const mb=el_('button','cbtn',''),pop=el_('div','cpop25');mb.id='cm25';mb.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';mb.title=mb.ariaLabel='Menu';pop.id='cpop25';pop.hidden=true;
  const it=(b,l)=>{if(!b)return;const w=el_('div','it');b.title=b.title||l;w.onclick=e=>{if(!b.contains(e.target)){e.stopPropagation();b.click();pop.hidden=true}};w.append(b,el_('small','',l));pop.append(w)};
- it(q('#d3'),'Áudio 2D / 3D / 3D+');it(q('#add'),'Adicionar');{const ff=btn('ff25','gear','Filtros');ff.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6 7v6l-4 2v-8z"/></svg>';ff.onclick=()=>abrirFiltros();it(ff,'Filtros')}{const c1=q('#cam'),c2=q('#scr');c1&&(c1.title='Câmera',c1.setAttribute('aria-label','Câmera'));c2&&(c2.title='Compartilhar tela',c2.setAttribute('aria-label','Compartilhar tela'))}it(bf,'Tela cheia');it(q('#cmin'),'Minimizar');
+ it(q('#d3'),'Som');it(q('#add'),'Adicionar');{const ff=btn('ff25','gear','Filtros');ff.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6 7v6l-4 2v-8z"/></svg>';ff.onclick=()=>abrirFiltros();it(ff,'Filtros')}{const c1=q('#cam'),c2=q('#scr');c1&&(c1.title='Câmera',c1.setAttribute('aria-label','Câmera'));c2&&(c2.title='Compartilhar tela',c2.setAttribute('aria-label','Compartilhar tela'))}it(bf,'Tela cheia');it(q('#cmin'),'Minimizar');
  const cf=btn('cfg25b','gear','Configurações');cf.onclick=()=>openSettings();it(cf,'Configurações');
  const rt=head.lastElementChild;rt&&rt.append(mb);main.append(pop);
  mb.onclick=e=>{e.stopPropagation();pop.hidden=!pop.hidden};pop.onclick=e=>{if(e.target.closest('button'))setTimeout(()=>pop.hidden=true,0)};
@@ -2793,23 +2807,40 @@ async function sync(){if(!NUVEM||!ses||busy)return;busy=1;try{
  else if(S.p){const s=pack();if(s!==LS.getItem('mc_h')){const n=Date.now();await doc({method:'PATCH',body:JSON.stringify({fields:{d:{stringValue:s},t:{integerValue:String(n)}}})});LS.setItem('mc_t',n);LS.setItem('mc_h',s)}}
 }catch(e){console.warn('nuvem',e.message)}finally{busy=0}}
 async function sair(){if(!NUVEM){LS.removeItem('mc_s');return location.reload()}await sync();ses=null;S.p=null;S.m=[];clearTimeout(st);['mc_s','mc_t','mc_h','mc_clr','mc_id','mc_p','mc_g','mc_u','mc2','mc_draft'].forEach(k=>LS.removeItem(k));document.cookie='mc_pc=; max-age=0; path=/';try{indexedDB.deleteDatabase('resenha-conta')}catch(e){}location.reload()}
-const m0=moreAct;moreAct=i=>{if(i.id=='conta')return ses?toast('Você já está na conta @'+ses.u):tela();if(i.id=='sair')return ask('Sair da conta neste aparelho?',sair);if(i.id=='clear')LS.setItem('mc_clr',Date.now());return m0(i)};
+const m0=moreAct;moreAct=i=>{if(i.id=='senha')return ses?telaSenha():toast('Crie uma conta ou entre primeiro');if(i.id=='conta')return ses?toast('Você já está na conta @'+ses.u):tela();if(i.id=='sair')return ask('Sair da conta neste aparelho?',sair);if(i.id=='clear')LS.setItem('mc_clr',Date.now());return m0(i)};
 async function local(u,p,criar){let a=J('mc_conta',null);if(criar&&a&&a.u===u)throw new Error('EXISTS');if(criar)a=null;const s=a?a.s:Math.random().toString(36).slice(2),h=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s+u+':'+p)))).join('.');
  if(!a)LS.setItem('mc_conta',JSON.stringify({u,h,s}));else if(a.u!==u||a.h!==h)throw new Error('INVALID');return{local:1,u}}
 async function nuvem(u,p,criar){const b=post({email:u+'@resenha.app',password:p,returnSecureToken:true}),url=op=>`https://identitytoolkit.googleapis.com/v1/accounts:${op}?key=${C.apiKey}`;let j;
  if(criar)j=await api(url('signUp'),b);else j=await api(url('signInWithPassword'),b);
  tok=j.idToken;exp=Date.now()+3e6;LS.removeItem('mc_t');LS.removeItem('mc_h');return{id:j.localId,r:j.refreshToken,u}}
 function tela(){if(document.getElementById('login'))return;let criar=0;const d=document.createElement('div');d.id='login';d.style.cssText='position:fixed;inset:0;z-index:10001;background:var(--bg);color:var(--tx);display:flex;align-items:center;justify-content:center;padding:20px';
- d.innerHTML='<form style="width:min(340px,100%);display:flex;flex-direction:column;gap:12px"><h2 id="lt"></h2><input class="in" id="lu" placeholder="Usuário" autocomplete="username" autocapitalize="none" maxlength="20"><input class="in" id="ls" type="password" placeholder="Senha" autocomplete="current-password"><input class="in" id="ls2" type="password" placeholder="Repita a senha" autocomplete="new-password" hidden><button class="btn pr" id="lb"></button><button class="btn" type="button" id="lm2"></button><button class="btn" type="button" id="lx">Continuar sem conta</button><small class="mu" id="lm" role="alert"></small></form>';
+ d.innerHTML='<form style="width:min(340px,100%);display:flex;flex-direction:column;gap:12px"><h2 id="lt"></h2><input class="in" id="lu" placeholder="Usuário" autocomplete="username" autocapitalize="none" maxlength="20"><input class="in" id="ls" type="password" placeholder="Senha" autocomplete="current-password"><input class="in" id="ls2" type="password" placeholder="Repita a senha" autocomplete="new-password" hidden><button class="btn" type="button" id="lv">Mostrar senha</button><button class="btn pr" id="lb"></button><button class="btn" type="button" id="lm2"></button><button class="btn" type="button" id="lx">Continuar sem conta</button><small class="mu" id="lm" role="alert"></small></form>';
  document.body.append(d);const $d=s=>d.querySelector(s),msg=t=>$d('#lm').textContent=t;
  const modo=()=>{$d('#lt').textContent=criar?'Criar conta':'Entrar no Resenha';$d('#lb').textContent=criar?'Criar conta':'Entrar';$d('#lm2').textContent=criar?'Já tenho conta':'Criar conta';$d('#ls2').hidden=!criar;$d('#ls').autocomplete=criar?'new-password':'current-password';msg((NUVEM?'A mesma conta vale no PC e no celular.':'Sincronização desligada: a conta vale só neste aparelho.')+' A conta é opcional.')};modo();
  $d('#lm2').onclick=()=>{criar=!criar;modo()};
+ $d('#lv').onclick=()=>{const t=$d('#ls').type=='password';$d('#ls').type=t?'text':'password';$d('#ls2').type=t?'text':'password';$d('#lv').textContent=t?'Ocultar senha':'Mostrar senha'};
  $d('#lx').onclick=()=>{LS.setItem('mc_skip','1');d.remove()};
  $d('form').onsubmit=async e=>{e.preventDefault();const u=$d('#lu').value.trim().toLowerCase(),p=$d('#ls').value;
   if(!/^[a-z0-9_]{3,20}$/.test(u))return msg('Usuário: 3 a 20 letras, números ou _');if(p.length<6)return msg('A senha precisa de 6 caracteres ou mais');if(criar&&p!==$d('#ls2').value)return msg('As senhas não são iguais');msg('Aguarde…');
   try{ses=await(NUVEM?nuvem:local)(u,p,criar);LS.setItem('mc_s',JSON.stringify(ses));LS.removeItem('mc_skip');d.remove();sync();toast(criar?'Conta criada':'Você entrou')}
   catch(x){const m=x.message;msg(/EXISTS/.test(m)?'Esse usuário já existe. Toque em Já tenho conta':/INVALID|NOT_FOUND/.test(m)?'Usuário ou senha incorretos':/NOT_ALLOWED/.test(m)?'Ative o login por e-mail/senha no Firebase':/TOO_MANY/.test(m)?'Muitas tentativas. Espere um pouco':'Não consegui conectar')}}}
-const menu=Object.values(CFG).find(v=>v&&Array.isArray(v.more));if(menu)menu.more.push({id:'conta',icon:'user',label:'Criar conta / entrar'},{id:'sair',icon:'redo',label:'Sair da conta'});
+/* alterar a senha (a senha em si nunca é guardada: só um hash; por isso dá para trocar, mas não para "ver" a antiga) */
+function telaSenha(){if(document.getElementById('pwd'))return;const d=document.createElement('div');d.id='pwd';d.style.cssText='position:fixed;inset:0;z-index:10001;background:var(--bg);color:var(--tx);display:flex;align-items:center;justify-content:center;padding:20px';
+ d.innerHTML='<form style="width:min(340px,100%);display:flex;flex-direction:column;gap:12px"><h2>Alterar senha</h2><input class="in" id="p0" type="password" placeholder="Senha atual" autocomplete="current-password"><input class="in" id="p1" type="password" placeholder="Nova senha" autocomplete="new-password"><input class="in" id="p2" type="password" placeholder="Repita a nova senha" autocomplete="new-password"><button class="btn" type="button" id="pv">Mostrar senha</button><button class="btn pr" id="ps">Salvar nova senha</button><button class="btn" type="button" id="pc">Cancelar</button><small class="mu" id="pm" role="alert"></small></form>';
+ document.body.append(d);const $d=s=>d.querySelector(s),msg=t=>$d('#pm').textContent=t;
+ $d('#pc').onclick=()=>d.remove();
+ $d('#pv').onclick=()=>{const t=$d('#p0').type=='password';['#p0','#p1','#p2'].forEach(k=>$d(k).type=t?'text':'password');$d('#pv').textContent=t?'Ocultar senha':'Mostrar senha'};
+ $d('form').onsubmit=async e=>{e.preventDefault();const a=$d('#p0').value,b=$d('#p1').value;
+  if(b.length<6)return msg('A nova senha precisa de 6 caracteres ou mais');if(b!==$d('#p2').value)return msg('As senhas novas não são iguais');if(a===b)return msg('A nova senha é igual à atual');msg('Aguarde…');
+  try{
+   if(NUVEM){const url=op=>`https://identitytoolkit.googleapis.com/v1/accounts:${op}?key=${C.apiKey}`;
+    const j=await api(url('signInWithPassword'),post({email:ses.u+'@resenha.app',password:a,returnSecureToken:true}));
+    const k=await api(url('update'),post({idToken:j.idToken,password:b,returnSecureToken:true}));
+    ses={...ses,r:k.refreshToken||ses.r};tok=k.idToken||'';exp=Date.now()+3e6;LS.setItem('mc_s',JSON.stringify(ses))}
+   else{await local(ses.u,a,0);LS.removeItem('mc_conta');await local(ses.u,b,1)}
+   d.remove();toast('Senha alterada')}
+  catch(x){const m=x.message;msg(/INVALID|WRONG|PASSWORD|CREDENTIAL/.test(m)&&!/WEAK/.test(m)?'Senha atual incorreta':/WEAK/.test(m)?'Senha fraca demais':/TOO_MANY/.test(m)?'Muitas tentativas. Espere um pouco':'Não consegui alterar agora')}}}
+const menu=Object.values(CFG).find(v=>v&&Array.isArray(v.more));if(menu)menu.more.push({id:'conta',icon:'user',label:'Criar conta / entrar'},{id:'senha',icon:'gear',label:'Alterar senha'},{id:'sair',icon:'redo',label:'Sair da conta'});
 ses?sync():(LS.getItem('mc_skip')||tela());
 setInterval(()=>{if(!document.hidden)sync()},20000);document.addEventListener('visibilitychange',()=>sync());
 })();

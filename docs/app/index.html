@@ -6,8 +6,8 @@
 <title>Resenha</title>
 <meta name="claude:search" content="Resenha: chat em tempo real no estilo Discord para jogadores de Minecraft: canal Geral, presença online, calls de voz normal e por proximidade (MineHost), áudio, imagens e arquivos. Uma tag pixelada por usuário feita a partir dos emojis do aparelho e seletor com todos os emojis. Sem conta e sem senha: abre direto com a criação de perfil (nome, tag e nick do jogo).">
 <meta name="app-version" content="21">
-<meta name="app-key" content="2482a2c9ae27a601b35ac6d5">
-<meta name="app-hash" content="ab127857664931bc9301315da109dc5bf18ac77f7bd755aa65745bcf5d145502">
+<meta name="app-key" content="755d53c608a55db8656cd7d9">
+<meta name="app-hash" content="7eba1e7cf06594f0aaf25773d6b50497a6cf35ba4e720cca3399b57014273d43">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <script>
 /* @@VIGIA — se o app não abrir 3 vezes seguidas, limpa só o CACHE do navegador (nunca os dados da conta) e recarrega uma vez */
@@ -870,7 +870,7 @@ await RM.presence({u:S.p.user,uid,t:Date.now(),tags:S.p.tags,mc:S.p.mc,ed:S.p.ed
 /* @@JS_MEDIA */
 function pick(e){const f=e.target.files[0];if(!f)return;if(f.type.startsWith('image/')&&e.target.dataset.k=='img')shrink(f,600,s=>s.length>LM.mb?shrink(f,360,x=>send({type:'img',src:x}),.6):send({type:'img',src:s}));else{if(f.size>LM.mb*.74)return toast('Arquivo acima de '+LM.mb/1e3+' KB');const r=new FileReader();r.onload=()=>send({type:'file',fn:f.name.slice(0,60),sz:Math.ceil(f.size/1e3)+' KB',src:r.result});r.readAsDataURL(f)}}
 async function rec(){if(window.CHN=='mc')return;const b=$('#side');if(R){R.stop();return}let s;try{s=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){return toast('Microfone indisponível')}
-const c=[];R=new MediaRecorder(s,{audioBitsPerSecond:16000});R.ondataavailable=e=>c.push(e.data);const tm=setTimeout(()=>R&&R.stop(),25000);R.onstop=()=>{clearTimeout(tm);s.getTracks().forEach(t=>t.stop());const bl=new Blob(c,{type:R.mimeType});R=null;b.classList.remove('rec');ui();const r=new FileReader();r.onload=()=>send({type:'audio',src:r.result});r.readAsDataURL(bl)};R.start();b.classList.add('rec');b.innerHTML=ic('stop',22)}
+const c=[];R=new MediaRecorder(s,{audioBitsPerSecond:16000});R.ondataavailable=e=>c.push(e.data);R.onstop=()=>{const no=R&&R._no;s.getTracks().forEach(t=>t.stop());const bl=new Blob(c,{type:R.mimeType});R=null;b.classList.remove('rec');ui();if(no)return;const r=new FileReader();r.onload=()=>send({type:'audio',src:r.result});r.readAsDataURL(bl)};R.start();b.classList.add('rec');b.innerHTML=ic('stop',22)}
 
 /* @@JS_CALL */
 const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}],iceCandidatePoolSize:2},COL=['#3b4a6b','#5b3b6b','#2f6b4f','#6b4a2f','#6b2f3f','#2f5f6b'];
@@ -1100,8 +1100,13 @@ function openCall(){clearTimeout(window._mt);$('#call').classList.remove('out');
 function miniUp(){const m=$('#mini');if(!m)return;if(!INCALL)return m.remove();m.innerHTML=`<i class="pd"></i>${ic(CM=='p'?'radar':'phone',16)}<b>${CM=='p'?'Proximidade':'Call'}</b><span>${$('#ct')?$('#ct').textContent:''} · ${parts().length} na call</span><span class="mu">Voltar</span>`}
 document.addEventListener('click',e=>{if(e.target.closest('#cmin'))minCall()});
 /* gravação: a barra vira barra de áudio */
-(function(){const b=$('#bar'),s=$('#side'),v=document.createElement('div');v.id='recv';v.innerHTML='<i></i><b id="rect">0:00</b><span class="mu">Gravando… toque para enviar</span>';b.insertBefore(v,s);let t0,iv;
-new MutationObserver(()=>{const on=s.classList.contains('rec');if(on==b.classList.contains('recm'))return;b.classList.toggle('recm',on);clearInterval(iv);if(on){t0=Date.now();iv=setInterval(()=>{const q=(Date.now()-t0)/1e3|0;$('#rect').textContent=(q/60|0)+':'+String(q%60).padStart(2,'0')},250)}}).observe(s,{attributes:true,attributeFilter:['class']})})();
+(function(){const b=$('#bar'),s=$('#side'),v=document.createElement('div');v.id='recv';
+const sv=p=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`,PA=sv('<path d="M9 6v12M15 6v12"/>'),PL=sv('<path d="M8 5.500v13l10-6.500z"/>');
+v.innerHTML=`<button type="button" id="rdel" aria-label="Descartar áudio" title="Descartar">${sv('<path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13"/>')}</button><i></i><b id="rect">0:00</b><span class="wv">${'<u></u>'.repeat(28)}</span><button type="button" id="rpau"></button>`;b.insertBefore(v,s);let iv,ms,last;
+const pause=on=>{if(!R)return;try{if(on&&R.state=='recording')R.pause();else if(!on&&R.state=='paused'&&ms<25000)R.resume()}catch(e){}paint()};
+const paint=()=>{const p=!!R&&R.state=='paused',x=$('#rpau');v.classList.toggle('pz',p);if(x.dataset.p!=String(p)){x.dataset.p=p;x.innerHTML=p?PL:PA;x.title=x.ariaLabel=p?'Continuar gravando':'Pausar'}const q=ms/1e3|0;$('#rect').textContent=(q/60|0)+':'+String(q%60).padStart(2,'0')};
+$('#rpau').onclick=()=>pause(R&&R.state=='recording');$('#rdel').onclick=()=>{if(R){R._no=1;R.stop()}};
+new MutationObserver(()=>{const on=s.classList.contains('rec');if(on==b.classList.contains('recm'))return;b.classList.toggle('recm',on);clearInterval(iv);if(on){ms=0;last=Date.now();s.innerHTML=sv('<path d="M4 12l16-8-6 16-2.500-6.500z"/>');s.title=s.ariaLabel='Enviar áudio';paint();iv=setInterval(()=>{const n=Date.now();if(R&&R.state=='recording')ms+=n-last;last=n;if(ms>=25000)pause(true);paint()},200)}}).observe(s,{attributes:true,attributeFilter:['class']})})();
 {const q=document.querySelector('#splash svg');q&&(q.outerHTML=logo(44))}
 
 /* @@JS_V9 — tags em imagem com brilho e partícula, pack de emojis SVG, painel de emojis, PC */
@@ -1490,7 +1495,7 @@ const split=s=>{const m=String(s).trim().match(/^\[?([^\]]+?)\]?(?::(\d+))?$/);r
 const MKO='\u2063SRVOFF:';
 const srvInfo=m=>{const i=S.m.indexOf(m);for(let j=i+1;j<S.m.length;j++){const x=S.m[j];if(x.type=='text'&&typeof x.x=='string'&&(x.x.startsWith(MK)||x.x.startsWith(MKO)))return{ended:1,t:x.t}}return window.SRVST&&SRVST.on?{ended:0}:{ended:1,t:0}};
 const srvRefresh=()=>document.querySelectorAll('#list .row.srvrow').forEach(d=>{const m=S.m.find(x=>x.id==d.dataset.id);if(!m)return;const i=S.m.indexOf(m);d.replaceWith(el(m,S.m[i-1]))});
-const hasOpen=()=>{for(let j=S.m.length-1;j>=0;j--){const x=S.m[j];if(x.type=='text'&&typeof x.x=='string'){if(x.x.startsWith(MKO))return 0;if(x.x.startsWith(MK))return 1}}return 0};
+const hasOpen=()=>{for(let j=S.m.length-1;j>=0;j--){const x=S.m[j];if(x.type=='text'&&typeof x.x=='string'){if(x.x.startsWith(MKO))return 0;if(x.x.startsWith(MK))return Date.now()-x.t<180000?1:0}}return 0};
 function card(d,m){const w=document.createElement('div');w.className='srvc';const si=srvInfo(m);
 if(si.ended){w.classList.add('end');w.innerHTML=`<div class="sb" style="background-image:url('${SRV_BANNER}')"><img src="${SRV_LOGO}"><div><b>${esc(d.n||'Servidor')} · encerrado</b><small>${si.t?'Ficou aberto de '+hm(m.t)+' até '+hm(si.t):'Servidor desligado'}</small></div></div><div class="sbd"><small class="mu">Esta sala já fechou, não dá mais para entrar por aqui. Quando o servidor ligar de novo, um aviso novo aparece no chat.</small></div>`;return w}
 w.innerHTML=`<div class="sb" style="background-image:url('${SRV_BANNER}')"><img src="${SRV_LOGO}"><div><b>${esc(d.n||'Servidor')} ligou!</b><small>Entrem — call por proximidade ativa</small></div></div><div class="sbd"></div>`;
@@ -1904,7 +1909,7 @@ function render(force){if(!aside)return;
 <button class="ch${CHN=='g'?' on':''}" data-a="g"${n(0,unG)}>${ic('hash',18)} ${esc(G)}</button>
 <button class="ch chsrv${CHN=='mc'&&!to?' on':''}${srvOn()?'':' off'}" data-a="mc"${n(0,un)}${srvOn()?'':' disabled aria-disabled="true" title="Servidor desligado"'}>${ic('cube',18)} Servidor</button>
 <small>VOZ</small><button class="ch" data-a="call" data-c="n">${ic('phone',18)} Call</button><button class="ch pxonly" data-a="call" data-c="p">${ic('radar',18)} Proximidade</button>
-<button class="ch" data-a="members">${window.stackAv?stackAv([...new Set([S.p.user,...on])]):''} ${new Set([S.p.user,...on]).size} online</button>
+<button class="ch" data-a="members"><span>${new Set([S.p.user,...on]).size} ${new Set([S.p.user,...on]).size==1?'pessoa':'pessoas'} online</span>${window.stackAv?stackAv([...new Set([S.p.user,...on])].slice(0,4)):''}</button>
 <small>NO JOGO — ${online.length}</small>${online.map(u=>`<button class="ch${CHN=='mc'&&to==u?' on':''}${srvOn()?'':' off'}" data-a="pm" data-v="${esc(u)}"${srvOn()?'':' disabled'}><img class="av" style="width:24px;height:24px" src="https://mc-heads.net/avatar/${encodeURIComponent(u)}/32" onerror="this.style.visibility='hidden'"> ${esc(u)}</button>`).join('')||'<div class="ou mu">Ninguém no jogo</div>'}`}
 function montar(){if(montado)return true;const top=document.querySelector('#app .top');if(!top)return false;montado=1;
   aside=document.createElement('aside');aside.id='pcs';back=h('div');back.id='mcbk';back.hidden=true;back.onclick=()=>gaveta(false);document.body.append(aside,back);
@@ -2745,7 +2750,7 @@ let pub=0;setInterval(()=>{if(!S.p||q('#app').hidden)return;if(!pub&&RM){pub=1;p
  #call .main25 .cb #hg{width:64px}
 }
 @media(max-width:380px){#call .main25 .cb{gap:7px}#call .main25 .cb .cbtn{width:48px;height:48px}}
-@media(prefers-reduced-motion:reduce){#call *{animation:none!important}}
+
 /* 3D+ agora em cor sólida (violeta) */
 #d3[data-m="3dp"]{background:#7b5cff!important;color:#fff!important;box-shadow:none!important}
 #d3[data-m="3dp"]::before,#d3[data-m="3dp"]::after{display:none!important}
@@ -2839,7 +2844,7 @@ html[data-theme=dark] #tut .c27 .track27>.card.on{border-color:#1f6bff}
 #tut .cr.ent.c27 .foot .btn.pr{box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
 html[data-theme=dark] .tabs27 button{box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
 html[data-theme=dark] .tabs27 button.on{box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
-@media(prefers-reduced-motion:reduce){#call *{animation:none!important}}
+
 </style>
 <script type="text/plain" class="app">
 /* @@JS_V27 — chamada: tiles novos animados, fala no palco/mic, convidar; editar perfil: carrossel de cards */
@@ -2929,4 +2934,23 @@ body #call #cpop25 .cbtn::after{width:21px;height:21px}
 @media(prefers-reduced-motion:reduce){body #call #cpop25:not([hidden]){animation:menufade30 .2s!important}}
 @keyframes menufade30{from{opacity:0}}
 </style>
+<style id="v5">
+#pcs small:has(+[data-a=call]),#pcs [data-a=call],#pcs small:has(+.ou),#pcs .ou,#pcs small:has(+.ou)~.ou{display:none!important}
+#pcs [data-a=members]{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px}
+#bar.recm{justify-content:center}
+#bar.recm>:not(#recv):not(#side){display:none!important}
+#bar.recm #recv{display:flex;flex:1;max-width:520px;height:52px;gap:12px;padding:0 6px;border-radius:26px;background:linear-gradient(180deg,#2b2b2b,#202020);color:#f2f2f2;box-shadow:inset 0 1px 0 #ffffff14,0 12px 24px -16px #000;animation:v5in .3s cubic-bezier(.33,1,.68,1)}
+#recv button{all:unset;box-sizing:border-box;cursor:pointer;flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#ffffff0f;transition:background .25s}
+#recv button:hover{background:#ffffff22}#recv button:focus-visible{outline:2px solid #3a9d6a}
+#recv #rdel{color:#ff8a8f}
+#recv .wv{flex:1;display:flex;align-items:center;justify-content:space-between;height:24px;overflow:hidden}
+#recv .wv u{width:3px;height:100%;border-radius:2px;background:#d8d8d8;transform:scaleY(.25);animation:v5wv .9s ease-in-out infinite alternate}
+#recv .wv u:nth-child(3n){animation-delay:-.3s}#recv .wv u:nth-child(4n){animation-delay:-.6s}#recv .wv u:nth-child(5n){animation-delay:-.15s}
+#recv.pz .wv u,#recv.pz i{animation-play-state:paused;opacity:.4}
+@keyframes v5wv{to{transform:scaleY(1)}}
+@keyframes v5in{from{opacity:0;transform:translateY(8px)}}
+.row:last-child{animation:v5in .25s cubic-bezier(.33,1,.68,1)}
+</style>
+<script>/* foto que não carrega vira a inicial, em vez de ficar quebrada */
+document.addEventListener('error',e=>{const i=e.target;if(i.matches&&i.matches('img.av[data-u]')&&!i.dataset.f){i.dataset.f=1;try{i.src=avUrl(defAv(i.dataset.u))}catch(x){}}},true);</script>
 </body></html>

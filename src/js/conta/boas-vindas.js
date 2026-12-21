@@ -15,7 +15,7 @@ tut=function(){if(S.p&&S.p.user)return antigo.apply(this,arguments);if(document.
  const campos=ent=>`<input class="bv-i" id="be" type="${ent?'text':'email'}" placeholder="${ent?'E-mail ou usuário':'Seu e-mail'}" autocomplete="username" required><input class="bv-i" id="bs" type="password" placeholder="Senha (6 ou mais)" minlength="6" required>`;
  const entrar=criar=>C.entrar(q('#be').value.trim().toLowerCase(),q('#bs').value,criar);
  function login(){pag(0,'Bem-vindo de volta','Seu perfil volta junto com a conta.',campos(true),'Entrar',async()=>{await entrar(false);for(let i=0;i<20&&!(S.p&&S.p.user);i++)await new Promise(r=>setTimeout(r,200));if(S.p&&S.p.user){v.remove();start()}else nome()},nome)}
- function conta(){if(!C.on||C.ses)return presente();pag(5,'Qual é o seu e-mail?','A mesma conta vale no PC e no celular.',campos(),'Continuar',async()=>{await entrar(true);await C.enviar().catch(()=>{});verificar()},arroba);link('Continuar sem conta',presente)}
+ function conta(){if(!C.on||C.ses)return presente();pag(5,'Qual é o seu e-mail?','A mesma conta vale no PC e no celular.',campos(),'Continuar',async()=>{await entrar(true);d.novo=1;await C.enviar().catch(()=>{});verificar()},arroba);link('Continuar sem conta',presente)}
  function verificar(){pag(6,'Verifique seu e-mail','Abra a mensagem que enviamos e toque no link. Olhe também o spam.','<div class="bv-big">✉️</div><div class="bv-spin">Verificando…</div>','Já verifiquei',
    async()=>{if(!await C.verificado())throw new Error('Ainda não foi verificado.');presente()});
    link('Reenviar e-mail',()=>C.enviar().then(()=>erro('E-mail enviado.'),()=>erro('Espere um pouco antes de reenviar.')));link('Verificar depois',presente);
@@ -28,6 +28,11 @@ tut=function(){if(S.p&&S.p.user)return antigo.apply(this,arguments);if(document.
   q('#bj').value=d.mcB||d.mcJ;const marca=()=>v.querySelectorAll('[data-e]').forEach(b=>b.classList.toggle('on',b.dataset.e==d.edition));v.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{d.edition=b.dataset.e;marca()});marca()}
  function arroba(){pag(4,'Crie seu @','De 3 a 20 letras, números, ponto ou _.','<input class="bv-i" id="bu" maxlength="20" autocapitalize="none" placeholder="@seunome" required>','Continuar',()=>{const x=q('#bu').value.trim().toLowerCase().replace(/^@/,'');if(!/^[a-z0-9_.]{3,20}$/.test(x))throw new Error('Esse @ não é válido.');d.user=x;conta()},jogo);q('#bu').value=d.user}
  function presente(){pag(7,'Um presente para você','A tag <b>boost</b> já vem no seu perfil.','<div class="bv-gift"><span>🎁</span><b>BOOST</b></div>','Entrar no Resenha',()=>{
-  S.p={...d,mc:d.mcB||d.mcJ,edition:d.mcB?'Bedrock':d.mcJ?'Java':d.edition,avatar:d.avatar||defAv(d.user)};save();if(C.on&&!C.ses)Guarda.gravar('mc_skip','1');localStorage.removeItem(K);theme('dark');v.remove();start()})}
+  S.p={...d,mc:d.mcB||d.mcJ,edition:d.mcB?'Bedrock':d.mcJ?'Java':d.edition,avatar:d.avatar||defAv(d.user)};save();if(C.on&&!C.ses)Guarda.gravar('mc_skip','1');localStorage.removeItem(K);theme('dark');v.remove();start();if(d.novo&&C.ses)setTimeout(boasVindas,2500)})}
  nome();
 }})();
+
+/* mensagem de boas-vindas em RGB: só vale se o @ do texto for o de quem enviou */
+window.boasVindas=()=>send({x:`🎉 ${S.p.nome||S.p.user} (@${S.p.user}) entrou no Resenha!`});
+window.msgRGB=m=>{const x=m.x||'';if(!x.startsWith('🎉 ')||!x.endsWith(`(@${m.u}) entrou no Resenha!`))return'';
+ return`<span class="rgbw">${x.split(' ').map((w,i)=>`<span style="--i:${i}">${esc(w)}</span>`).join(' ')}</span>`};

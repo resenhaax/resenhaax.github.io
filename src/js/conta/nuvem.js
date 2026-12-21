@@ -45,7 +45,7 @@ function tela(){if(document.getElementById('login'))return;let criar=0;const d=d
  $d('#lx').onclick=()=>{LS.setItem('mc_skip','1');d.remove()};
  $d('form').onsubmit=async e=>{e.preventDefault();const u=$d('#lu').value.trim().toLowerCase(),p=$d('#ls').value;
   if(!/^[a-z0-9_]{3,20}$/.test(u))return msg('Usuário: 3 a 20 letras, números ou _');if(p.length<6)return msg('A senha precisa de 6 caracteres ou mais');if(criar&&p!==$d('#ls2').value)return msg('As senhas não são iguais');msg('Aguarde…');
-  try{ses=await(NUVEM?nuvem:local)(u,p,criar);LS.setItem('mc_s',JSON.stringify(ses));LS.removeItem('mc_skip');if(!criar){msg('Carregando sua conta…');await sync()}d.remove();if(criar)sync();toast(criar?'Conta criada':'Você entrou')}
+  try{ses=await(NUVEM?nuvem:local)(u,p,criar);LS.setItem('mc_s',JSON.stringify(ses));LS.removeItem('mc_skip');if(!criar){msg('Carregando sua conta…');await sync()}d.remove();if(criar)sync();toast(criar?'Conta criada':'Você entrou');if(criar&&S.p&&window.boasVindas)boasVindas()}
   catch(x){const m=x.message;msg(/EXISTS/.test(m)?'Esse usuário já existe. Toque em Já tenho conta':/INVALID|NOT_FOUND/.test(m)?'Usuário ou senha incorretos':/NOT_ALLOWED/.test(m)?'Ative o login por e-mail/senha no Firebase':/TOO_MANY/.test(m)?'Muitas tentativas. Espere um pouco':'Não consegui conectar')}}}
 /* alterar a senha (a senha em si nunca é guardada: só um hash; por isso dá para trocar, mas não para "ver" a antiga) */
 function telaSenha(){if(document.getElementById('pwd'))return;const d=document.createElement('div');d.id='pwd';d.style.cssText='position:fixed;inset:0;z-index:10001;background:var(--bg);color:var(--tx);display:flex;align-items:center;justify-content:center;padding:20px';

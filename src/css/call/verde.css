@@ -73,5 +73,5 @@ html:root,html:root[data-theme]{--bg:#1e1e1e;--sf:#252525;--sf2:#333;--bd:#3a3a3
 body,body #app{background:#1e1e1e}
 body #app .head,body #bar,body #side,body #sheet,body .menu{background:#252525}
 body .bub{background:#2b2b2b;border:1px solid #3a3a3a;border-radius:16px}
-body #app .head button,body #bar button{background:#333;color:#f4f4f4;border:1px solid #1f6bff99;border-radius:14px}
-body #ced{background:#333;border:1px solid #1f6bff99;border-radius:14px}
+body #app .head button,body #bar button{background:#333;color:#f4f4f4;border:1px solid transparent;border-radius:14px}
+body #ced{background:#333;border:1px solid transparent;outline:0;box-shadow:none;border-radius:14px}

@@ -6,8 +6,8 @@
 <title>Resenha</title>
 <meta name="claude:search" content="Resenha: chat em tempo real no estilo Discord para jogadores de Minecraft: canal Geral, presença online, calls de voz normal e por proximidade (MineHost), áudio, imagens e arquivos. Uma tag pixelada por usuário feita a partir dos emojis do aparelho e seletor com todos os emojis. Sem conta e sem senha: abre direto com a criação de perfil (nome, tag e nick do jogo).">
 <meta name="app-version" content="24">
-<meta name="app-key" content="f90afada34dc1d5874164678">
-<meta name="app-hash" content="42748b49ba683e963dd67289062ed78d10b5578d288170511238d2ecb9acd9d5">
+<meta name="app-key" content="0c49af5f5900cdc80cc9b54d">
+<meta name="app-hash" content="48b2100bd6edc9b3c6df7e093de85fe57c59fcd430e62d9ab9b237f4d39ed76b">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <script>
 /* @@VIGIA — se o app não abrir 3 vezes seguidas, limpa só o CACHE do navegador (nunca os dados da conta) e recarrega uma vez */
@@ -393,12 +393,13 @@ async function criarMicrofone(ac, { reduzirRuido = true, nivel = 1 } = {}) {
   cad.push(new BiquadFilterNode(ac, { type: 'highpass', frequency: 90, Q: .7 })); // tira o ronco grave (PC e celular)
   try { const u = URL.createObjectURL(new Blob([VENTO], { type: 'text/javascript' })); if (!ac._vento) { await ac.audioWorklet.addModule(u); ac._vento = 1 } URL.revokeObjectURL(u); cad.push(new AudioWorkletNode(ac, 'vento', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], channelCount: 1, channelCountMode: 'explicit' })) } catch (e) { console.warn('anti-sopro', e) }
   cad.push(new DynamicsCompressorNode(ac, { threshold: -6, knee: 12, ratio: 6, attack: .004, release: .2 })); // limitador SUAVE: protege contra pico sem esmagar a voz
-  cad.push(saida); cad.reduce((x, y) => (x.connect(y), y));
+  const fimCad = cad[cad.length - 1]; cad.reduce((x, y) => (x.connect(y), y));
+  const filtro = window.filtroVoz ? window.filtroVoz(ac, fimCad, saida) : (fimCad.connect(saida), null);
   let stream = saida.stream;
   // o Android/iOS pode derrubar o microfone quando outro app (o jogo) abre: religa sozinho ao voltar
   const vivo = () => bruto.getAudioTracks().some(t => t.readyState == 'live');
   let rel = false; const religar = async () => { if (rel || fim || !entrada || vivo()) return; rel = true; try { const nb = await navigator.mediaDevices.getUserMedia(cons); if (fim) { nb.getTracks().forEach(t => t.stop()); return } try { src.disconnect() } catch (e) {} bruto.getTracks().forEach(t => t.stop()); bruto = nb; src = ac.createMediaStreamSource(nb); src.connect(entrada); nb.getTracks().forEach(t => t.enabled = !mm) } catch (e) { console.warn('microfone', e && e.name) } finally { rel = false } };
-  return { stream, vivo, religar, mudo: m => { mm = !!m; bruto.getTracks().forEach(t => t.enabled = !m) }, parar: () => { fim = true; bruto.getTracks().forEach(t => t.stop()) } };
+  return { stream, filtro, vivo, religar, mudo: m => { mm = !!m; bruto.getTracks().forEach(t => t.enabled = !m) }, parar: () => { fim = true; bruto.getTracks().forEach(t => t.stop()) } };
 }
 
 /* ===================== @@JS_PROX — voz por proximidade (lado do site) =====================
@@ -2277,19 +2278,25 @@ incoming=m=>{
 /* ---------- 7) tela compartilhada: nítida, sem esticar, taxa de bits alta ---------- */
 function tune(){
  try{
-  if(typeof XS=='undefined'||!XS.length||typeof PC=='undefined')return;
-  const mobile=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+  if(typeof PC=='undefined')return;
+  const mobile=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent),eco=!!window.ECO;
   Object.values(PC).forEach(pc=>{try{pc.getSenders().forEach(se=>{
-   const tr=se.track;if(!tr||tr.kind!='video'||!XS.some(s=>s.getTracks().includes(tr)))return;
+   const tr=se.track;if(!tr)return;
+   const p=se.getParameters(),video=tr.kind=='video';
+   if(!video){ /* voz: teto baixo só na economia; fora dela volta ao padrão */
+    const e=p.encodings&&p.encodings[0];if(!e||e.maxBitrate==(eco?24000:undefined))return;
+    if(eco)e.maxBitrate=24000;else delete e.maxBitrate;se.setParameters(p).catch(()=>{});return}
+   if(!XS.some(s=>s.getTracks().includes(tr)))return;
    try{tr.contentHint='detail'}catch(e){}
-   const p=se.getParameters();if(!p.encodings||!p.encodings.length)p.encodings=[{}];
-   const e=p.encodings[0];if(e.maxBitrate==(mobile?3e6:6e6)&&p.degradationPreference=='maintain-resolution')return;
-   e.maxBitrate=mobile?3e6:6e6;e.maxFramerate=30;e.scaleResolutionDownBy=1;p.degradationPreference='maintain-resolution';
+   if(!p.encodings||!p.encodings.length)p.encodings=[{}];
+   const e=p.encodings[0],taxa=eco?6e5:mobile?3e6:6e6,pref=eco?'balanced':'maintain-resolution';
+   if(e.maxBitrate==taxa&&p.degradationPreference==pref)return;
+   e.maxBitrate=taxa;e.maxFramerate=eco?15:30;e.scaleResolutionDownBy=eco?2:1;p.degradationPreference=pref;
    se.setParameters(p).catch(()=>{});
   })}catch(e){}});
  }catch(e){}
 }
-setInterval(tune,2000);
+window.ajustaEnvio=tune;setInterval(tune,2000);
 
 /* ---------- 8) foto de perfil: funciona em celular fraco, foto grande, HEIC/EXIF e navegadores sem WebP ---------- */
 avMake=function(src,cb){
@@ -2600,7 +2607,7 @@ function monta(){const c=q('#call');if(!c||!INCALL||c.querySelector('.main25'))r
  bc.classList.add('bc-top');head.prepend(bc);
  const mb=el_('button','cbtn',''),pop=el_('div','cpop25');mb.id='cm25';mb.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';mb.title=mb.ariaLabel='Menu';pop.id='cpop25';pop.hidden=true;
  const it=(b,l)=>{if(!b)return;const w=el_('div','it');b.title=b.title||l;w.onclick=e=>{if(!b.contains(e.target)){e.stopPropagation();b.click();pop.hidden=true}};w.append(b,el_('small','',l));pop.append(w)};
- it(q('#d3'),'Áudio 2D / 3D / 3D+');it(q('#add'),'Adicionar');{const c1=q('#cam'),c2=q('#scr');c1&&(c1.title='Câmera',c1.setAttribute('aria-label','Câmera'));c2&&(c2.title='Compartilhar tela',c2.setAttribute('aria-label','Compartilhar tela'))}it(bf,'Tela cheia');it(q('#cmin'),'Minimizar');
+ it(q('#d3'),'Áudio 2D / 3D / 3D+');it(q('#add'),'Adicionar');{const ff=btn('ff25','gear','Filtros');ff.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6 7v6l-4 2v-8z"/></svg>';ff.onclick=()=>abrirFiltros();it(ff,'Filtros')}{const c1=q('#cam'),c2=q('#scr');c1&&(c1.title='Câmera',c1.setAttribute('aria-label','Câmera'));c2&&(c2.title='Compartilhar tela',c2.setAttribute('aria-label','Compartilhar tela'))}it(bf,'Tela cheia');it(q('#cmin'),'Minimizar');
  const cf=btn('cfg25b','gear','Configurações');cf.onclick=()=>openSettings();it(cf,'Configurações');
  const rt=head.lastElementChild;rt&&rt.append(mb);main.append(pop);
  mb.onclick=e=>{e.stopPropagation();pop.hidden=!pop.hidden};pop.onclick=e=>{if(e.target.closest('button'))setTimeout(()=>pop.hidden=true,0)};
@@ -2898,6 +2905,33 @@ html[data-theme=dark] .tabs27 button{box-shadow:inset 0 1px 0 rgba(255,255,255,.
 html[data-theme=dark] .tabs27 button.on{box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
 
 </style>
+<script type="text/plain" class="app">
+/* Menu da call -> Filtros: efeito na voz e economia de dados. */
+const ler=(k,d)=>{try{return localStorage.getItem(k)??d}catch(e){return d}};
+const gravar=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+window.VOZ=ler('rs_voz','normal');
+/* sem escolha salva, segue o "economia de dados" do próprio aparelho */
+window.ECO=ler('rs_eco',navigator.connection&&navigator.connection.saveData?'1':'0')=='1';
+const VOZES=[['normal','Normal','Sua voz sem efeito'],['radio','Rádio','Som de walkie-talkie'],['abafada','Abafada','Como se falasse de outro cômodo'],['eco','Eco','Repete como numa caverna'],['robo','Robô','Voz metálica']];
+/* liga o efeito entre o limitador e a saída do microfone; devolve como desligar */
+window.filtroVoz=(ac,de,para)=>{let nos=[],osc=null;
+ const aplicar=tipo=>{try{de.disconnect()}catch(e){}nos.forEach(n=>{try{n.disconnect()}catch(e){}});if(osc){try{osc.stop();osc.disconnect()}catch(e){}osc=null}nos=[];
+  const novo=(C,o)=>{const n=new C(ac,o);nos.push(n);return n},serie=(...l)=>l.reduce((x,y)=>(x.connect(y),y));
+  if(tipo=='radio')serie(de,novo(BiquadFilterNode,{type:'highpass',frequency:600}),novo(BiquadFilterNode,{type:'lowpass',frequency:2600}),novo(GainNode,{gain:1.6}),para);
+  else if(tipo=='abafada')serie(de,novo(BiquadFilterNode,{type:'lowpass',frequency:650}),novo(GainNode,{gain:1.3}),para);
+  else if(tipo=='eco'){const d=novo(DelayNode,{delayTime:.18}),r=novo(GainNode,{gain:.35});de.connect(para);serie(de,d,r,d);r.connect(para)}
+  else if(tipo=='robo'){const g=novo(GainNode,{gain:0});osc=new OscillatorNode(ac,{frequency:55,type:'square'});osc.connect(g.gain);osc.start();serie(de,g,para)}
+  else de.connect(para)};
+ aplicar(window.VOZ);return aplicar};
+window.abrirFiltros=()=>{const w=document.createElement('div');w.className='cpk';
+ const titulo=t=>{const s=document.createElement('small');s.className='mu';s.textContent=t;w.append(s)};
+ const opcao=(nome,desc,ativo,acao)=>{const b=document.createElement('button');b.className='btn'+(ativo?' pr':'');b.setAttribute('aria-pressed',ativo);b.innerHTML=`<span><b>${nome}</b><small>${desc}</small></span>`;b.onclick=acao;w.append(b)};
+ titulo('Filtro de voz');
+ VOZES.forEach(([k,n,d])=>opcao(n,d,k==window.VOZ,()=>{window.VOZ=k;gravar('rs_voz',k);MIC&&MIC.filtro&&MIC.filtro(k);$('#sheet').hidden=true;toast('Voz: '+n)}));
+ titulo('Internet');
+ opcao('Economia de dados: '+(window.ECO?'ligada':'desligada'),'Envia áudio e vídeo mais leves. A câmera perde qualidade.',window.ECO,()=>{window.ECO=!window.ECO;gravar('rs_eco',window.ECO?'1':'0');window.ajustaEnvio&&ajustaEnvio();$('#sheet').hidden=true;toast('Economia de dados '+(window.ECO?'ligada':'desligada'))});
+ sheet('Filtros',w)};
+</script>
 <script type="text/plain" class="app">
 /* @@JS_V27 — chamada: tiles novos animados, fala no palco/mic, convidar; editar perfil: carrossel de cards */
 (()=>{

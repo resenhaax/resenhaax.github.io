@@ -55,12 +55,13 @@ async function criarMicrofone(ac, { reduzirRuido = true, nivel = 1 } = {}) {
   cad.push(new BiquadFilterNode(ac, { type: 'highpass', frequency: 90, Q: .7 })); // tira o ronco grave (PC e celular)
   try { const u = URL.createObjectURL(new Blob([VENTO], { type: 'text/javascript' })); if (!ac._vento) { await ac.audioWorklet.addModule(u); ac._vento = 1 } URL.revokeObjectURL(u); cad.push(new AudioWorkletNode(ac, 'vento', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], channelCount: 1, channelCountMode: 'explicit' })) } catch (e) { console.warn('anti-sopro', e) }
   cad.push(new DynamicsCompressorNode(ac, { threshold: -6, knee: 12, ratio: 6, attack: .004, release: .2 })); // limitador SUAVE: protege contra pico sem esmagar a voz
-  cad.push(saida); cad.reduce((x, y) => (x.connect(y), y));
+  const fimCad = cad[cad.length - 1]; cad.reduce((x, y) => (x.connect(y), y));
+  const filtro = window.filtroVoz ? window.filtroVoz(ac, fimCad, saida) : (fimCad.connect(saida), null);
   let stream = saida.stream;
   // o Android/iOS pode derrubar o microfone quando outro app (o jogo) abre: religa sozinho ao voltar
   const vivo = () => bruto.getAudioTracks().some(t => t.readyState == 'live');
   let rel = false; const religar = async () => { if (rel || fim || !entrada || vivo()) return; rel = true; try { const nb = await navigator.mediaDevices.getUserMedia(cons); if (fim) { nb.getTracks().forEach(t => t.stop()); return } try { src.disconnect() } catch (e) {} bruto.getTracks().forEach(t => t.stop()); bruto = nb; src = ac.createMediaStreamSource(nb); src.connect(entrada); nb.getTracks().forEach(t => t.enabled = !mm) } catch (e) { console.warn('microfone', e && e.name) } finally { rel = false } };
-  return { stream, vivo, religar, mudo: m => { mm = !!m; bruto.getTracks().forEach(t => t.enabled = !m) }, parar: () => { fim = true; bruto.getTracks().forEach(t => t.stop()) } };
+  return { stream, filtro, vivo, religar, mudo: m => { mm = !!m; bruto.getTracks().forEach(t => t.enabled = !m) }, parar: () => { fim = true; bruto.getTracks().forEach(t => t.stop()) } };
 }
 
 /* ===================== @@JS_PROX — voz por proximidade (lado do site) =====================

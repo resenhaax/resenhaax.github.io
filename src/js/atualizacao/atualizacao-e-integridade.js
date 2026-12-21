@@ -191,19 +191,25 @@ incoming=m=>{
 /* ---------- 7) tela compartilhada: nítida, sem esticar, taxa de bits alta ---------- */
 function tune(){
  try{
-  if(typeof XS=='undefined'||!XS.length||typeof PC=='undefined')return;
-  const mobile=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+  if(typeof PC=='undefined')return;
+  const mobile=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent),eco=!!window.ECO;
   Object.values(PC).forEach(pc=>{try{pc.getSenders().forEach(se=>{
-   const tr=se.track;if(!tr||tr.kind!='video'||!XS.some(s=>s.getTracks().includes(tr)))return;
+   const tr=se.track;if(!tr)return;
+   const p=se.getParameters(),video=tr.kind=='video';
+   if(!video){ /* voz: teto baixo só na economia; fora dela volta ao padrão */
+    const e=p.encodings&&p.encodings[0];if(!e||e.maxBitrate==(eco?24000:undefined))return;
+    if(eco)e.maxBitrate=24000;else delete e.maxBitrate;se.setParameters(p).catch(()=>{});return}
+   if(!XS.some(s=>s.getTracks().includes(tr)))return;
    try{tr.contentHint='detail'}catch(e){}
-   const p=se.getParameters();if(!p.encodings||!p.encodings.length)p.encodings=[{}];
-   const e=p.encodings[0];if(e.maxBitrate==(mobile?3e6:6e6)&&p.degradationPreference=='maintain-resolution')return;
-   e.maxBitrate=mobile?3e6:6e6;e.maxFramerate=30;e.scaleResolutionDownBy=1;p.degradationPreference='maintain-resolution';
+   if(!p.encodings||!p.encodings.length)p.encodings=[{}];
+   const e=p.encodings[0],taxa=eco?6e5:mobile?3e6:6e6,pref=eco?'balanced':'maintain-resolution';
+   if(e.maxBitrate==taxa&&p.degradationPreference==pref)return;
+   e.maxBitrate=taxa;e.maxFramerate=eco?15:30;e.scaleResolutionDownBy=eco?2:1;p.degradationPreference=pref;
    se.setParameters(p).catch(()=>{});
   })}catch(e){}});
  }catch(e){}
 }
-setInterval(tune,2000);
+window.ajustaEnvio=tune;setInterval(tune,2000);
 
 /* ---------- 8) foto de perfil: funciona em celular fraco, foto grande, HEIC/EXIF e navegadores sem WebP ---------- */
 avMake=function(src,cb){

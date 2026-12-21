@@ -1,0 +1,5 @@
+
+#tut{background:var(--bg)!important}#tut .cr{background:none;border:0;box-shadow:none;border-radius:0;margin:0 auto;padding:32px 20px}
+.tabs{display:flex;gap:6px;overflow:auto;margin-bottom:10px}.tabs button{border:0;border-radius:99px;padding:7px 14px;background:var(--sf2);color:var(--tx);font:inherit;white-space:nowrap}.tabs button.on{background:var(--ac);color:var(--act)}
+.hw{display:flex;align-items:center;gap:8px}.hw input{flex:1;min-width:0}.head{image-rendering:pixelated;border-radius:6px}
+#ac{position:fixed;z-index:50;background:var(--sf);color:var(--tx);border:1px solid var(--bd);border-radius:12px;padding:4px;max-height:220px;overflow:auto;min-width:220px}#ac button{display:block;width:100%;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:8px 10px;border-radius:8px}#ac button.on{background:var(--sf2)}

@@ -49,8 +49,10 @@ smoke:(x,f,w,h,P)=>[0,6].forEach(o=>{const p=(f+o)%12;x.globalAlpha=(1-p/12)*.7;
 fall:(x,f,w,h,P)=>[.3,.6,.9].forEach((q,i)=>{const p=(f+i*4)%10;x.globalAlpha=1-p/10;dot(x,P+w*q,P+h+p*p*.08)}),
 spark:(x,f,w,h,P)=>{if(f%6>2)return;x.globalAlpha=1;let a=P+w-6,b=P-4;for(let i=0;i<5;i++){dot(x,a,b,1);a+=i%2?2:-2;b+=2}}};
 function paint(c){const t=CFG.tags.find(x=>x.id==c.dataset.t);if(!t||!t.img)return;let im=TI[t.id];if(!im){im=TI[t.id]=new Image();im.onload=()=>document.querySelectorAll(`canvas[data-t="${t.id}"]`).forEach(paint);im.src=t.img}
-const P=6,w=t.w,h=24,W=w+P*2,H=h+P*2;if(c.width!=W){c.width=W;c.height=H}const x=c.getContext('2d');x.clearRect(0,0,W,H);if(!im.complete||!im.naturalWidth)return;x.drawImage(im,P,P);
-const ph=FR%32;if(ph<14){const p=ph/14*(w+30)-15+P;x.globalCompositeOperation='source-atop';x.fillStyle='rgba(255,255,255,.38)';x.beginPath();x.moveTo(p,P);x.lineTo(p+9,P);x.lineTo(p+1,P+h);x.lineTo(p-8,P+h);x.fill();x.globalCompositeOperation='source-over'}
+const P=6,w=t.w,h=24,W=w+P*2,H=h+P*2;if(c.width!=W){c.width=W;c.height=H}const x=c.getContext('2d');x.clearRect(0,0,W,H);if(!im.complete||!im.naturalWidth)return;
+/* leve: os 15 quadros do brilho viram imagem uma vez só e depois são apenas copiados */
+const ph=FR%32,k=ph<14?ph:14,F=im._f||(im._f=[]);let q=F[k];if(!q){q=F[k]=document.createElement('canvas');q.width=W;q.height=H;const y=q.getContext('2d');y.drawImage(im,P,P);
+if(k<14){const p=k/14*(w+30)-15+P;y.globalCompositeOperation='source-atop';y.fillStyle='rgba(255,255,255,.38)';y.beginPath();y.moveTo(p,P);y.lineTo(p+9,P);y.lineTo(p+1,P+h);y.lineTo(p-8,P+h);y.fill()}}x.drawImage(q,0,0);
 x.fillStyle=t.p;(PK[t.k]||PK.rise)(x,FR,w,h,P);x.globalAlpha=1}
 if(S.p&&S.p.tags)S.p.tags=S.p.tags.filter(t=>CFG.tags.some(x=>x.id==t));
 /* painel de emojis abaixo da barra */

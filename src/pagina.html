@@ -4,8 +4,8 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script><!--#inclui js/inicio/anti-embutir.js--></script>
 <title>Resenha</title>
-<meta name="claude:search" content="Resenha: chat em tempo real no estilo Discord para jogadores de Minecraft: canal Geral, presença online, calls de voz normal e por proximidade (MineHost), áudio, imagens e arquivos. Uma tag pixelada por usuário feita a partir dos emojis do aparelho e seletor com todos os emojis. Sem conta e sem senha: abre direto com a criação de perfil (nome, tag e nick do jogo).">
-<meta name="app-version" content="24">
+<meta name="claude:search" content="Resenha: chat em tempo real no estilo Discord para jogadores de Minecraft: canal Geral, presença online, calls de voz normal e por proximidade (MineHost), áudio, imagens e arquivos. Uma tag pixelada por usuário feita a partir dos emojis do aparelho e seletor com todos os emojis. Login opcional com usuário e senha para sincronizar entre aparelhos.">
+<meta name="app-version" content="25">
 <meta name="app-key" content="ecf253e14b6417bc91655283">
 <meta name="app-hash" content="170760e52636f1c4da7b702c117312b3982a73046e8629f14a5dc565e01ee071">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
@@ -31,6 +31,8 @@
 <script type="application/json" id="cfg-settings"><!--#inclui dados/configuracoes.json--></script>
 <script type="application/json" id="cfg-logo"><!--#inclui dados/logo-pixel.json--></script>
 <script type="application/json" id="cfg-ui"><!--#inclui dados/emojis.json--></script>
+
+<script type="application/json" id="cfg-nuvem"><!--#inclui dados/nuvem.json--></script>
 
 <!-- @@HTML -->
 <div id="splash"><canvas id="logo" width="8" height="8" hidden></canvas><div style="display:flex;gap:12px;align-items:center"><svg width="44" height="44"></svg><b>Resenha</b></div></div>
@@ -91,6 +93,7 @@
 <script type="text/plain" class="app"><!--#inclui js/call/ligacao-e-configuracoes.js--></script>
 <script type="text/plain" class="app"><!--#inclui js/conta/apagar-conta.js--></script>
 <script type="text/plain" class="app"><!--#inclui js/chat/atualizar-linhas.js--></script>
+<script type="text/plain" class="app"><!--#inclui js/conta/nuvem.js--></script>
 <style><!--#inclui css/perfil/entrada-e-perfil.css--></style>
 <script type="text/plain" class="app"><!--#inclui js/conta/diamante-e-perfil.js--></script>
 <style id="css27"><!--#inclui css/call/palco.css--></style>

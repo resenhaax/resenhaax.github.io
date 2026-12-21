@@ -82,7 +82,14 @@ function overlay(){
  if(q('#v10up'))return;const o=D.createElement('div');o.id='v10up';
  let lg='';try{lg=logo(64)}catch(e){}o.innerHTML=lg+'<b>Atualizando…</b><small>O app reinicia já na versão nova</small>';D.body.append(o);
 }
-let OTA=0;
+let OTA=0,depois=0;
+/* página de aviso de atualização; durante a call vira só a faixa, para não atrapalhar */
+function pagina(L,fn){
+ if(q('#v10up')||Date.now()<depois)return;let c=0;try{c=!!INCALL}catch(e){}if(c)return bar('Nova versão disponível.',fn);
+ const o=D.createElement('div');o.id='v10up';o.setAttribute('role','dialog');o.style.padding='24px';let lg='';try{lg=logo(64)}catch(e){}
+ o.innerHTML=lg+'<b>Tem versão nova do Resenha</b><small>'+(L&&L.v>VER?'Versão '+VER+' → '+L.v:'Melhorias prontas para instalar')+'</small><small>1. Toque em Atualizar agora<br>2. Espere alguns segundos<br>3. O app abre sozinho, com sua conta salva</small><button class="btn pr">Atualizar agora</button><button class="btn">Depois</button>';
+ D.body.append(o);const b=o.querySelectorAll('button');b[0].onclick=()=>{o.remove();fn()};b[1].onclick=()=>{depois=Date.now()+6e5;o.remove()};
+}
 async function apply(L){
  /* Silencia e guarda a call também no caminho Android, antes de iniciar o download nativo. */
  if(inApp()&&!OTA&&INCALL)sairDaCall();
@@ -122,8 +129,8 @@ async function check(auto,manual){
   if(isNew(L)){
    let tried=null;try{tried=JSON.parse(sessionStorage.getItem('v10t')||'null')}catch(e){}
    const loop=tried&&tried.v==L.v&&tried.k==L.k&&Date.now()-tried.t<90000; /* já tentou há pouco: não entra em loop se o cache da hospedagem atrasar */
-   if(manual||(auto&&safe()&&!loop)){await apply(L)}
-   else bar(inApp()?'Nova versão do Resenha disponível.':'Nova versão disponível. Atualize para continuar na mesma versão dos amigos.',()=>apply(L));
+   if(manual)await apply(L);
+   else if(!loop)pagina(L,()=>apply(L));
   }else if(manual){T('Você já está na versão mais recente (v'+VER+').');try{if(inApp()&&window.ResenhaApp.verificarAtualizacao)window.ResenhaApp.verificarAtualizacao()}catch(e){}}
  }catch(e){if(manual)T('Não consegui verificar agora. Tente de novo.')}
  finally{busy=0}
@@ -131,7 +138,7 @@ async function check(auto,manual){
 function update(manual){return check(1,!!manual)}
 V10.update=update;V10.check=check;
 /* o app Android chama isto quando os arquivos novos já estão no aparelho */
-window.__otaPronta=V10.otaPronta=()=>{OTA=1;if(safe())apply(null);else bar('Atualização baixada. Toque para reiniciar já na versão nova.',()=>apply(null))};
+window.__otaPronta=V10.otaPronta=()=>{OTA=1;pagina(null,()=>apply(null))};
 setTimeout(()=>check(1),2000);setTimeout(measure,2500);
 setInterval(()=>{if(!D.hidden)check(1)},60000);
 D.addEventListener('visibilitychange',()=>{if(!D.hidden)check(1)});addEventListener('online',()=>check(1));

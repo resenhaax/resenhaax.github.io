@@ -69,3 +69,11 @@ node tools/achar.js -l           lista todos os arquivos com uma descrição
 
 Os Secrets `KEYSTORE_B64` e `KEYSTORE_PASSWORD` do repositório precisam existir. Sem eles cada APK sai com uma chave diferente
 e o Android recusa instalar por cima.
+
+## Ligar o login e a sincronização (uma vez só, grátis)
+
+1. Em console.firebase.google.com, crie (ou reaproveite) um projeto.
+2. Authentication > Método de login > ative **E-mail/senha**.
+3. Firestore Database > crie o banco > aba Regras > cole `firebase/firestore.rules` e publique.
+4. Configurações do projeto > copie a **Chave de API da Web** e o **ID do projeto** para `src/dados/nuvem.json`.
+5. Envie para o GitHub (o Actions monta o app). Sem as duas chaves o app funciona como antes, sem login.

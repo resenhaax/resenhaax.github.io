@@ -1,0 +1,49 @@
+
+/* @@JS_NUVEM — login com usuário e senha (Firebase REST) e sincronização entre aparelhos. Sem chave em dados/nuvem.json, fica desligado. */
+(()=>{
+const inp=document.getElementById('inp'),LS=localStorage;
+/* melhoria: o texto digitado e não enviado não se perde */
+if(inp){const g=()=>LS.setItem('mc_draft',inp.value);if(LS.getItem('mc_draft')){inp.value=LS.getItem('mc_draft');inp.dispatchEvent(new Event('input'))}
+inp.addEventListener('input',g);const s0=send;send=o=>{const r=s0(o);setTimeout(g,50);return r}}
+let C={};try{C=JSON.parse(document.getElementById('cfg-nuvem').textContent)}catch(e){}
+if(/[?&]prox=/.test(location.search))return;
+const NUVEM=!!(C.apiKey&&C.projectId);
+const J=(k,d)=>{try{return JSON.parse(LS.getItem(k))||d}catch(e){return d}};
+let ses=J('mc_s',null);if(ses&&NUVEM==!!ses.local)ses=null;let tok='',exp=0,busy=0;
+const api=async(u,o)=>{const r=await fetch(u,o),j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error((j.error&&j.error.message)||r.status);e.st=r.status;throw e}return j};
+const post=b=>({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+async function token(){if(tok&&Date.now()<exp)return tok;const j=await api('https://securetoken.googleapis.com/v1/token?key='+C.apiKey,post({grant_type:'refresh_token',refresh_token:ses.r}));exp=Date.now()+3e6;return tok=j.id_token}
+const doc=async o=>api(`https://firestore.googleapis.com/v1/projects/${C.projectId}/databases/(default)/documents/contas/${ses.id}`,{...o,headers:{Authorization:'Bearer '+await token(),'Content-Type':'application/json'}});
+const slim=m=>m.src&&m.src.length>3e4?{...m,src:null}:m;
+const order=a=>a.filter(m=>m&&m.id&&!m.bot&&m.t>+(LS.getItem('mc_clr')||0)).sort((a,b)=>a.t-b.t||(a.id<b.id?-1:1)).slice(-100);
+function pack(){const d={p:S.p,id:LS.getItem('mc_id'),g:J('mc_g',[]),seed:SEED,m:order(S.m).map(slim)};let s=JSON.stringify(d);while(s.length>7e5&&d.m.length){d.m.splice(0,5);s=JSON.stringify(d)}return s}
+async function apply(d){const novo=!S.p||d.id!==LS.getItem('mc_id');S.p=d.p;
+ if(d.seed===SEED){const by=new Map(S.m.map(m=>[m.id,m]));for(const m of d.m){const a=by.get(m.id);by.set(m.id,a&&a.src&&!m.src?{...m,src:a.src}:m)}S.m=order([...by.values()])}
+ const g=new Map();for(const x of [...J('mc_g',[]),...d.g]){const k=x.to+'|'+x.tag,a=g.get(k);if(!a||x.ts>a.ts)g.set(k,x)}LS.setItem('mc_g',JSON.stringify([...g.values()]));
+ LS.setItem('mc_id',d.id);LS.setItem('mc_p',JSON.stringify(S.p));save();
+ if(novo)return 1;theme(S.p.theme);window._sync&&_sync();window.refRows&&refRows()}
+async function sync(){if(!NUVEM||!ses||busy)return;busy=1;try{
+ let r=null;try{r=await doc({})}catch(e){if(e.st!=404)throw e}
+ const t=r?+r.fields.t.integerValue:0;
+ if(t>+(LS.getItem('mc_t')||0)){const s=r.fields.d.stringValue,reload=await apply(JSON.parse(s));LS.setItem('mc_t',t);LS.setItem('mc_h',s);if(reload){await flushAll();location.reload()}}
+ else if(S.p){const s=pack();if(s!==LS.getItem('mc_h')){const n=Date.now();await doc({method:'PATCH',body:JSON.stringify({fields:{d:{stringValue:s},t:{integerValue:String(n)}}})});LS.setItem('mc_t',n);LS.setItem('mc_h',s)}}
+}catch(e){console.warn('nuvem',e.message)}finally{busy=0}}
+async function sair(){if(!NUVEM){LS.removeItem('mc_s');return location.reload()}await sync();ses=null;S.p=null;S.m=[];clearTimeout(st);['mc_s','mc_t','mc_h','mc_clr','mc_id','mc_p','mc_g','mc_u','mc2','mc_draft'].forEach(k=>LS.removeItem(k));document.cookie='mc_pc=; max-age=0; path=/';try{indexedDB.deleteDatabase('resenha-conta')}catch(e){}location.reload()}
+const m0=moreAct;moreAct=i=>{if(i.id=='sair')return ask('Sair da conta neste aparelho?',sair);if(i.id=='clear')LS.setItem('mc_clr',Date.now());return m0(i)};
+async function local(u,p){let a=J('mc_conta',null);const s=a?a.s:Math.random().toString(36).slice(2),h=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s+u+':'+p)))).join('.');
+ if(!a)LS.setItem('mc_conta',JSON.stringify({u,h,s}));else if(a.u!==u||a.h!==h)throw new Error('INVALID');return{local:1,u}}
+async function nuvem(u,p){const b=post({email:u+'@resenha.app',password:p,returnSecureToken:true}),url=op=>`https://identitytoolkit.googleapis.com/v1/accounts:${op}?key=${C.apiKey}`;let j;
+ try{j=await api(url('signInWithPassword'),b)}catch(e){if(!/INVALID|NOT_FOUND/.test(e.message))throw e;try{j=await api(url('signUp'),b)}catch(x){throw /EXISTS/.test(x.message)?e:x}}
+ tok=j.idToken;exp=Date.now()+3e6;LS.removeItem('mc_t');LS.removeItem('mc_h');return{id:j.localId,r:j.refreshToken,u}}
+function tela(){const d=document.createElement('div');d.id='login';d.style.cssText='position:fixed;inset:0;z-index:10001;background:var(--bg);color:var(--tx);display:flex;align-items:center;justify-content:center;padding:20px';
+ d.innerHTML='<form style="width:min(340px,100%);display:flex;flex-direction:column;gap:12px"><h2>Entrar no Resenha</h2><input class="in" id="lu" placeholder="Usuário" autocomplete="username" autocapitalize="none" maxlength="20"><input class="in" id="ls" type="password" placeholder="Senha" autocomplete="current-password"><button class="btn pr">Entrar</button><small class="mu" id="lm" role="alert"></small></form>';
+ document.body.append(d);const $d=s=>d.querySelector(s),msg=t=>$d('#lm').textContent=t;
+ msg((NUVEM?'A mesma conta vale no PC e no celular.':'Sincronização desligada: a conta vale só neste aparelho.')+' No primeiro acesso ela é criada na hora.');
+ $d('form').onsubmit=async e=>{e.preventDefault();const u=$d('#lu').value.trim().toLowerCase(),p=$d('#ls').value;
+  if(!/^[a-z0-9_]{3,20}$/.test(u))return msg('Usuário: 3 a 20 letras, números ou _');if(p.length<6)return msg('A senha precisa de 6 caracteres ou mais');msg('Aguarde…');
+  try{ses=await(NUVEM?nuvem:local)(u,p);LS.setItem('mc_s',JSON.stringify(ses));d.remove();sync()}
+  catch(x){const m=x.message;msg(/INVALID|EXISTS/.test(m)?'Usuário ou senha incorretos':/NOT_ALLOWED/.test(m)?'Ative o login por e-mail/senha no Firebase':/TOO_MANY/.test(m)?'Muitas tentativas. Espere um pouco':'Não consegui conectar')}}}
+const menu=Object.values(CFG).find(v=>v&&Array.isArray(v.more));if(menu)menu.more.push({id:'sair',icon:'redo',label:'Sair da conta'});
+ses?sync():tela();
+setInterval(()=>{if(!document.hidden)sync()},20000);document.addEventListener('visibilitychange',()=>sync());
+})();

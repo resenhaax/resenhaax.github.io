@@ -60,6 +60,8 @@ addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)lastRx=Date.now()});
 return X}
 async function net(){const c=window.claude;if(c&&c.use){const g=n=>c.use(n).catch(()=>null);[RM,DB]=await Promise.all([g('room'),g('db')]);const us=await g('user');try{uid=us?await us.id():null}catch(e){}}
+/* fora do claude.ai não há login: usa a identidade do aparelho. Sem uid a sala descarta mensagens, áudios e chamadas */
+if(!uid){uid=localStorage.getItem('mc_id');if(!uid){uid=crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);localStorage.setItem('mc_id',uid)}}
 if(!RM){for(let i=0;i<3&&!RM;i++){try{await loadPeer();RM=p2p()}catch(e){console.warn('PeerJS',e);if(i<2)await new Promise(r=>setTimeout(r,1500*(i+1)))}}if(!RM)addEventListener('online',()=>location.reload(),{once:true});if(!RM)setTimeout(()=>toast('Não consegui carregar o P2P (internet ou bloqueio). Verifique a conexão e recarregue.'),1500)}}
 let KNOWN={},live=0;
 function histPack(){const L=S.m.slice(-20),ix=f=>{for(let i=S.m.length-1;i>=0;i--){const x=S.m[i];if(f(x))return i}return -1},tx=(x,k)=>x&&x.type=='text'&&typeof x.x=='string'&&x.x.startsWith(k);

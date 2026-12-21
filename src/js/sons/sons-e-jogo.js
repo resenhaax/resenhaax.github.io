@@ -61,7 +61,7 @@ function desenha(lado){
  const c=cv.getContext('2d'),k=Math.min(w/W,h/(H+14));c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,w,h);c.setTransform(k,0,0,k,(w-W*k)/2,(h-(H+14)*k)/2);
  c.fillStyle='#ececec';c.textAlign='center';c.font='6px system-ui';c.fillText(`${nomes[0]}  ${G.p[0]} × ${G.p[1]}  ${nomes[1]}`,W/2,8,W);
  c.translate(0,14);c.strokeStyle='#333338';c.strokeRect(0,0,W,H);c.beginPath();c.moveTo(W/2,0);c.lineTo(W/2,H);c.stroke();
- const a=lado==0?meu:G.a,b=lado==1?meu:G.b;c.fillStyle='#3a9d6a';c.fillRect(3,a-PH/2,3,PH);c.fillRect(W-6,b-PH/2,3,PH);c.fillStyle='#fff';c.beginPath();c.arc(G.x,G.y,2.2,0,7);c.fill();
+ const a=lado==0?meu:G.a,b=lado==1?meu:G.b;c.fillStyle='#1f6bff';c.fillRect(3,a-PH/2,3,PH);c.fillRect(W-6,b-PH/2,3,PH);c.fillStyle='#fff';c.beginPath();c.arc(G.x,G.y,2.2,0,7);c.fill();
  cv.dataset.k=k;cv.dataset.o=((h-(H+14)*k)/2+14*k)/d}
 let rodando=0;
 function loop(t){if(!rodando)return;const l=passo(t);desenha(l);requestAnimationFrame(loop)}

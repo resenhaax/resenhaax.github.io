@@ -11,9 +11,23 @@ setInterval(()=>{if(!INCALL){seen.size&&seen.clear();return}
  const mu=q('#mu');if(mu)mu.classList.toggle('talk',!MUTED&&!!LV.me&&LV.me()>.12)},160);
 D.addEventListener('click',e=>{const g=e.target;if(g&&g.id=='cg'&&INCALL)invitePick()});
 /* ---------- editar perfil / boas-vindas: cards que rolam para o lado ---------- */
+/* tela de cadastro (só perfil novo): uma etapa por vez */
+function cadastro(cr,cards){cr.classList.add('c27','cad');
+ const top=cr.querySelector('.top'),go=cr.querySelector('#go'),nav=E('div','cadnav'),bar=E('div','cadbar','<i></i><i></i><i></i>');
+ const passos=[[cards[0]],[cards[1]],cards.slice(2)],tit=['Crie sua conta','Seu nick no Minecraft','Escolha sua tag'];let n=0;
+ const v=E('button','btn','Voltar'),p=E('button','btn pr','Continuar');v.type=p.type='button';go.textContent='Criar conta';nav.append(v,p,go);
+ top.after(bar);cr.querySelector('.foot').prepend(nav);
+ const ver=i=>{n=i;passos.forEach((g,k)=>g.forEach(c=>c.hidden=k!=n));top.querySelector('h2').textContent=tit[n];top.querySelector('p').textContent='Etapa '+(n+1)+' de 3';[...bar.children].forEach((b,k)=>b.classList.toggle('on',k<=n));v.hidden=!n;p.hidden=n==2;go.hidden=n!=2;q('#tut').scrollTop=0};
+ const erro=(id,m)=>{q('#e_'+id).textContent=m};
+ p.onclick=()=>{if(!n){if(!q('#fn').value.trim())return erro('fn','Digite seu nome');if(!/^[a-z0-9_.]{2,20}$/.test(q('#fu').value))return erro('fu','Use de 2 a 20 letras, números, _ ou .')}else if(!q('#fb').value.trim()&&!q('#fj').value.trim())return erro('mc','Informe pelo menos um nick do jogo');ver(n+1)};
+ v.onclick=()=>ver(n-1);
+ go.addEventListener('click',()=>{const k=passos.findIndex(g=>g.some(c=>[...c.querySelectorAll('.er')].some(e=>e.textContent)));if(k>=0&&k!=n)ver(k)});
+ cr.addEventListener('keydown',e=>{if(e.key=='Enter'&&n<2&&e.target.matches('input')){e.preventDefault();e.stopPropagation();p.click()}},true);
+ ver(0)}
 function carrossel(){
  const T=q('#tut'),cr=T&&T.querySelector('.cr.ent');if(!cr||cr.classList.contains('c27'))return;
  const cards=[...cr.querySelectorAll(':scope>section.card')];if(cards.length<2)return;
+ if(!(S.p&&S.p.user))return cadastro(cr,cards);
  cr.classList.add('c27');
  const nm=['Você','Minecraft','Tag','Mais'],top=cr.querySelector('.top');
  const tabs=E('nav','tabs27'),stage=E('div','stage27'),tr=E('div','track27'),dots=E('div','dots27'),pv=E('button','nav27 prev','‹'),nx=E('button','nav27 next','›');

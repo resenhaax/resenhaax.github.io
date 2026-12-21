@@ -1,6 +1,6 @@
 
 /* @@CSS_V26 */
-#app .top .hh,#splash svg{display:none!important}#inf25{display:block!important}#app #sub{display:none!important}
+#app .top .hh,#splash svg{display:none!important}#app #sub{display:none!important}
 #me25{margin-top:auto;display:flex;gap:10px;align-items:center;background:var(--sf2);color:var(--tx);border:0;border-radius:12px;padding:8px;font:600 14px system-ui;text-align:left;flex:none}#me25 img{width:36px;height:36px;border-radius:50%}#me25 small{display:block;padding:0!important;font-weight:400!important;color:var(--mu)}
 #pf25{position:fixed;inset:0;z-index:75;background:#000b;display:grid;place-items:center;padding:8px}
 #pf25 article{width:min(360px,100%);height:min(640px,100%);display:flex;flex-direction:column;background:var(--c);border:2px solid color-mix(in srgb,var(--c),#c33 35%);border-radius:10px;overflow:hidden;color:#eee;font:14px/1.35 system-ui}

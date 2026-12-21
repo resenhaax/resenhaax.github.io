@@ -100,42 +100,7 @@ async function memeApi(path){let err;for(const b of MBASE()){try{const r=await f
 let MA=null;
 function playMeme(url,vol){try{if(MA){MA.pause();MA.src=''}MA=new Audio(url);MA.volume=vol==null?.9:vol;const pr=MA.play();pr&&pr.catch&&pr.catch(()=>toast('Não consegui tocar esse som'));return true}catch(e){return false}}
 const MEMEOFF=()=>LSg('mc_memeoff')=='1',lastMeme={};
-function memePanel(){
- const w=document.createElement('div');
- w.innerHTML=`<div style="display:flex;gap:8px;margin-bottom:10px"><input class="in" id="mq" placeholder="Buscar som (ex: vine boom)" style="flex:1" maxlength="40"><button class="btn pr" id="mgo">Buscar</button></div>
- <div id="ml" style="display:flex;flex-direction:column;gap:6px;min-height:60px"></div>
- <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" id="mmore" hidden>Mais sons</button><button class="btn" id="mrx"></button><button class="btn" id="mapi">API</button></div>
- <div id="mapirow" hidden style="display:none;gap:8px;margin-top:8px"><input class="in" id="mapiu" placeholder="https://sua-api.vercel.app" style="flex:1"><button class="btn pr" id="mapis">Salvar</button></div>`;
- sheet('Memes',w);
- const L=w.querySelector('#ml'),q=w.querySelector('#mq'),more=w.querySelector('#mmore'),rx=w.querySelector('#mrx');
- let page=1,mode='trending',term='',busy=0;
- const rxT=()=>rx.textContent=MEMEOFF()?'Sons da sala: desligados':'Sons da sala: ligados';rxT();
- rx.onclick=()=>{LSs('mc_memeoff',MEMEOFF()?'0':'1');rxT()};
- w.querySelector('#mapi').onclick=()=>{const r=w.querySelector('#mapirow');r.style.display=r.style.display=='none'?'flex':'none';w.querySelector('#mapiu').value=LSg('mc_memeapi')||''};
- w.querySelector('#mapis').onclick=()=>{const v=w.querySelector('#mapiu').value.trim();if(v&&!/^https:\/\/[\w.\-]+(:\d+)?(\/.*)?$/.test(v))return toast('Endereço inválido');try{v?localStorage.setItem('mc_memeapi',v):localStorage.removeItem('mc_memeapi')}catch(e){}toast('API salva');load(1)};
- const row=d=>{const r=document.createElement('div');r.style.cssText='display:flex;gap:6px;align-items:stretch';
-  const b=document.createElement('button');b.className='btn';b.style.cssText='flex:1;justify-content:flex-start;text-align:left;min-width:0;overflow:hidden';b.innerHTML='<span>▶</span> ';const s=document.createElement('span');s.style.cssText='overflow:hidden;text-overflow:ellipsis;white-space:nowrap';s.textContent=String(d.title||'Som').slice(0,70);b.append(s);b.onclick=()=>playMeme(d.mp3);
-  const x=document.createElement('button');x.className='btn';x.title='Tocar para a sala';x.textContent='📢';x.onclick=()=>{
-   if(!RM||!RM.emit)return toast('Sem conexão com a sala');const n=Date.now();if(n-(lastMeme.me||0)<3000)return toast('Espera um pouco');lastMeme.me=n;
-   playMeme(d.mp3);RM.emit('meme',{t:String(d.title||'').slice(0,60),u:d.mp3});toast('Som enviado para a sala')};
-  r.append(b,x);return r};
- async function load(first){if(busy)return;busy=1;if(first){page=1;L.innerHTML='<span class="mu">Carregando…</span>'}more.hidden=true;
-  try{const path=mode=='search'?'/search?q='+encodeURIComponent(term)+'&page='+page:'/trending?q=br&page='+page,j=await memeApi(path);
-   if(first)L.innerHTML='';const items=(j.data||[]).filter(d=>d&&okMp3(d.mp3));
-   if(!items.length&&first)L.innerHTML='<span class="mu">Nenhum som encontrado.</span>';
-   items.forEach(d=>L.append(row(d)));more.hidden=!j.has_next}
-  catch(e){if(first)L.innerHTML='';const m=document.createElement('p');m.className='mu';m.style.cssText='font-size:13px;line-height:1.4';m.textContent='Não consegui falar com a API de memes. Toque em "API" para colocar o endereço da sua (suba a pasta myinstants-api na Vercel) e tente de novo.';L.append(m)}
-  busy=0}
- more.onclick=()=>{page++;load(0)};
- const go=()=>{term=q.value.trim();mode=term?'search':'trending';load(1)};
- w.querySelector('#mgo').onclick=go;q.onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();go()}};
- load(1)}
-window.memePanel=memePanel;
-function memeBtn(){const bar=document.getElementById('bar'),app=document.getElementById('app');if(!bar||!app||app.hidden||document.getElementById('memeb'))return;
- const b=document.createElement('button');b.className='ib';b.id='memeb';b.title='Memes (sons)';
- b.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>';
- b.onclick=memePanel;const emo=document.getElementById('emo');emo?emo.after(b):bar.prepend(b)}
-setInterval(memeBtn,1000);memeBtn();
-Promise.resolve(NET).then(()=>{try{RM&&RM.on&&RM.on('meme',e=>{if(e.isMe||MEMEOFF())return;const d=e.data;if(!d||!okMp3(d.u))return;const n=Date.now();if(n-(lastMeme[e.peer]||0)<3000)return;lastMeme[e.peer]=n;
- const who=(((PEERS||[]).find(p=>p.peer==e.peer)||{}).presence||{}).u;playMeme(d.u,.8);toast((who?'@'+who+' tocou: ':'Som: ')+String(d.t||'meme').slice(0,40))})}catch(e){}});
+window.memeApi=memeApi;
+Promise.resolve(NET).then(()=>{try{RM&&RM.on&&RM.on('meme',e=>{if(e.isMe||MEMEOFF())return;const d=e.data;if(!d||!(okMp3(d.u)||Number.isInteger(d.b)))return;const n=Date.now();if(n-(lastMeme[e.peer]||0)<3000)return;lastMeme[e.peer]=n;
+ const who=(((PEERS||[]).find(p=>p.peer==e.peer)||{}).presence||{}).u;Number.isInteger(d.b)?fxPlay(d.b):playMeme(d.u,.8);toast((who?'@'+who+' tocou: ':'Som: ')+String(d.t||'meme').slice(0,40))})}catch(e){}});
 })();

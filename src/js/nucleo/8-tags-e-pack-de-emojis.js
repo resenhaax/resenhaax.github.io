@@ -59,7 +59,7 @@ p=document.createElement('div');p.id='epn';p.addEventListener('mousedown',e=>{if
 const ins=v=>cedIns(v);
 const tabs=[['<span class="pti">'+PACK[0]+'</span>',()=>PACK.map((v,n)=>[v,':r'+n+':'])],...EGRP.map((e,k)=>[ic(e[0],20),()=>(k?emoSets()[k-1]:(JSON.parse(localStorage.getItem(EK)||'[]').length?JSON.parse(localStorage.getItem(EK)):CFG.ui.emojis)).map(v=>[v,v])])];
 const show=k=>{tb.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',j==k));g.innerHTML='';tabs[k][1]().forEach(([h,v])=>{const b=document.createElement('button');b.innerHTML=h;b.onclick=()=>{ins(v);if(v[0]!=':'){let r=[];try{r=JSON.parse(localStorage.getItem(EK))||[]}catch(e){}localStorage.setItem(EK,JSON.stringify([v,...r.filter(x=>x!=v)].slice(0,32)))}};g.append(b)});g.scrollTop=0};
-tabs.forEach((t,k)=>{const b=document.createElement('button');b.innerHTML=t[0];b.onclick=()=>show(k);tb.append(b)});window.somTab&&somTab(tb,g);p.append(tb,g);A.append(p);show(0);$('#list').scrollTop=1e9}
+tabs.forEach((t,k)=>{const b=document.createElement('button');b.innerHTML=t[0];b.onclick=()=>show(k);tb.append(b)});p.append(tb,g);A.append(p);show(0);window.somTab&&somTab(tb,g);$('#list').scrollTop=1e9}
 /* painel de emojis fica aberto enquanto você digita (só fecha no botão do emoji) */
 /* PC: responder e reagir passando o mouse */
 new MutationObserver(r=>r.forEach(x=>x.addedNodes.forEach(n=>{if(!n.classList||!n.classList.contains('row'))return;const m=S.m.find(y=>y.id==n.dataset.id);if(!m)return;const h=document.createElement('div');h.className='hv';

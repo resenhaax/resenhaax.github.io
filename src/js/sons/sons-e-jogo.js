@@ -5,42 +5,33 @@ const RE=/^🔊 (.{1,80}) (https:\/\/www\.myinstants\.com\/media\/sounds\/[^\s"'
 let au;const play=u=>{au&&au.pause();au=new Audio(u);au.play().catch(()=>{})};
 window.somMsg=x=>{const m=RE.exec(x||'');return m&&`<button class="snd" data-snd="${esc(m[2])}">🔊 ${esc(m[1])}</button>`};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-snd]');b&&play(b.dataset.snd)});
-const get=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout(8000)});if(!r.ok)throw 0;return r};
-async function busca(q,p=1){
- const api=window.SOM_API||localStorage.getItem('somApi');
- if(api&&p==1)try{return await(await get(api.replace(/\/$/,'')+'/search?name='+encodeURIComponent(q))).json()}catch(e){}
- const alvo=encodeURIComponent('https://www.myinstants.com/en/search/?name='+encodeURIComponent(q)+'&page='+p);
- for(const px of ['https://api.allorigins.win/raw?url=','https://corsproxy.io/?url='])try{
-  const d=new DOMParser().parseFromString(await(await get(px+alvo)).text(),'text/html');
-  const l=[...d.querySelectorAll('.instant')].map(i=>{const m=/\('([^']+)'/.exec(i.querySelector('.small-button')?.getAttribute('onclick')||'');return m&&{name:i.querySelector('.instant-link')?.textContent.trim()||'Som',url:'https://www.myinstants.com'+m[1]}}).filter(Boolean);
-  if(l.length)return l}catch(e){}
- throw 0}
-/* catálogo do repositório (sons.json) + o que este aparelho já achou na busca ao vivo */
-const lidos=()=>{try{return JSON.parse(localStorage.getItem('sonsExtra'))||[]}catch(e){return[]}};
-let cat;const catalogo=()=>cat||(cat=get('sons.json').then(r=>r.json()).then(j=>j.s.map(x=>({name:x[0],url:'https://www.myinstants.com'+x[1]}))).catch(()=>{cat=0;return[]}));
+/* sons do app: gerados no aparelho, funcionam sem internet. [nome, onda, notas(Hz), duração] */
+const FX=[['Moeda','square',[988,1319],.09],['Vitória','triangle',[523,659,784,1047],.13],['Derrota','sawtooth',[392,330,262,196],.2],['Buzina','sawtooth',[233,233,233],.22],['Laser','square',[1600,900,500,200],.05],['Susto','square',[200,900,200,900],.08],['Ding','sine',[1568],.5],['Boom','sine',[140,90,55,35],.14]];
+let ac;window.fxPlay=i=>{const f=FX[i];if(!f)return;ac=ac||new AudioContext();ac.resume();f[2].forEach((hz,k)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+k*f[3];o.type=f[1];o.frequency.value=hz;g.gain.setValueAtTime(f[1]=='sine'?.5:.12,t);g.gain.exponentialRampToValueAtTime(.001,t+f[3]);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+f[3])})};
+let envio=0;
+function sala(dados,tocar){if(!RM||!RM.emit)return toast('Sem conexão com a sala');if(Date.now()-envio<3000)return toast('Espera um pouco');envio=Date.now();tocar();RM.emit('meme',dados);toast('Som enviado para a sala')}
+const off=()=>{try{return localStorage.getItem('mc_memeoff')=='1'}catch(e){return false}};
+/* myinstants: API própria/pública e, se falhar, o catálogo do repositório */
+let cat;const catalogo=()=>cat||(cat=fetch('sons.json').then(r=>r.json()).then(j=>j.s.map(x=>({title:x[0],mp3:'https://www.myinstants.com'+x[1]}))).catch(()=>{cat=0;return[]}));
 const limpa=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function painel(g){
- g.classList.add('sons');g.innerHTML='<input type="search" placeholder="Buscar som"><div class="l"></div><small></small>';
- const i=g.firstChild,l=i.nextSibling,st=g.lastChild;let n=0,lista=[],vistos=new Set,pos=0,pag=1,indo=0,fim=0;
- const item=s=>{const d=document.createElement('div'),a=document.createElement('button'),b=document.createElement('button');a.textContent='▶ '+s.name;a.onclick=()=>play(s.url);b.textContent='Enviar';b.onclick=()=>send({type:'text',x:'🔊 '+s.name.slice(0,80)+' '+s.url.replace(/ /g,'%20')});d.append(a,b);l.append(d)};
- const mostra=()=>{lista.slice(pos,pos+40).forEach(item);pos=Math.min(pos+40,lista.length)};
- const junta=r=>r.filter(s=>!vistos.has(s.url)&&vistos.add(s.url));
- async function mais(){
-  if(indo||fim)return;if(pos<lista.length)return mostra();
-  const v=n;indo=1;st.textContent='Buscando mais…';
-  try{let r=[];while(!r.length&&pag<=20){const x=await busca(i.value.trim()||'meme brasileiro',pag++);r=junta(x)}
-   if(v!=n)return;if(!r.length)fim=1;lista.push(...r);mostra();st.textContent=fim?'Não há mais sons.':'';
-   try{localStorage.setItem('sonsExtra',JSON.stringify([...lidos(),...r].slice(-1000)))}catch(e){}
-  }catch(e){if(v==n){fim=1;st.textContent=lista.length?'Não consegui buscar mais agora.':'Nada encontrado agora. Tente de novo em instantes.'}}
-  finally{if(v==n)indo=0}}
- async function filtra(){
-  const v=++n,q=limpa(i.value.trim());indo=fim=pos=0;pag=1;l.textContent='';st.textContent='';
-  const c=await catalogo();if(v!=n)return;vistos=new Set;
-  lista=junta([...c,...lidos()]).filter(s=>limpa(s.name).includes(q));mostra();if(!lista.length)mais()}
- let t;i.oninput=()=>{clearTimeout(t);t=setTimeout(filtra,350)};i.onkeydown=e=>e.stopPropagation();
- g.onscroll=()=>{if(g.classList.contains('sons')&&g.scrollTop+g.clientHeight>g.scrollHeight-40)mais()};
- filtra()}
-window.somTab=(tb,g)=>{const b=document.createElement('button');b.textContent='🔊';b.title='Sons';tb.addEventListener('click',e=>{if(e.target.closest('button')!=b)g.classList.remove('sons')});b.onclick=()=>{tb.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x==b));painel(g)};tb.append(b)};
+ g.classList.add('sons');g.innerHTML='<input type="search" placeholder="Buscar som"><div class="l"></div><small></small><button class="rx"></button>';
+ const i=g.querySelector('input'),l=g.querySelector('.l'),st=g.querySelector('small'),rx=g.querySelector('.rx');let n=0;
+ const rotulo=()=>rx.textContent='Ouvir sons da sala: '+(off()?'não':'sim');rotulo();
+ rx.onclick=()=>{try{localStorage.setItem('mc_memeoff',off()?'0':'1')}catch(e){}rotulo()};
+ const item=(nome,tocar,enviar)=>{const d=document.createElement('div'),a=document.createElement('button'),b=document.createElement('button');a.textContent='▶ '+nome;a.onclick=tocar;b.textContent='📢';b.title='Tocar para a sala';b.onclick=enviar;d.append(a,b);l.append(d)};
+ async function lista(){
+  const v=++n,q=limpa(i.value.trim());l.textContent='';st.textContent='Carregando sons online…';
+  FX.forEach((f,k)=>{if(limpa(f[0]).includes(q))item(f[0],()=>fxPlay(k),()=>sala({t:f[0],b:k},()=>fxPlay(k)))});
+  let r=[];try{r=(await window.memeApi(q?'/search?q='+encodeURIComponent(q):'/trending?q=br')).data}catch(e){}
+  if(!r.length)r=(await catalogo()).filter(s=>limpa(s.title).includes(q));
+  if(v!=n)return;r=r.filter(s=>/^https:\/\/(www\.)?myinstants\.com\/media\/sounds\//.test(s.mp3)).slice(0,60);
+  r.forEach(s=>{const t=String(s.title||'Som').slice(0,60);item(t,()=>play(s.mp3),()=>sala({t,u:s.mp3},()=>play(s.mp3)))});
+  st.textContent=r.length?'':'Sons online indisponíveis agora. Os do app funcionam sempre.'}
+ let t;i.oninput=()=>{clearTimeout(t);t=setTimeout(lista,350)};i.onkeydown=e=>e.stopPropagation();lista()}
+window.somTab=(tb,g)=>{const sw=document.createElement('div'),s=document.createElement('div');sw.className='esw';s.hidden=true;
+ ['😀 Emojis','🔊 Sons'].forEach((n,k)=>{const b=document.createElement('button');b.textContent=n;if(!k)b.className='on';b.onclick=()=>{[...sw.children].forEach((x,j)=>x.classList.toggle('on',j==k));tb.hidden=g.hidden=k==1;s.hidden=k==0;if(k&&!s.firstChild)painel(s)};sw.append(b)});
+ tb.before(sw);g.after(s)};
 /* toca na call o som que alguém acabou de mandar */
 const add0=add;add=m=>{const novo=!S.m.some(x=>x.id==m.id);add0(m);const r=RE.exec(m.x||'');if(novo&&r&&INCALL&&m.u!=S.p.user&&Date.now()-m.t<8000)play(r[2])};
 

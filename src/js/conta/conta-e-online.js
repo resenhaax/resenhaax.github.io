@@ -91,16 +91,5 @@ Promise.resolve(NET).then(()=>{try{if(!RM||RM._g12)return;RM._g12=1;const e0=RM.
 /* ===== 4. BARRA VERDE NA CALL NORMAL (azul fica só para o servidor / proximidade) ===== */
 document.head.insertAdjacentHTML('beforeend','<style>#cbar.g{background:#3ba55d}</style>');
 setInterval(()=>{const b=document.getElementById('cbar');if(b)b.classList.toggle('g',!/proximidade/i.test(b.textContent||''))},400);
-/* ===== 5. MEMES — sons do MyInstants (API myinstants-api) =====
-   Botão de alto-falante na barra de digitar: abre a lista (em alta no Brasil ou busca), toca ao tocar no som e
-   tem o botão 📢 para tocar o mesmo som para todo mundo da sala. Só aceita mp3 do próprio myinstants.com. */
-const MBASE=()=>[LSg('mc_memeapi'),'https://myinstants-api.page.gd','https://myinstants-api.vercel.app'].filter(Boolean);
-const okMp3=u=>typeof u=='string'&&/^https:\/\/(www\.)?myinstants\.com\/media\/sounds\/[\w%.\-()+ ]{1,160}\.mp3$/i.test(u);
-async function memeApi(path){let err;for(const b of MBASE()){try{const r=await fetch(b.replace(/\/+$/,'')+path,{cache:'no-store'});if(!r.ok)throw new Error('http '+r.status);const j=await r.json();if(j&&Array.isArray(j.data))return j}catch(e){err=e}}throw err||new Error('sem API')}
-let MA=null;
-function playMeme(url,vol){try{if(MA){MA.pause();MA.src=''}MA=new Audio(url);MA.volume=vol==null?.9:vol;const pr=MA.play();pr&&pr.catch&&pr.catch(()=>toast('Não consegui tocar esse som'));return true}catch(e){return false}}
-const MEMEOFF=()=>LSg('mc_memeoff')=='1',lastMeme={};
-window.memeApi=memeApi;
-Promise.resolve(NET).then(()=>{try{RM&&RM.on&&RM.on('meme',e=>{if(e.isMe||MEMEOFF())return;const d=e.data;if(!d||!(okMp3(d.u)||Number.isInteger(d.b)))return;const n=Date.now();if(n-(lastMeme[e.peer]||0)<3000)return;lastMeme[e.peer]=n;
- const who=(((PEERS||[]).find(p=>p.peer==e.peer)||{}).presence||{}).u;Number.isInteger(d.b)?fxPlay(d.b):playMeme(d.u,.8);toast((who?'@'+who+' tocou: ':'Som: ')+String(d.t||'meme').slice(0,40))})}catch(e){}});
+
 })();

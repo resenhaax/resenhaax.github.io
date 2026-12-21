@@ -84,6 +84,8 @@ function overlay(){
 }
 let OTA=0;
 async function apply(L){
+ /* Silencia e guarda a call também no caminho Android, antes de iniciar o download nativo. */
+ if(inApp()&&!OTA&&INCALL)sairDaCall();
  /* APK: o app nativo baixa os arquivos novos e avisa (__otaPronta); aí reinicia já trocado. Sem a ponte nova, cai no download do APK */
  if(inApp()&&!OTA){
   try{sessionStorage.setItem('v10t',JSON.stringify({v:L?L.v:0,k:L?L.k:'',t:Date.now()}))}catch(e){}

@@ -43,3 +43,8 @@ body #call #cpop25 .cbtn::after{width:21px;height:21px}
 @keyframes menufade30{from{opacity:0}}
 /* falar não pode reiniciar animação: ao sair o destaque, a entrada rodava de novo e o palco (e a tela compartilhada) piscava */
 body #call .stage25,body #call .stage25.sp,body #call .stage25 .mid img,body #call .stage25.sp .mid img,body #call .main25 #cg .ct .cav,body #call .main25 #cg .ct.sp .cav{animation:none!important}
+
+/* Indicador de fala estável: sem pulsação que faz a call parecer piscar. */
+body #call .stage25.sp,body #call .main25 #cg .ct.sp{animation:none!important;transition:border-color .12s ease,box-shadow .12s ease!important}
+body #call .stage25.sp::before,body #call .main25 #cg .ct.sp::after{animation:none!important;opacity:1!important}
+body #call .stage25.sp .mid img,body #call .main25 #cg .ct.sp .cav{animation:none!important}

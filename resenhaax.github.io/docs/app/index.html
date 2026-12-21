@@ -2986,21 +2986,40 @@ let au;const play=u=>{au&&au.pause();au=new Audio(u);au.play().catch(()=>{})};
 window.somMsg=x=>{const m=RE.exec(x||'');return m&&`<button class="snd" data-snd="${esc(m[2])}">🔊 ${esc(m[1])}</button>`};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-snd]');b&&play(b.dataset.snd)});
 const get=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout(8000)});if(!r.ok)throw 0;return r};
-async function busca(q){
+async function busca(q,p=1){
  const api=window.SOM_API||localStorage.getItem('somApi');
- if(api)try{return await(await get(api.replace(/\/$/,'')+'/search?name='+encodeURIComponent(q))).json()}catch(e){}
- const alvo=encodeURIComponent('https://www.myinstants.com/search/?name='+encodeURIComponent(q));
+ if(api&&p==1)try{return await(await get(api.replace(/\/$/,'')+'/search?name='+encodeURIComponent(q))).json()}catch(e){}
+ const alvo=encodeURIComponent('https://www.myinstants.com/en/search/?name='+encodeURIComponent(q)+'&page='+p);
  for(const px of ['https://api.allorigins.win/raw?url=','https://corsproxy.io/?url='])try{
   const d=new DOMParser().parseFromString(await(await get(px+alvo)).text(),'text/html');
   const l=[...d.querySelectorAll('.instant')].map(i=>{const m=/\('([^']+)'/.exec(i.querySelector('.small-button')?.getAttribute('onclick')||'');return m&&{name:i.querySelector('.instant-link')?.textContent.trim()||'Som',url:'https://www.myinstants.com'+m[1]}}).filter(Boolean);
   if(l.length)return l}catch(e){}
  throw 0}
+/* catálogo do repositório (sons.json) + o que este aparelho já achou na busca ao vivo */
+const lidos=()=>{try{return JSON.parse(localStorage.getItem('sonsExtra'))||[]}catch(e){return[]}};
+let cat;const catalogo=()=>cat||(cat=get('sons.json').then(r=>r.json()).then(j=>j.s.map(x=>({name:x[0],url:'https://www.myinstants.com'+x[1]}))).catch(()=>{cat=0;return[]}));
+const limpa=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function painel(g){
- g.classList.add('sons');g.innerHTML='<input type="search" placeholder="Buscar som e apertar Enter"><div class="l"></div>';
- const i=g.firstChild,l=g.lastChild;let n=0;
- const vai=async()=>{const v=++n;l.textContent='Buscando…';try{const r=await busca(i.value.trim()||'meme');if(v!=n)return;l.textContent=r.length?'':'Nenhum som encontrado.';
-  r.slice(0,40).forEach(s=>{const d=document.createElement('div'),a=document.createElement('button'),b=document.createElement('button');a.textContent='▶ '+s.name;a.onclick=()=>play(s.url);b.textContent='Enviar';b.onclick=()=>send({type:'text',x:'🔊 '+s.name.slice(0,80)+' '+s.url.replace(/ /g,'%20')});d.append(a,b);l.append(d)})}catch(e){l.textContent='A busca falhou. Tente de novo em instantes.'}};
- i.onkeydown=e=>{e.stopPropagation();if(e.key=='Enter'){e.preventDefault();vai()}};vai()}
+ g.classList.add('sons');g.innerHTML='<input type="search" placeholder="Buscar som"><div class="l"></div><small></small>';
+ const i=g.firstChild,l=i.nextSibling,st=g.lastChild;let n=0,lista=[],vistos=new Set,pos=0,pag=1,indo=0,fim=0;
+ const item=s=>{const d=document.createElement('div'),a=document.createElement('button'),b=document.createElement('button');a.textContent='▶ '+s.name;a.onclick=()=>play(s.url);b.textContent='Enviar';b.onclick=()=>send({type:'text',x:'🔊 '+s.name.slice(0,80)+' '+s.url.replace(/ /g,'%20')});d.append(a,b);l.append(d)};
+ const mostra=()=>{lista.slice(pos,pos+40).forEach(item);pos=Math.min(pos+40,lista.length)};
+ const junta=r=>r.filter(s=>!vistos.has(s.url)&&vistos.add(s.url));
+ async function mais(){
+  if(indo||fim)return;if(pos<lista.length)return mostra();
+  const v=n;indo=1;st.textContent='Buscando mais…';
+  try{let r=[];while(!r.length&&pag<=20){const x=await busca(i.value.trim()||'meme brasileiro',pag++);r=junta(x)}
+   if(v!=n)return;if(!r.length)fim=1;lista.push(...r);mostra();st.textContent=fim?'Não há mais sons.':'';
+   try{localStorage.setItem('sonsExtra',JSON.stringify([...lidos(),...r].slice(-1000)))}catch(e){}
+  }catch(e){if(v==n){fim=1;st.textContent=lista.length?'Não consegui buscar mais agora.':'Nada encontrado agora. Tente de novo em instantes.'}}
+  finally{if(v==n)indo=0}}
+ async function filtra(){
+  const v=++n,q=limpa(i.value.trim());indo=fim=pos=0;pag=1;l.textContent='';st.textContent='';
+  const c=await catalogo();if(v!=n)return;vistos=new Set;
+  lista=junta([...c,...lidos()]).filter(s=>limpa(s.name).includes(q));mostra();if(!lista.length)mais()}
+ let t;i.oninput=()=>{clearTimeout(t);t=setTimeout(filtra,350)};i.onkeydown=e=>e.stopPropagation();
+ g.onscroll=()=>{if(g.classList.contains('sons')&&g.scrollTop+g.clientHeight>g.scrollHeight-40)mais()};
+ filtra()}
 window.somTab=(tb,g)=>{const b=document.createElement('button');b.textContent='🔊';b.title='Sons';tb.addEventListener('click',e=>{if(e.target.closest('button')!=b)g.classList.remove('sons')});b.onclick=()=>{tb.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x==b));painel(g)};tb.append(b)};
 /* toca na call o som que alguém acabou de mandar */
 const add0=add;add=m=>{const novo=!S.m.some(x=>x.id==m.id);add0(m);const r=RE.exec(m.x||'');if(novo&&r&&INCALL&&m.u!=S.p.user&&Date.now()-m.t<8000)play(r[2])};

@@ -8,7 +8,7 @@ for(const k of['warn','error']){const o=console[k].bind(console);console[k]=(...
 /* celular/tablet: modo leve (sem eco, sem a cadeia pesada do microfone, sem anéis animados). No PC tudo continua completo. */
 // v5.2.12: UM AudioContext a 48 kHz (a taxa do Opus/WebRTC). Sem isso o Chrome criava na taxa da placa (44,1 kHz / 16 kHz com fone Bluetooth)
 // e reamostrava microfone + cada voz: som arrastado (lento) e com buracos (picotado).
-const novoAC=()=>{try{return new AudioContext({latencyHint:'interactive',sampleRate:48000})}catch(e){return new AudioContext()}};
+const novoAC=()=>{try{return new AudioContext({latencyHint:'balanced',sampleRate:48000})}catch(e){return new AudioContext()}};
 const MOB=(()=>{try{const u=navigator.userAgent||'';return /Android|iPhone|iPad|iPod|Mobile|Silk/i.test(u)||(navigator.maxTouchPoints>1&&/Macintosh/.test(u))||(matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches)}catch(e){return false}})();
 function nsMain(){class NS extends AudioWorkletProcessor{
  constructor(){super();this.on=true;this.lv=1;this.fl=.002;this.g=1;this.op=false;this.h=0;this.f0=0;this.b=new Float32Array(2048);this.cc=new Float32Array(1100);this.bi=0;this.pn=0;this.pk=0;this.s=[0,0,0,0];

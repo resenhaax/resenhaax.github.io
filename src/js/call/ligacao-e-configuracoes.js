@@ -54,7 +54,7 @@ let R=null,ringA=null,falsa=null;
 const emCall=m=>{const s=new Set([m.u]);PEERS.forEach(p=>{if(p.presence&&p.presence.call==m.cm&&p.presence.u)s.add(p.presence.u)});(m.outros||[]).forEach(u=>s.add(u));return[...s].filter(u=>u!=S.p.user)};
 function para(){if(!R)return;clearTimeout(R.t);R=null;ringA&&ringA.pause();ringA=null;q('#ring25')&&q('#ring25').remove();q('#top25')&&q('#top25').remove()}
 function tocar(m){if(R||INCALL||BLK)return;if(m.cm=='p'&&!srvOn())return;R={m,t:setTimeout(()=>{para();toast('Ligação perdida de @'+m.u)},30000)};
- try{if(window.__SND&&__SND.ring_classic){ringA=new Audio(__SND.ring_classic);ringA.loop=true;ringA.play().catch(()=>{})}}catch(e){}
+ try{if(S.p.sons!='0'&&window.__SND&&__SND.ring_classic){ringA=new Audio(__SND.ring_classic);ringA.loop=true;ringA.play().catch(()=>{})}}catch(e){}
  try{navigator.vibrate&&navigator.vibrate([300,200,300])}catch(e){}grande()}
 function liga(w){w.querySelector('[data-no]').onclick=()=>{para();if(falsa&&!INCALL)fimFalsa()};w.querySelector('[data-ok]').onclick=async()=>{const m=R.m;para();await callPick(m.cm)}}
 function grande(){if(!R)return;q('#top25')&&q('#top25').remove();const m=R.m,o=emCall(m);
@@ -63,7 +63,15 @@ function grande(){if(!R)return;q('#top25')&&q('#top25').remove();const m=R.m,o=e
 function pequena(){if(!R)return;q('#ring25')&&q('#ring25').remove();const m=R.m,o=emCall(m);
  const w=el_('div','',`<button class="info" aria-label="Abrir ligação"><img src="${pic(m.u)}"><span><b>@${esc(m.u)} está chamando</b><small>${stackAv(o)} ${o.length} na ligação</small></span></button><button data-no class="no" aria-label="Recusar">${ic('phone',18)}</button><button data-ok class="ok" aria-label="Aceitar">${ic('phone',18)}</button>`);
  w.id='top25';D.body.append(w);liga(w);w.querySelector('.info').onclick=grande}
-const inc0=incoming;incoming=m=>{const novo=m&&m.type=='call'&&m.u!=(S.p&&S.p.user)&&!S.m.some(x=>x.id==m.id)&&Date.now()-m.t<15000;inc0(m);if(novo&&S.m.some(x=>x.id==m.id))tocar(m)};
+const inc0=incoming;incoming=m=>{const novo=m&&m.type=='call'&&m.u!=(S.p&&S.p.user)&&!S.m.some(x=>x.id==m.id)&&Date.now()-m.t<15000;inc0(m);if(novo&&falsa&&S.m.some(x=>x.id==m.id))tocar(m)};
+/* avisa pela PRESENÇA (quem está na call agora): normal = toque e tela de ligação; proximidade = aviso curto */
+const vazia={n:0,p:0},havia={n:0,p:0};
+const avisoSis=(t,x)=>{try{if(S.p.notif=='0'||(!document.hidden&&document.hasFocus()))return;if(window.ResenhaApp&&ResenhaApp.notificar)ResenhaApp.notificar(t,x);else if(window.Notification&&Notification.permission=='granted')new Notification(t,{body:x,tag:'call'})}catch(e){}};
+setInterval(()=>{if(!S.p||BLK||falsa)return;['n','p'].forEach(k=>{const ps=callPeers(k).filter(p=>p.presence.u&&p.presence.u!=S.p.user),agora=Date.now();
+ if(!ps.length){if(havia[k]&&!vazia[k])vazia[k]=agora;if(vazia[k]&&agora-vazia[k]>8000){havia[k]=0;vazia[k]=0}if(R&&R.m.cm==k&&vazia[k]&&agora-vazia[k]>3000)para();return}
+ vazia[k]=0;if(havia[k])return;havia[k]=1;if(INCALL)return;const u=ps[0].presence.u;
+ if(k=='n'){tocar({u,cm:k});avisoSis('@'+u,'Chamando você')}
+ else{window.__play&&__play('roomjoin');toast('@'+u+' abriu a call por proximidade');avisoSis('@'+u,'Call por proximidade aberta')}})},1000);
 
 /* ---------- ligação falsa ---------- */
 const FK=[['richard_wilson','#2f6f5e'],['jenna_ortiz','#7a3350'],['cohan_mc','#7a5a22']];

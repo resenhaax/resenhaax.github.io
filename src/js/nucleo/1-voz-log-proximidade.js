@@ -30,7 +30,7 @@ function nsMain(){class NS extends AudioWorkletProcessor{
   if((this.pn+=n)>=sampleRate/4){this.pn=0;this.port.postMessage({f:this.f0,o:this.op})}return true}}
  registerProcessor('ns',NS)}
 
-const OPUS=s=>{try{const m=/a=rtpmap:(\d+) opus\/48000/i.exec(s);if(!m)return s;const pt=m[1],want={useinbandfec:'1',usedtx:'0',stereo:'0','sprop-stereo':'0',cbr:'0',maxaveragebitrate:'48000',maxplaybackrate:'48000','sprop-maxcapturerate':'48000'};
+const OPUS=s=>{try{const m=/a=rtpmap:(\d+) opus\/48000/i.exec(s);if(!m)return s;const pt=m[1],want={useinbandfec:'1',usedtx:'0',stereo:'0','sprop-stereo':'0',cbr:'0',maxaveragebitrate:'64000',maxplaybackrate:'48000','sprop-maxcapturerate':'48000'};
  return s.replace(new RegExp('a=fmtp:'+pt+' ([^\\r\\n]*)'),(_,p)=>{const o={};p.split(';').forEach(x=>{const [k,v]=x.split('=');if(k)o[k.trim()]=v});Object.assign(o,want);return 'a=fmtp:'+pt+' '+Object.entries(o).map(([k,v])=>v===undefined?k:k+'='+v).join(';')})}catch(e){return s}};
 
 

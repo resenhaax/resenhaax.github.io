@@ -6,8 +6,8 @@
 <title>Resenha</title>
 <meta name="claude:search" content="Resenha: chat em tempo real no estilo Discord para jogadores de Minecraft: canal Geral, presença online, calls de voz normal e por proximidade (MineHost), áudio, imagens e arquivos. Uma tag pixelada por usuário feita a partir dos emojis do aparelho e seletor com todos os emojis. Sem conta e sem senha: abre direto com a criação de perfil (nome, tag e nick do jogo).">
 <meta name="app-version" content="23">
-<meta name="app-key" content="9fdbffd0a062c25c6632d6bd">
-<meta name="app-hash" content="a4ac779118452b86001851562e203a570cd579bf078ff79b9b41da255db3e4d8">
+<meta name="app-key" content="35d120c9fe9666020d227439">
+<meta name="app-hash" content="25899eb7b7c6abf34c02a2a0246b43d8fcc3cd4ccee555eb8dc67c2d08c36598">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <script>
 /* @@VIGIA — se o app não abrir 3 vezes seguidas, limpa só o CACHE do navegador (nunca os dados da conta) e recarrega uma vez */
@@ -363,7 +363,7 @@ function nsMain(){class NS extends AudioWorkletProcessor{
   if((this.pn+=n)>=sampleRate/4){this.pn=0;this.port.postMessage({f:this.f0,o:this.op})}return true}}
  registerProcessor('ns',NS)}
 
-const OPUS=s=>{try{const m=/a=rtpmap:(\d+) opus\/48000/i.exec(s);if(!m)return s;const pt=m[1],want={useinbandfec:'1',usedtx:'0',stereo:'0','sprop-stereo':'0',cbr:'0',maxaveragebitrate:'48000',maxplaybackrate:'48000','sprop-maxcapturerate':'48000'};
+const OPUS=s=>{try{const m=/a=rtpmap:(\d+) opus\/48000/i.exec(s);if(!m)return s;const pt=m[1],want={useinbandfec:'1',usedtx:'0',stereo:'0','sprop-stereo':'0',cbr:'0',maxaveragebitrate:'64000',maxplaybackrate:'48000','sprop-maxcapturerate':'48000'};
  return s.replace(new RegExp('a=fmtp:'+pt+' ([^\\r\\n]*)'),(_,p)=>{const o={};p.split(';').forEach(x=>{const [k,v]=x.split('=');if(k)o[k.trim()]=v});Object.assign(o,want);return 'a=fmtp:'+pt+' '+Object.entries(o).map(([k,v])=>v===undefined?k:k+'='+v).join(';')})}catch(e){return s}};
 
 
@@ -1870,12 +1870,15 @@ function aviso(){return h('div','sys',hasHost()?(to?'Mensagem privada para '+to+
 function redraw(){const l=L();if(!l)return;l.textContent='';const f=document.createDocumentFragment();f.append(aviso());const md=[...S.m].reverse().find(m=>m.type=='file'&&m.mod);if(md)f.append(el(md)); /* o cartão do mod aparece no Geral e no Servidor */
   let prevD='',prev=null;
   log.forEach(m=>{const d=new Date(m.t).toDateString();if(d!=prevD){prevD=d;f.append(sep(m.t))}f.append(linha(m,prev));prev=m});l.append(f);l.scrollTop=1e9}
+const chave=m=>m.id+'|'+m.t;
 function put(a){const l=L(),near=l&&CHN=='mc'&&l.scrollHeight-l.scrollTop-l.clientHeight<140,novos=[];
-  for(const m of a){if(!m||typeof m.u!='string'||typeof m.x!='string'||seen.has(m.id))continue;seen.add(m.id);
+  for(const m of a){if(!m||typeof m.u!='string'||typeof m.x!='string'||seen.has(chave(m)))continue;seen.add(chave(m));
     const o={id:m.id,t:+m.t,u:m.u.slice(0,40),x:m.x.slice(0,300),k:m.k||'c',g:typeof m.g=='string'?m.g.slice(0,20):'',r:!!m.r};
     if(CHN=='mc'&&l){const prev=log[log.length-1];try{if(!prev||new Date(prev.t).toDateString()!=new Date(o.t).toDateString())l.append(sep(o.t));l.append(linha(o,prev))}catch(e){console.warn('chat do jogo',e);try{l.append(h('div','sys',o.u+': '+o.x))}catch(x){}}}
     log.push(o);novos.push(o)}
   while(log.length>200)log.shift();if(!novos.length)return;
+  /* histórico atrasado: reordena por hora */
+  if(log.some((m,i)=>i&&m.t<log[i-1].t)){log.sort((x,y)=>x.t-y.t);if(CHN=='mc')redraw()}
   if(CHN=='mc'){if(l.children.length>320)redraw();else if(near||novos.some(m=>m.r))l.scrollTop=1e9}
   else{un+=novos.filter(m=>m.k=='c'&&!m.r).length;badge()}}
 /* trocar de canal: a lista, o título e a barra continuam os do Geral; só o conteúdo muda */
@@ -1916,15 +1919,18 @@ window.mcSend=go;
 async function say(u,x,t){try{return (await api('/api/say',{u,x,to:t||''})).ok}catch(e){return false}}
 function revisar(){const s=Object.keys(U).map(u=>u+':'+((U[u]||{}).mc||'')+':'+((U[u]||{}).tags||[])[0]).join()+'|'+((S.p&&S.p.mc)||'');if(s==ident)return;ident=s;if(CHN=='mc')redraw()}
 function data(d){if(!d||!Array.isArray(d.l))return;put(d.l.slice(-80));if(Array.isArray(d.on)){online=d.on.filter(n=>typeof n=='string').slice(0,100);const s=online.join();if(s!=sig){sig=s;render()}}}
+let pediu=0,hostId='',resp=0;document.addEventListener('visibilitychange',()=>{if(!document.hidden)pediu=0});
 let busy=0,last='',sse=0,sseT=0,esA=null,sseNext=0,sseFail=0;
 function abrirSSE(){if(esA||!window.EventSource||Date.now()<sseNext||LNA.blocked()||LNA.wait()>0)return;try{const es=esA=new EventSource('http://127.0.0.1:'+q.get('prox')+'/api/stream?k='+encodeURIComponent(q.get('k')));
 es.onopen=()=>{sse=1;sseT=Date.now();sseFail=0};es.onerror=()=>{sse=0;try{es.close()}catch(x){}if(esA===es)esA=null;sseFail++;sseNext=Date.now()+Math.min(30000,1000*2**Math.min(sseFail,5))};es.addEventListener('ping',()=>{sseT=Date.now()});
-es.addEventListener('chat',e=>{sseT=Date.now();sse=1;try{const j=JSON.parse(e.data),novo=(j.l||[]).filter(m=>!seen.has(m.id)),on=j.on||[],n=(PEERS||[]).length;data(j);
+es.addEventListener('chat',e=>{sseT=Date.now();sse=1;try{const j=JSON.parse(e.data),novo=(j.l||[]).filter(m=>!seen.has(chave(m))),on=j.on||[],n=(PEERS||[]).map(p=>p.peer).sort().join();data(j);
 if(RM){if(n!=peers){peers=n;RM.emit('mc',{l:log.slice(-40),on})}else if(novo.length||on.join()!=last)RM.emit('mc',{l:novo,on})}last=on.join()}catch(x){}})}catch(x){esA=null}}
 setInterval(async()=>{if(busy||typeof S=='undefined'||!S.p||!montar())return;if(CHN=='mc'&&!srvOn()){canal('g');toast('Servidor desligado: voltei para o Geral')}revisar();render();
 if(RM&&!hooked){hooked=1;RM.on('mc',e=>{if(!host&&!e.isMe&&(PEERS||[]).some(p=>p.peer==e.peer&&p.presence&&p.presence.srvh))data(e.data)});
+RM.on('mcreq',e=>{if(host&&!e.isMe&&localStorage.getItem('rs_chatjogo')!='0'&&Date.now()-resp>2000){resp=Date.now();RM.emit('mc',{l:log.slice(-40),on:online})}});
 RM.on('say',e=>{if(!host||e.isMe||!e.data||typeof e.data.x!='string')return;const p=(PEERS||[]).find(p=>p.peer==e.peer);if(p&&p.presence&&p.presence.u)say(p.presence.u,e.data.x.slice(0,200),String(e.data.to||'').slice(0,40))})}
-if(!host||localStorage.getItem('rs_chatjogo')=='0')return;abrirSSE();if(sse&&Date.now()-sseT<25000)return;busy=1;try{const j=await api('/api/chat',{});if(j.l){const novo=j.l.filter(m=>!seen.has(m.id)),on=j.on||[],n=(PEERS||[]).length;data(j);
+if(!host){const hp=(PEERS||[]).find(p=>p.presence&&p.presence.srvh),id=hp?hp.peer:'';if(!id)pediu=0;else if(RM&&(id!==hostId||(!log.length&&Date.now()-pediu>6000)||!pediu)){pediu=Date.now();RM.emit('mcreq',{})}hostId=id}
+if(!host||localStorage.getItem('rs_chatjogo')=='0')return;abrirSSE();if(sse&&Date.now()-sseT<25000)return;busy=1;try{const j=await api('/api/chat',{});if(j.l){const novo=j.l.filter(m=>!seen.has(chave(m))),on=j.on||[],n=(PEERS||[]).map(p=>p.peer).sort().join();data(j);
 if(RM){if(n!=peers){peers=n;RM.emit('mc',{l:j.l,on})}else if(novo.length||on.join()!=last)RM.emit('mc',{l:novo,on})}last=on.join()}}catch(e){}busy=0},host?400:1500)})();
 </script>
 <script type="text/plain" class="app">/* @@JS_PAREAR — o MineHost encontra ESTA guia já aberta: mostra um aviso sobre a tela e, ao aceitar, conecta na hora (sem abrir outra guia) */

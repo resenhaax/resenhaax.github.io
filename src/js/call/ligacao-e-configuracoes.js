@@ -19,9 +19,8 @@ function perguntar(){
  if(LS_('rs_fora')==null)setJogo('rs_fora',false)}
 
 /* ---------- configurações (sidebar + painel) ---------- */
-const TABS=[['Geral',[['conta','Conta','user'],['chat','Mensagens','hash']]],['aparencia','Aparência','sun'],['call','Chamadas','phone'],['mc','Minecraft','cube'],['dados','Dados e app','plug']];
-let aba='aparencia',aberto=1;
-const mini=k=>`<svg viewBox="0 0 200 122" aria-hidden="true">${(k=='s'?['l','d']:[k]).map((t,i)=>{const d=t=='d';return `<g ${k=='s'&&i?'clip-path="url(#half25)"':''}><rect width="200" height="122" fill="${d?'#000':'#f1f1f2'}"/><rect x="18" y="18" width="190" height="115" rx="9" fill="${d?'#1c1c1e':'#fff'}"/><circle cx="29" cy="28" r="3.5" fill="#ff5f57"/><circle cx="39" cy="28" r="3.5" fill="#febc2e"/><circle cx="49" cy="28" r="3.5" fill="#28c840"/>${[[26,42,30],[26,54,19],[26,66,24]].map(r=>`<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="6" rx="2" fill="${d?'#2e2e31':'#e9e9eb'}"/>`).join('')}<rect x="66" y="42" width="84" height="36" rx="4" fill="${d?'#2e2e31':'#e9e9eb'}"/><rect x="154" y="42" width="50" height="36" rx="4" fill="${d?'#2e2e31':'#e9e9eb'}"/><rect x="66" y="81" width="106" height="36" rx="4" fill="${d?'#2e2e31':'#e9e9eb'}"/></g>`}).join('')}<clipPath id="half25"><rect x="100" width="100" height="122"/></clipPath></svg>`;
+const TABS=[['Geral',[['conta','Conta','user'],['chat','Mensagens','hash']]],['call','Chamadas','phone'],['mc','Minecraft','cube'],['dados','Dados e app','plug']];
+let aba='conta',aberto=1;
 const mq=matchMedia('(prefers-color-scheme:dark)');
 const aplicaTema=()=>{if(S.p){S.p.theme=S.p.tm=='system'?(mq.matches?'dark':'light'):S.p.theme;theme(S.p.theme)}};
 mq.addEventListener&&mq.addEventListener('change',()=>{if(S.p&&S.p.tm=='system'){aplicaTema();save()}});
@@ -29,16 +28,16 @@ function sec(box,t,d){box.append(el_('h3','',t));if(d)box.append(el_('p','d25',d
 function linha(box,t,d,on,fn){const b=el_('button','ln25',`<span><b>${t}</b><small>${d}</small></span>${on==null?'<i>›</i>':`<span class="sw${on?' on':''}" role="switch" aria-checked="${!!on}"></span>`}`);b.onclick=()=>fn();box.append(b)}
 function pagina(box){
  const re=()=>render(),fecha=()=>q('#cfg25').remove(),mais=id=>()=>{fecha();moreAct({id})};
- if(aba=='aparencia'){sec(box,'Tema','Escolha o tema do aplicativo.');const g=el_('div','temas');const at=S.p.tm=='system'?'system':S.p.theme;
-  [['system','s','Padrão do sistema'],['light','l','Claro'],['dark','d','Escuro']].forEach(([v,k,n])=>{const b=el_('button',at==v?'on':'',`<span>${mini(k)}</span><b>${n}</b>`);b.setAttribute('aria-pressed',at==v);b.onclick=()=>{S.p.tm=v=='system'?v:'';if(v!='system')S.p.theme=v;aplicaTema();save();re()};g.append(b)});box.append(g);
-  sec(box,'Envio');linha(box,'Botão de enviar acima','Fica acima da caixa de texto',S.p.btn=='acima',()=>{S.p.btn=S.p.btn=='acima'?'lado':'acima';ui();save();re()})}
- if(aba=='conta'){sec(box,'Seu perfil','@'+esc(S.p.user));linha(box,'Editar perfil','Foto, nome, tag e jogo',null,mais('profile'));linha(box,'Membros','Quem faz parte',null,mais('members'));linha(box,'Regras','Regras do servidor',null,mais('rules'))}
+ if(S.p.btn=='acima'){S.p.btn='lado';ui();save()}
+ if(aba=='conta'){sec(box,'Sua conta','@'+esc(S.p.user));const C=window.Conta;
+  if(C&&C.on){if(C.ses){linha(box,'Alterar senha','Trocar a senha de acesso',null,mais('senha'));linha(box,'Sair da conta','Neste aparelho',null,mais('sair'))}else linha(box,'Criar conta ou entrar','Use o mesmo perfil no PC e no celular',null,mais('conta'))}
+  linha(box,'Apagar conta','Remove @, nome e dados para sempre',null,()=>confirma(box,'Apagar a conta para sempre? Não dá para desfazer.',()=>window.apagarConta&&apagarConta()))}
  if(aba=='chat'){sec(box,'Mensagens');linha(box,'Filtro inteligente','Esconde xingamentos e bullying neste aparelho',S.p.filtro!='0',()=>{S.p.filtro=S.p.filtro=='0'?'1':'0';draw();save();re()})}
  if(aba=='call'){sec(box,'Chamadas');linha(box,'Sons do app','Mensagens e chamadas',S.p.sons!='0',()=>{S.p.sons=S.p.sons=='0'?'1':'0';save();re()});}
  if(aba=='mc'){sec(box,'Jogo');linha(box,'Conectar o chat do jogo','Mostra o canal Servidor',LS_('rs_chatjogo')!='0',()=>{setJogo('rs_chatjogo',LS_('rs_chatjogo')=='0');re()});linha(box,'Jogadores de fora falam com os de dentro','Vale na call por proximidade',LS_('rs_fora')=='1',()=>{setJogo('rs_fora',LS_('rs_fora')!='1');re()});
   if(window.ResenhaApp&&window.mcBtnSet)linha(box,'Botão do Minecraft','Atalho flutuante e botão na notificação',window.mcBtnOn(),()=>{mcBtnSet(!mcBtnOn());re()})}
  if(aba=='dados'){sec(box,'Aplicativo');linha(box,'Atualizar agora','Busca e reinicia já novo',null,()=>{fecha();window.V10&&V10.update(true)});
-  sec(box,'Dados');linha(box,'Limpar mensagens','Só neste aparelho',null,()=>confirma(box,'Apagar as mensagens deste aparelho?',mais('clear')));linha(box,'Trocar de nome','Entrar de novo com outro nome',null,()=>confirma(box,'Apagar o perfil e entrar com outro nome?',mais('redo')));linha(box,'Apagar conta','Remove @, nome e dados para sempre',null,()=>confirma(box,'Apagar a conta para sempre? Não dá para desfazer.',()=>window.apagarConta&&apagarConta()))}}
+  sec(box,'Dados');linha(box,'Limpar mensagens','Só neste aparelho',null,()=>confirma(box,'Apagar as mensagens deste aparelho?',mais('clear')))}}
 function confirma(box,t,fn){q('.cf25')&&q('.cf25').remove();const c=el_('div','cf25',`<span>${t}</span><button class="b25">Cancelar</button><button class="b25 no">Confirmar</button>`);const [a,b]=c.querySelectorAll('button');a.onclick=()=>c.remove();b.onclick=fn;box.append(c);c.scrollIntoView({block:'nearest'})}
 function render(){const r=q('#cfg25');if(!r)return;const todas=TABS.flatMap(t=>t[0]=='Geral'?t[1]:[t]),nome=(todas.find(t=>t[0]==aba)||todas[0])[1];
  const top=r.querySelector('.pn')?r.querySelector('.pn').scrollTop:0;

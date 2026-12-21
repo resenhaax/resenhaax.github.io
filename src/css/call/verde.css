@@ -48,3 +48,30 @@ body #call .stage25,body #call .stage25.sp,body #call .stage25 .mid img,body #ca
 body #call .stage25.sp,body #call .main25 #cg .ct.sp{animation:none!important;transition:border-color .12s ease,box-shadow .12s ease!important}
 body #call .stage25.sp::before,body #call .main25 #cg .ct.sp::after{animation:none!important;opacity:1!important}
 body #call .stage25.sp .mid img,body #call .main25 #cg .ct.sp .cav{animation:none!important}
+
+#bv{position:fixed;inset:0;z-index:999;background:#1e1e1e;color:#f4f4f4;overflow:auto}
+.bv-p{display:flex;flex-direction:column;box-sizing:border-box;min-height:100%;max-width:440px;margin:auto;padding:max(16px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));gap:16px}
+.bv-top{display:flex;align-items:center;gap:12px}.bv-v{width:40px;height:40px;font-size:24px}
+.bv-bar{flex:1;height:6px;border-radius:3px;background:#333;overflow:hidden}.bv-bar i{display:block;height:100%;background:#1f6bff}
+.bv-c{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;text-align:center;animation:bvin .3s ease}
+.bv-c h2{margin:0;font-size:26px}
+.bv-i,.bv-card{box-sizing:border-box;width:100%;padding:15px;border-radius:14px;background:#252525;border:1px solid #3a3a3a;color:#f4f4f4;font:inherit}
+.bv-i:focus{outline:2px solid #1f6bff}.bv-card{color:#aaa}
+.bv-go{padding:16px;border:0;border-radius:14px;background:#1f6bff;color:#fff;font:700 16px/1 inherit;font-family:inherit;position:sticky;bottom:16px}
+.bv-go:disabled{opacity:.6}
+.bv-v,.bv-ops button{background:#333;color:#f4f4f4;border:1px solid #1f6bff99;border-radius:12px}
+.bv-ops{display:flex;gap:10px}.bv-ops button{flex:1;padding:13px}.bv-ops .on{background:#1f6bff}
+.bv-l{background:none;border:0;color:#7aa7ff;padding:8px}.bv-e{margin:0;min-height:1.3em;color:#ff7b7b}
+.bv-foto{align-self:center;width:128px;height:128px;border-radius:50%;background:#333;border:2px solid #1f6bff;display:grid;place-items:center;font-size:40px;overflow:hidden}.bv-foto img{width:100%;height:100%;object-fit:cover}
+.bv-big{font-size:64px}.bv-spin{animation:bvp 1.2s infinite alternate}
+.bv-gift span{display:block;font-size:80px;animation:bvg .8s ease}.bv-gift b{display:inline-block;padding:6px 18px;border-radius:20px;background:#1f6bff;animation:bvg .6s .5s both}
+@keyframes bvin{from{opacity:0;transform:translateX(30px)}}@keyframes bvp{to{opacity:.3}}
+@keyframes bvg{0%{transform:scale(0) rotate(-20deg)}70%{transform:scale(1.25) rotate(8deg)}}
+@media(prefers-reduced-motion:reduce){#bv *{animation:none!important}}
+/* chat com as cores da chamada */
+html:root,html:root[data-theme]{--bg:#1e1e1e;--sf:#252525;--sf2:#333;--bd:#3a3a3a}
+body,body #app{background:#1e1e1e}
+body #app .head,body #bar,body #side,body #sheet,body .menu{background:#252525}
+body .bub{background:#2b2b2b;border:1px solid #3a3a3a;border-radius:16px}
+body #app .head button,body #bar button{background:#333;color:#f4f4f4;border:1px solid #1f6bff99;border-radius:14px}
+body #ced{background:#333;border:1px solid #1f6bff99;border-radius:14px}

@@ -44,7 +44,7 @@ function tela(){if(document.getElementById('login'))return;let criar=0;const d=d
  $d('#lx').onclick=()=>{LS.setItem('mc_skip','1');d.remove()};
  $d('form').onsubmit=async e=>{e.preventDefault();const u=$d('#lu').value.trim().toLowerCase(),p=$d('#ls').value;
   if(!/^[a-z0-9_]{3,20}$/.test(u))return msg('Usuário: 3 a 20 letras, números ou _');if(p.length<6)return msg('A senha precisa de 6 caracteres ou mais');if(criar&&p!==$d('#ls2').value)return msg('As senhas não são iguais');msg('Aguarde…');
-  try{ses=await(NUVEM?nuvem:local)(u,p,criar);LS.setItem('mc_s',JSON.stringify(ses));LS.removeItem('mc_skip');d.remove();sync();toast(criar?'Conta criada':'Você entrou')}
+  try{ses=await(NUVEM?nuvem:local)(u,p,criar);LS.setItem('mc_s',JSON.stringify(ses));LS.removeItem('mc_skip');if(!criar){msg('Carregando sua conta…');await sync()}d.remove();if(criar)sync();toast(criar?'Conta criada':'Você entrou')}
   catch(x){const m=x.message;msg(/EXISTS/.test(m)?'Esse usuário já existe. Toque em Já tenho conta':/INVALID|NOT_FOUND/.test(m)?'Usuário ou senha incorretos':/NOT_ALLOWED/.test(m)?'Ative o login por e-mail/senha no Firebase':/TOO_MANY/.test(m)?'Muitas tentativas. Espere um pouco':'Não consegui conectar')}}}
 /* alterar a senha (a senha em si nunca é guardada: só um hash; por isso dá para trocar, mas não para "ver" a antiga) */
 function telaSenha(){if(document.getElementById('pwd'))return;const d=document.createElement('div');d.id='pwd';d.style.cssText='position:fixed;inset:0;z-index:10001;background:var(--bg);color:var(--tx);display:flex;align-items:center;justify-content:center;padding:20px';
@@ -56,13 +56,18 @@ function telaSenha(){if(document.getElementById('pwd'))return;const d=document.c
   if(b.length<6)return msg('A nova senha precisa de 6 caracteres ou mais');if(b!==$d('#p2').value)return msg('As senhas novas não são iguais');if(a===b)return msg('A nova senha é igual à atual');msg('Aguarde…');
   try{
    if(NUVEM){const url=op=>`https://identitytoolkit.googleapis.com/v1/accounts:${op}?key=${C.apiKey}`;
-    const j=await api(url('signInWithPassword'),post({email:ses.u+'@resenha.app',password:a,returnSecureToken:true}));
+    const j=await api(url('signInWithPassword'),post({email:ses.em||ses.u+'@resenha.app',password:a,returnSecureToken:true}));
     const k=await api(url('update'),post({idToken:j.idToken,password:b,returnSecureToken:true}));
     ses={...ses,r:k.refreshToken||ses.r};tok=k.idToken||'';exp=Date.now()+3e6;LS.setItem('mc_s',JSON.stringify(ses))}
    else{await local(ses.u,a,0);LS.removeItem('mc_conta');await local(ses.u,b,1)}
    d.remove();toast('Senha alterada')}
   catch(x){const m=x.message;msg(/INVALID|WRONG|PASSWORD|CREDENTIAL/.test(m)&&!/WEAK/.test(m)?'Senha atual incorreta':/WEAK/.test(m)?'Senha fraca demais':/TOO_MANY/.test(m)?'Muitas tentativas. Espere um pouco':'Não consegui alterar agora')}}}
-const menu=Object.values(CFG).find(v=>v&&Array.isArray(v.more));if(menu)menu.more.push({id:'conta',icon:'user',label:'Criar conta / entrar'},{id:'senha',icon:'gear',label:'Alterar senha'},{id:'sair',icon:'redo',label:'Sair da conta'});
-ses?sync():(LS.getItem('mc_skip')||tela());
+const U_=op=>`https://identitytoolkit.googleapis.com/v1/accounts:${op}?key=${C.apiKey}`;
+window.Conta={on:NUVEM,get ses(){return ses},
+ async entrar(x,p,criar){const em=x.includes('@')?x:x+'@resenha.app',j=await api(U_(criar?'signUp':'signInWithPassword'),post({email:em,password:p,returnSecureToken:true}));
+  tok=j.idToken;exp=Date.now()+3e6;ses={id:j.localId,r:j.refreshToken,u:em.split('@')[0],em};LS.removeItem('mc_t');LS.removeItem('mc_h');LS.removeItem('mc_skip');LS.setItem('mc_s',JSON.stringify(ses));if(!criar)await sync()},
+ async enviar(){await api(U_('sendOobCode'),post({requestType:'VERIFY_EMAIL',idToken:await token()}))},
+ async verificado(){const j=await api(U_('lookup'),post({idToken:await token()}));const ok=!!(j.users&&j.users[0].emailVerified);if(ok)exp=0;return ok}};
+if(ses)sync();else setTimeout(()=>{if(S.p&&!LS.getItem('mc_skip')&&!document.getElementById('bv'))tela()},2500);
 setInterval(()=>{if(!document.hidden)sync()},20000);document.addEventListener('visibilitychange',()=>sync());
 })();

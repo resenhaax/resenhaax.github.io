@@ -1,0 +1,15 @@
+/* mesmas cores da página de call no app inteiro */
+html:root,html:root[data-theme]{--bg:#1c1c1c;--sf:#252525;--sf2:#2d2d2d;--tx:#f4f4f5;--mu:#9a9aa5;--bd:#2a2a31;--ac:#1f6bff;--act:#fff;color-scheme:dark}
+html:root body,html:root #app{background:linear-gradient(180deg,#242424,#1a1a1a);color:var(--tx)}
+
+
+
+
+
+
+
+
+
+
+
+@keyframes bvin{from{opacity:0;transform:translateX(30px)}}@keyframes bvpop{from{opacity:0;transform:scale(.3) rotate(-15deg)}70%{transform:scale(1.15)}}

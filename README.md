@@ -24,7 +24,7 @@ node tools/montar.js && node tools/check-js.js && node stamp.js check
 | `src/pagina.html` | molde: a estrutura e a ordem em que tudo entra | sim |
 | `docs/app/index.html` | **o app de verdade**, montado de `src/` | não (gerado) |
 | `docs/index.html` | redireciona o endereço raiz do site para `/app/` | raramente |
-| `docs/404.html` | redireciona páginas inexistentes para o app | raramente |
+| `docs/404.html` | manda qualquer link errado para `/app/` | raramente |
 | `desktop/dist/index.html` | casca mínima exigida pelo Tauri (o app de Windows abre o site) | não |
 
 ## Mapa de `src/`
@@ -59,7 +59,7 @@ node tools/achar.js -l           lista todos os arquivos com uma descrição
 
 - `app/`, `build.gradle`, `settings.gradle`: o APK Android
 - `desktop/`: o app de Windows (Tauri)
-- `branding/`: ícones e logos de Resenha, Ecoa e MineHost
+- `branding/`: ícones e logos de Resenha e MineHost
 - `pc/`: servidor local e protocolo do MineHost
 - `firebase/firestore.rules`: regras do banco (precisam ser publicadas no console do Firebase)
 - `tools/`: montar, achar, conferir sintaxe, catálogo de sons e testes (`tools/test/`)

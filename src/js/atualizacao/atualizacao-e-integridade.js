@@ -69,7 +69,7 @@ async function latest(){
    if(!r.ok)throw 0;const rd=r.body.getReader(),d=new TextDecoder();let t='';
    while(t.length<4096){const x=await rd.read();if(x.done)break;t+=d.decode(x.value,{stream:true})}
    rd.cancel().catch(()=>{});
-   return{v:+((/name="app-version" content="(\d+)"/.exec(t)||[])[1]||0),k:(/name="app-key" content="([\w-]*)"/.exec(t)||[])[1]||''};
+   return{m:+((/name="app-min" content="(\d+)"/.exec(t)||[])[1]||0),v:+((/name="app-version" content="(\d+)"/.exec(t)||[])[1]||0),k:(/name="app-key" content="([\w-]*)"/.exec(t)||[])[1]||''};
   }finally{clearTimeout(to)}
 }
 const isNew=L=>L&&(L.v>VER||(L.v==VER&&L.k&&KEY&&L.k!==KEY));
@@ -89,6 +89,16 @@ function pagina(L,fn){
  const o=D.createElement('div');o.id='v10up';o.setAttribute('role','dialog');o.style.padding='24px';let lg='';try{lg=logo(64)}catch(e){}
  o.innerHTML=lg+'<b>Tem versão nova do Resenha</b><small>'+(L&&L.v>VER?'Versão '+VER+' → '+L.v:'Melhorias prontas para instalar')+'</small><small>1. Toque em Atualizar agora<br>2. Espere alguns segundos<br>3. O app abre sozinho, com sua conta salva</small><button class="btn pr">Atualizar agora</button><button class="btn">Depois</button>';
  D.body.append(o);const b=o.querySelectorAll('button');b[0].onclick=()=>{o.remove();fn()};b[1].onclick=()=>{depois=Date.now()+6e5;o.remove()};
+}
+/* ATUALIZAÇÃO OBRIGATÓRIA: quando app-min (no index) é maior que a versão desta cópia, não há botão "Depois".
+   Tela cheia, contagem de 6 s e atualiza sozinho (sai da call e volta depois). Para exigir uma versão no futuro, suba o app-min em src/pagina.html. */
+let FORCED=0;
+function forcada(L,auto){
+ const velho=q('#v10up');if(velho&&velho.dataset.f)return;if(velho)velho.remove();
+ const o=D.createElement('div');o.id='v10up';o.dataset.f='1';o.setAttribute('role','dialog');o.style.padding='24px';o.style.zIndex='2147483200';let lg='';try{lg=logo(64)}catch(e){}
+ o.innerHTML=lg+'<b>Atualização obrigatória</b><small>Esta versão traz o novo sistema de conta e senha. Atualize para continuar usando o Resenha.</small><small>Versão '+VER+' → '+(L&&L.v||'nova')+'</small><button class="btn pr">Atualizar agora</button><small id="v10c"></small>';
+ D.body.append(o);const go=()=>{o.remove();apply(L)};o.querySelector('button').onclick=go;
+ if(auto){let n=6;const c=o.querySelector('#v10c'),iv=setInterval(()=>{if(!o.isConnected)return clearInterval(iv);c.textContent='Atualizando sozinho em '+n+' s';if(--n<0){clearInterval(iv);go()}},1000)}
 }
 async function apply(L){
  /* Silencia e guarda a call também no caminho Android, antes de iniciar o download nativo. */
@@ -130,6 +140,7 @@ async function check(auto,manual){
    let tried=null;try{tried=JSON.parse(sessionStorage.getItem('v10t')||'null')}catch(e){}
    const loop=tried&&tried.v==L.v&&tried.k==L.k&&Date.now()-tried.t<90000; /* já tentou há pouco: não entra em loop se o cache da hospedagem atrasar */
    if(manual)await apply(L);
+   else if(L.m>VER){FORCED=1;forcada(L,!loop)}
    else if(!loop)pagina(L,()=>apply(L));
   }else if(manual){T('Você já está na versão mais recente (v'+VER+').');try{if(inApp()&&window.ResenhaApp.verificarAtualizacao)window.ResenhaApp.verificarAtualizacao()}catch(e){}}
  }catch(e){if(manual)T('Não consegui verificar agora. Tente de novo.')}
@@ -138,7 +149,7 @@ async function check(auto,manual){
 function update(manual){return check(1,!!manual)}
 V10.update=update;V10.check=check;
 /* o app Android chama isto quando os arquivos novos já estão no aparelho */
-window.__otaPronta=V10.otaPronta=()=>{OTA=1;pagina(null,()=>apply(null))};
+window.__otaPronta=V10.otaPronta=()=>{OTA=1;if(FORCED)return apply(null);pagina(null,()=>apply(null))};
 setTimeout(()=>check(1),2000);setTimeout(measure,2500);
 setInterval(()=>{if(!D.hidden)check(1)},60000);
 D.addEventListener('visibilitychange',()=>{if(!D.hidden)check(1)});addEventListener('online',()=>check(1));

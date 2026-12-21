@@ -8,9 +8,9 @@ service cloud.firestore {
     function meu() { return resource.data.uid == request.auth.uid; }
     function novoMeu() { return request.resource.data.uid == request.auth.uid; }
     function arroba(h) { return h.matches('^[a-z0-9_.]{2,20}$'); }
-    // versão mínima do app (v18). Cliente antigo não manda "v", então não consegue gravar.
-    // Para exigir uma versão mais nova no futuro, troque o 18.
-    function versaoOk() { return request.resource.data.get('v', 0) is int && request.resource.data.get('v', 0) >= 18; }
+    // versão mínima do app (v26 = conta com senha). Cliente antigo manda "v" menor, então não consegue gravar.
+    // Para exigir uma versão mais nova no futuro, troque o 26 (e o app-min em src/pagina.html).
+    function versaoOk() { return request.resource.data.get('v', 0) is int && request.resource.data.get('v', 0) >= 26; }
     function perfilOk() { return request.resource.data.keys().hasOnly(['uid','av','mc','ed','tags','v'])
       && request.resource.data.get('av','') is string && request.resource.data.get('av','').size() < 60000
       && request.resource.data.get('mc','') is string && request.resource.data.get('mc','').size() <= 40

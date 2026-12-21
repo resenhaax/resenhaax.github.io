@@ -26,7 +26,8 @@ function linha(m,prev){
   d.onpointerdown=d.onpointermove=d.onpointerup=d.onpointercancel=d.oncontextmenu=null;d.removeAttribute('data-id');d.querySelectorAll('.hv,.dots,.rx').forEach(x=>x.remove());
   return d}
 function aviso(){return h('div','sys',hasHost()?(to?'Mensagem privada para '+to+'. Só ele vê.':'Chat do servidor: o que você escreve aqui aparece no jogo.'):'O dono do servidor não está conectado. Quando ele abrir o Resenha, o chat do jogo aparece aqui.')}
-function redraw(){const l=L();if(!l)return;l.textContent='';const f=document.createDocumentFragment();f.append(aviso());let prevD='',prev=null;
+function redraw(){const l=L();if(!l)return;l.textContent='';const f=document.createDocumentFragment();f.append(aviso());const md=[...S.m].reverse().find(m=>m.type=='file'&&m.mod);if(md)f.append(el(md)); /* o cartão do mod aparece no Geral e no Servidor */
+  let prevD='',prev=null;
   log.forEach(m=>{const d=new Date(m.t).toDateString();if(d!=prevD){prevD=d;f.append(sep(m.t))}f.append(linha(m,prev));prev=m});l.append(f);l.scrollTop=1e9}
 function put(a){const l=L(),near=l&&CHN=='mc'&&l.scrollHeight-l.scrollTop-l.clientHeight<140,novos=[];
   for(const m of a){if(!m||typeof m.u!='string'||typeof m.x!='string'||seen.has(m.id))continue;seen.add(m.id);

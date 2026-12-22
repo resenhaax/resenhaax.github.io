@@ -7,8 +7,8 @@
 <meta name="claude:search" content="Resenha: chat em tempo real no estilo Discord para jogadores de Minecraft: canal Geral, presença online, calls de voz normal e por proximidade (MineHost), áudio, imagens e arquivos. Uma tag pixelada por usuário feita a partir dos emojis do aparelho e seletor com todos os emojis. Login opcional com usuário e senha para sincronizar entre aparelhos.">
 <meta name="app-version" content="26">
 <meta name="app-min" content="26">
-<meta name="app-key" content="8dc6a7123ca22b719429763a">
-<meta name="app-hash" content="537d61022f9dc7a300c62a56f4b9cc571dd0e0a47bf734b123c2cbe9e1cef404">
+<meta name="app-key" content="716e95365623cca6abdf4333">
+<meta name="app-hash" content="493167805a1c71cf51c75c46866cedbf009b60c7d47cbedfa598445c693f9880">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <script>
 /* @@VIGIA — se o app não abrir 3 vezes seguidas, limpa só o CACHE do navegador (nunca os dados da conta) e recarrega uma vez */
@@ -2147,7 +2147,7 @@ por();
 window.baixarResenha=()=>{document.getElementById('pgbx')?.remove();const w=document.createElement('div');w.id='pgbx';
  const m=document.getElementById('pcs'),pc=innerWidth>=900&&m;w.style.left=(pc?m.getBoundingClientRect().right:0)+'px';
  const card=(t,d,href)=>`<a href="${href}" rel="noopener"><b>${t}</b><small>${d}</small><i>Baixar</i></a>`;
- w.innerHTML=`<header>Baixar o Resenha<button class="btn">Voltar</button></header><div class="pg"><p>O Resenha é o chat da galera do Minecraft: canal Geral, calls e avisos de quando o servidor liga. Escolha o seu aparelho.</p>${card('Android','Arquivo APK. A call continua com a tela apagada. Se o celular pedir, permita instalar desta fonte.',apk)}${card('Windows','Instalador. O app fica na bandeja do PC.',exe)}${card('Windows sem instalação','Use se o instalador não abrir.',portatil)}<div><b>iPhone e iPad</b><small>No Safari, toque em Compartilhar e em “Adicionar à Tela de Início”.</small></div></div>`;
+ w.innerHTML=`<header>Baixar o Resenha<button class="btn">Voltar</button></header><div class="pgl"><p>O Resenha é o chat da galera do Minecraft: canal Geral, calls e avisos de quando o servidor liga. Escolha o seu aparelho.</p>${card('Android','Arquivo APK. A call continua com a tela apagada. Se o celular pedir, permita instalar desta fonte.',apk)}${card('Windows','Instalador. O app fica na bandeja do PC.',exe)}${card('Windows sem instalação','Use se o instalador não abrir.',portatil)}<div><b>iPhone e iPad</b><small>No Safari, toque em Compartilhar e em “Adicionar à Tela de Início”.</small></div></div>`;
  w.querySelector('button').onclick=()=>w.remove();document.body.append(w)};
 addEventListener('click',e=>{if(e.target.closest('#pcs [data-a]:not([data-a=baixar])'))document.getElementById('pgbx')?.remove()},true);
 })();
@@ -3605,9 +3605,9 @@ body.sem-px .pxonly{display:none!important}
 #pgbx{position:fixed;top:0;right:0;bottom:0;z-index:30;display:flex;flex-direction:column;background:#1a1a1a;color:var(--tx)}
 #pgbx header{display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:linear-gradient(180deg,#222224,#1a1a1a);font-weight:700}
 #pgbx header button{margin-left:auto}
-#pgbx .pg{overflow:auto;padding:16px;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));align-content:start}
+#pgbx .pgl{overflow:auto;padding:16px;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));align-content:start}
 #pgbx p{grid-column:1/-1;margin:0;color:var(--mu);line-height:1.5}
-#pgbx a,#pgbx .pg>div{display:flex;flex-direction:column;gap:6px;padding:16px;border:1px solid #333336;border-radius:14px;background:#222224;color:inherit;text-decoration:none}
+#pgbx a,#pgbx .pgl>div{display:flex;flex-direction:column;gap:6px;padding:16px;border:1px solid #333336;border-radius:14px;background:#222224;color:inherit;text-decoration:none}
 #pgbx a i{margin-top:auto;font-style:normal;font-weight:700;color:#5b93ff}
 #pgbx small{color:var(--mu);line-height:1.4}
 /* topo do #Geral e barra de call em degradê */

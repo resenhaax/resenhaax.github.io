@@ -45,10 +45,17 @@ function medeSinal(pc,q,s){let perda=s.ol||0;
  const rtt=s.rtt||0;pc._nivel=perda>.08||rtt>.4?1:perda>.03||rtt>.2?2:3;pc._ms=s.rtt!=null?Math.round(rtt*1000):null;
  /* entra no modo leve após 2 medições ruins e só sai após 5 boas, para não ficar alternando */
  if((s.ol||0)>.06||rtt>.4){q.boa=0;if((q.ruim=(q.ruim||0)+1)>=2)pc._fraca=1}else{q.ruim=0;if((q.boa=(q.boa||0)+1)>=5)pc._fraca=0}}
+const SINAL_COR=['#9aa0aa','#ff5c5c','#ffb020','#3ddc84'];
+document.head.insertAdjacentHTML('beforeend',`<style>.sinal{position:absolute;left:10px;top:10px;z-index:3;display:flex;align-items:center;gap:6px;height:22px;padding:0 9px 0 8px;border-radius:99px;background:#0b0d12b8;border:1px solid #ffffff1f;color:#fff;font:600 11px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}
+.sinal i{display:flex;align-items:flex-end;gap:2px;height:11px}.sinal i b{display:block;width:3px;border-radius:2px;background:#ffffff38}.sinal i b:nth-child(1){height:5px}.sinal i b:nth-child(2){height:8px}.sinal i b:nth-child(3){height:11px}
+.sinal[data-n="1"] b:nth-child(1),.sinal[data-n="2"] b:nth-child(-n+2),.sinal[data-n="3"] b{background:var(--c)}</style>`);
 function pintaSinal(){if(!INCALL)return;document.querySelectorAll('#cg .ct[data-k]').forEach(t=>{const pc=PC[t.dataset.k];let e=t.querySelector('.sinal');if(!pc){e&&e.remove();return}
- if(!e){e=document.createElement('small');e.className='sinal';e.style.cssText='position:absolute;left:8px;top:8px;z-index:3;padding:2px 7px;border-radius:8px;background:#000a;font-size:11px;font-weight:700;pointer-events:none';t.append(e)}
- const on=pc.connectionState=='connected',n=on?pc._nivel||0:0,txt=!on?'conectando…':!n?'medindo…':['','▂ fraca','▂▄ média','▂▄▆ boa'][n]+(pc._ms!=null?' · '+pc._ms+' ms':'');
- if(e.textContent!==txt){e.textContent=txt;e.style.color=['#ddd','#ff6b6b','#f0b232','#4ade80'][n]}})}
+ if(!e){e=document.createElement('small');e.className='sinal';e.setAttribute('role','img');e.innerHTML='<i><b></b><b></b><b></b></i><span></span>';t.append(e)}
+ const on=pc.connectionState=='connected',n=on?pc._nivel||0:0,nome=!on?'conectando…':['medindo…','fraca','média','boa'][n],ms=on&&n&&pc._ms!=null?pc._ms+' ms':'';
+ /* com sinal bom bastam as barras e o tempo; a palavra só aparece quando há algo a avisar */
+ const txt=ms&&(n==3||t.clientWidth<170)?ms:nome+(ms?' · '+ms:''),sp=e.lastChild; /* cartão pequeno: só o tempo, para não cobrir a distância */
+ if(e.dataset.n!=n){e.dataset.n=n;e.style.setProperty('--c',SINAL_COR[n])}
+ if(sp.textContent!==txt)sp.textContent=txt;e.setAttribute('aria-label','Conexão '+nome+(ms?', '+ms:''))})}
 setInterval(pintaSinal,1000);
 /* trocou de Wi-Fi para dados móveis (ou a internet voltou): procura a rota nova na hora, sem esperar a ligação cair */
 let trocaT=0;const trocouRede=()=>{clearTimeout(trocaT);trocaT=setTimeout(()=>{if(INCALL)Object.values(PC).forEach(pc=>{try{pc.restartIce()}catch(e){}})},800)};

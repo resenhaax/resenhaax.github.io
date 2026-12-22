@@ -60,7 +60,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
-        web = new WebView(this);
+        web = new WebViewCall(this);
         web.setBackgroundColor(0xFF1A1A1A);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         setContentView(web);
@@ -398,6 +398,20 @@ public class MainActivity extends Activity {
         return "application/octet-stream";
     }
 
+    /** Em call, a página não é avisada de que a tela apagou: assim o áudio e os timers não são freados. */
+    private static final class WebViewCall extends WebView {
+        boolean emCall;
+
+        WebViewCall(android.content.Context c) {
+            super(c);
+        }
+
+        @Override
+        protected void onWindowVisibilityChanged(int v) {
+            super.onWindowVisibilityChanged(emCall ? View.VISIBLE : v);
+        }
+    }
+
     private final class Chrome extends WebChromeClient {
         @Override
         public void onPermissionRequest(final PermissionRequest r) {
@@ -551,6 +565,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void emCall(boolean on) {
             KeepAliveService.definirCall(on);
+            runOnUiThread(() -> { if (web instanceof WebViewCall) ((WebViewCall) web).emCall = on; });
         }
 
         @JavascriptInterface

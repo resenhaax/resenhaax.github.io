@@ -215,18 +215,25 @@ function tune(){
  try{
   if(typeof PC=='undefined')return;
   const mobile=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent),eco=!!window.ECO;
+  /* cada amigo recebe uma cópia separada (P2P): o limite de vídeo é um TOTAL dividido entre eles, senão o envio entope e a voz corta junto */
+  const n=Math.max(1,Object.values(PC).filter(pc=>pc.connectionState=='connected').length);
   Object.values(PC).forEach(pc=>{try{pc.getSenders().forEach(se=>{
    const tr=se.track;if(!tr)return;
-   const p=se.getParameters(),video=tr.kind=='video';
-   if(!video){ /* voz: teto baixo só na economia; fora dela volta ao padrão */
-    const e=p.encodings&&p.encodings[0];if(!e||(se._voz&&e.maxBitrate==(eco?24000:undefined)))return;se._voz=1;e.priority=e.networkPriority='high';
-    if(eco)e.maxBitrate=24000;else delete e.maxBitrate;se.setParameters(p).catch(()=>{});return}
+   const p=se.getParameters(),video=tr.kind=='video',fraca=!!pc._fraca;
+   if(!video){ /* voz: prioridade máxima; teto menor na economia ou com a rede ruim */
+    const e=p.encodings&&p.encodings[0],teto=eco||fraca?24000:undefined;if(!e||(se._voz&&e.maxBitrate==teto))return;se._voz=1;e.priority=e.networkPriority='high';
+    if(teto)e.maxBitrate=teto;else delete e.maxBitrate;se.setParameters(p).catch(()=>{});return}
    if(!XS.some(s=>s.getTracks().includes(tr)))return;
-   try{tr.contentHint='detail'}catch(e){}
+   const cam=!!(VID.cam&&VID.cam.getTracks().includes(tr)); /* câmera: movimento fluido; tela: texto nítido */
+   try{tr.contentHint=cam?'motion':'detail'}catch(e){}
    if(!p.encodings||!p.encodings.length)p.encodings=[{}];
-   const e=p.encodings[0],taxa=eco?6e5:mobile?3e6:6e6,pref=eco?'balanced':'maintain-resolution';
-   if(e.maxBitrate==taxa&&p.degradationPreference==pref)return;
-   e.maxBitrate=taxa;e.maxFramerate=eco?15:30;e.scaleResolutionDownBy=eco?2:1;p.degradationPreference=pref;
+   const e=p.encodings[0];
+   const total=cam?(mobile?2e6:4e6):(mobile?4e6:1e7),max=cam?15e5:(mobile?3e6:6e6);
+   let taxa=Math.round(Math.max(cam?25e4:6e5,Math.min(max,total/n)));
+   if(eco)taxa=Math.min(taxa,6e5);else if(fraca)taxa=Math.min(taxa,cam?35e4:9e5);
+   const pref=eco||fraca?'balanced':cam?'maintain-framerate':'maintain-resolution',escala=eco?2:fraca?1.5:1;
+   if(e.maxBitrate==taxa&&p.degradationPreference==pref&&e.scaleResolutionDownBy==escala)return;
+   e.maxBitrate=taxa;e.maxFramerate=eco?15:30;e.scaleResolutionDownBy=escala;p.degradationPreference=pref;
    se.setParameters(p).catch(()=>{});
   })}catch(e){}});
  }catch(e){}

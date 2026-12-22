@@ -7,8 +7,8 @@
 <meta name="claude:search" content="Resenha: chat em tempo real no estilo Discord para jogadores de Minecraft: canal Geral, presença online, calls de voz normal e por proximidade (MineHost), áudio, imagens e arquivos. Uma tag pixelada por usuário feita a partir dos emojis do aparelho e seletor com todos os emojis. Login opcional com usuário e senha para sincronizar entre aparelhos.">
 <meta name="app-version" content="27">
 <meta name="app-min" content="26">
-<meta name="app-key" content="8b7702fae8ec232acfda214a">
-<meta name="app-hash" content="16d2726347f64459ae96b3db49a91db2c6c3491715269389c98a0b1432ba909f">
+<meta name="app-key" content="8de79ee9690930d3c265cc5e">
+<meta name="app-hash" content="d908ee663fb91890e43a6d8592fd1931028992664f1699dacb957add6c057d8e">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <script>
 /* @@VIGIA — se o app não abrir 3 vezes seguidas, limpa só o CACHE do navegador (nunca os dados da conta) e recarrega uma vez */
@@ -554,6 +554,12 @@ function proxSaida(ac) {
   if (!el) { el = document.createElement('audio'); el.id = 'pxout'; el.autoplay = true; el.setAttribute('playsinline', ''); document.body.append(el); }
   el.srcObject = dst.stream;
   el.play().catch(() => {});
+  // celular: tela ligada = saída direta (sem picote); tela apagada = pelo <audio>, que o sistema continua tocando
+  if (MOB) { let peloAudio = false; const rota = () => {
+      const quer = document.hidden; if (quer === peloAudio) return;
+      const trocar = () => { if (quer !== document.hidden || quer === peloAudio) return; lim.disconnect(); lim.connect(quer ? dst : ac.destination); peloAudio = quer };
+      if (quer) el.play().then(trocar, () => {}); else trocar(); // se o <audio> for recusado, continua na saída direta
+    }; document.addEventListener('visibilitychange', rota); rota() }
   setTimeout(() => { try { if (typeof INCALL != 'undefined' && INCALL && (el.paused || ac.state != 'running')) toast('Toque na tela para ativar o som'); } catch (e) {} }, 2500);
   if ('mediaSession' in navigator) try { navigator.mediaSession.metadata = new MediaMetadata({ title: 'Call por proximidade', artist: 'Resenha' }); navigator.mediaSession.playbackState = 'playing'; } catch (e) {}
   proxKeep(ac);
@@ -888,7 +894,7 @@ async function rec(){if(window.CHN=='mc')return;const b=$('#side');if(R){R.stop(
 const c=[];R=new MediaRecorder(s,{audioBitsPerSecond:16000});R.ondataavailable=e=>c.push(e.data);R.onstop=()=>{const no=R&&R._no;s.getTracks().forEach(t=>t.stop());const bl=new Blob(c,{type:R.mimeType});R=null;b.classList.remove('rec');ui();if(no)return;const r=new FileReader();r.onload=()=>send({type:'audio',src:r.result});r.readAsDataURL(bl)};R.start();b.classList.add('rec');b.innerHTML=ic('stop',22)}
 
 /* @@JS_CALL */
-const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}],iceCandidatePoolSize:2},COL=['#3b4a6b','#5b3b6b','#2f6b4f','#6b4a2f','#6b2f3f','#2f5f6b'];
+const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}],iceCandidatePoolSize:2,bundlePolicy:'max-bundle'},COL=['#3b4a6b','#5b3b6b','#2f6b4f','#6b4a2f','#6b2f3f','#2f5f6b'];
 try{const x=JSON.parse(localStorage.getItem('rs_ice')||'null');if(x&&Array.isArray(x.iceServers)&&x.iceServers.length)ICE.iceServers=x.iceServers.concat(ICE.iceServers)}catch(e){}/* TURN próprio: localStorage.rs_ice = '{"iceServers":[{"urls":"turn:...","username":"...","credential":"..."}]}' */
 let CM='n',PN='',PX=null,MIC=null,VR={},INCALL=0,LS=null,PC={},VS={},LV={},XS=[],VID={},MUTED=0,AC=null,CI,SPI,WD;
 const hcol=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return COL[h%COL.length]};
@@ -919,9 +925,25 @@ function cura(k,pc,why){const n=Date.now(),u=pres(k).u||'amigo';if(pc._cura&&n-p
  if(!pc._ri||n-pc._ri>45000){pc._ri=n;rlog('voz com '+u+': '+why+'; renegociando a rota',0);try{pc.restartIce()}catch(e){}return}
  recria(k,why)}
 async function qStats(pc){const r={};try{const st=await pc.getStats(),rep={};let pid=null;st.forEach(s=>{rep[s.id]=s;if(s.type=='transport'&&s.selectedCandidatePairId)pid=s.selectedCandidatePairId;
- if(s.type=='inbound-rtp'&&(s.kind||s.mediaType)=='audio'){r.pk=s.packetsReceived;r.jd=s.jitterBufferDelay;r.je=s.jitterBufferEmittedCount}});
+ if(s.type=='inbound-rtp'&&(s.kind||s.mediaType)=='audio'){r.pk=s.packetsReceived;r.pl=s.packetsLost;r.jd=s.jitterBufferDelay;r.je=s.jitterBufferEmittedCount}});
+ st.forEach(s=>{if(s.type=='remote-inbound-rtp'&&(s.kind||s.mediaType)=='audio')r.ol=s.fractionLost});
  let cp=pid&&rep[pid];if(!cp)st.forEach(s=>{if(s.type=='candidate-pair'&&(s.selected||(s.nominated&&s.state=='succeeded')))cp=cp||s});
  if(cp){r.rtt=cp.currentRoundTripTime;const a=rep[cp.localCandidateId],b=rep[cp.remoteCandidateId];r.tl=a&&a.candidateType;r.tr=b&&b.candidateType}}catch(e){}return r}
+/* qualidade da ligação (como as barrinhas do Discord): perda nos dois sentidos + ida e volta. _nivel aparece no cartão; _fraca faz o envio ficar mais leve */
+function medeSinal(pc,q,s){let perda=s.ol||0;
+ if(s.pk!=null&&s.pl!=null){if(q.lp!=null){const rec=s.pk-q.lr,per=Math.max(0,s.pl-q.lp);if(rec+per>20)perda=Math.max(perda,per/(rec+per))}q.lr=s.pk;q.lp=s.pl}
+ const rtt=s.rtt||0;pc._nivel=perda>.08||rtt>.4?1:perda>.03||rtt>.2?2:3;pc._ms=s.rtt!=null?Math.round(rtt*1000):null;
+ /* entra no modo leve após 2 medições ruins e só sai após 5 boas, para não ficar alternando */
+ if((s.ol||0)>.06||rtt>.4){q.boa=0;if((q.ruim=(q.ruim||0)+1)>=2)pc._fraca=1}else{q.ruim=0;if((q.boa=(q.boa||0)+1)>=5)pc._fraca=0}}
+function pintaSinal(){if(!INCALL)return;document.querySelectorAll('#cg .ct[data-k]').forEach(t=>{const pc=PC[t.dataset.k];let e=t.querySelector('.sinal');if(!pc){e&&e.remove();return}
+ if(!e){e=document.createElement('small');e.className='sinal';e.style.cssText='position:absolute;left:8px;top:8px;z-index:3;padding:2px 7px;border-radius:8px;background:#000a;font-size:11px;font-weight:700;pointer-events:none';t.append(e)}
+ const on=pc.connectionState=='connected',n=on?pc._nivel||0:0,txt=!on?'conectando…':!n?'medindo…':['','▂ fraca','▂▄ média','▂▄▆ boa'][n]+(pc._ms!=null?' · '+pc._ms+' ms':'');
+ if(e.textContent!==txt){e.textContent=txt;e.style.color=['#ddd','#ff6b6b','#f0b232','#4ade80'][n]}})}
+setInterval(pintaSinal,1000);
+/* trocou de Wi-Fi para dados móveis (ou a internet voltou): procura a rota nova na hora, sem esperar a ligação cair */
+let trocaT=0;const trocouRede=()=>{clearTimeout(trocaT);trocaT=setTimeout(()=>{if(INCALL)Object.values(PC).forEach(pc=>{try{pc.restartIce()}catch(e){}})},800)};
+addEventListener('online',trocouRede);
+{const c=navigator.connection;if(c&&c.addEventListener){let tipo=c.type;c.addEventListener('change',()=>{if(c.type!==tipo){tipo=c.type;trocouRede()}})}}
 async function vigia(k,pc){const n=Date.now(),cs=pc.connectionState,u=pres(k).u||'amigo';
  if(cs!=pc._cs){pc._cs=cs;pc._cst=n}const dt=n-(pc._cst||n);
  if((cs=='new'||cs=='connecting')&&dt>15000)return recria(k,'não conectou em 15 s');
@@ -930,6 +952,7 @@ async function vigia(k,pc){const n=Date.now(),cs=pc.connectionState,u=pres(k).u|
  try{const s=await qStats(pc);if(pc!==PC[k])return;const q=pc._qs||(pc._qs={bad:0,dead:0,log:0});
   if(s.je!=null&&q.je!=null&&s.je>q.je)q.ms=(s.jd-q.jd)/(s.je-q.je)*1000;if(s.je!=null){q.jd=s.jd;q.je=s.je}
   if(n-q.log>30000&&s.tl){q.log=n;rlog('voz com '+u+': rota '+s.tl+'/'+s.tr+(s.rtt!=null?', ida e volta '+Math.round(s.rtt*1000)+' ms':'')+(q.ms!=null?', buffer '+Math.round(q.ms)+' ms':''),0)}
+  medeSinal(pc,q,s);
   const lento=(q.ms>700)||(s.rtt>.8);q.bad=lento?q.bad+1:0;
   let esp=CM!='p';if(!esp&&PX){const i=pxInfo(pres(k).pn||'');esp=!!(i&&i.v>.05)}/* só espera pacotes de quem está ao alcance (o outro lado corta o microfone de quem está longe) */
   q.dead=(esp&&q.pk!=null&&s.pk!=null&&s.pk<=q.pk)?q.dead+1:0;if(s.pk!=null)q.pk=s.pk;
@@ -2535,18 +2558,25 @@ function tune(){
  try{
   if(typeof PC=='undefined')return;
   const mobile=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent),eco=!!window.ECO;
+  /* cada amigo recebe uma cópia separada (P2P): o limite de vídeo é um TOTAL dividido entre eles, senão o envio entope e a voz corta junto */
+  const n=Math.max(1,Object.values(PC).filter(pc=>pc.connectionState=='connected').length);
   Object.values(PC).forEach(pc=>{try{pc.getSenders().forEach(se=>{
    const tr=se.track;if(!tr)return;
-   const p=se.getParameters(),video=tr.kind=='video';
-   if(!video){ /* voz: teto baixo só na economia; fora dela volta ao padrão */
-    const e=p.encodings&&p.encodings[0];if(!e||(se._voz&&e.maxBitrate==(eco?24000:undefined)))return;se._voz=1;e.priority=e.networkPriority='high';
-    if(eco)e.maxBitrate=24000;else delete e.maxBitrate;se.setParameters(p).catch(()=>{});return}
+   const p=se.getParameters(),video=tr.kind=='video',fraca=!!pc._fraca;
+   if(!video){ /* voz: prioridade máxima; teto menor na economia ou com a rede ruim */
+    const e=p.encodings&&p.encodings[0],teto=eco||fraca?24000:undefined;if(!e||(se._voz&&e.maxBitrate==teto))return;se._voz=1;e.priority=e.networkPriority='high';
+    if(teto)e.maxBitrate=teto;else delete e.maxBitrate;se.setParameters(p).catch(()=>{});return}
    if(!XS.some(s=>s.getTracks().includes(tr)))return;
-   try{tr.contentHint='detail'}catch(e){}
+   const cam=!!(VID.cam&&VID.cam.getTracks().includes(tr)); /* câmera: movimento fluido; tela: texto nítido */
+   try{tr.contentHint=cam?'motion':'detail'}catch(e){}
    if(!p.encodings||!p.encodings.length)p.encodings=[{}];
-   const e=p.encodings[0],taxa=eco?6e5:mobile?3e6:6e6,pref=eco?'balanced':'maintain-resolution';
-   if(e.maxBitrate==taxa&&p.degradationPreference==pref)return;
-   e.maxBitrate=taxa;e.maxFramerate=eco?15:30;e.scaleResolutionDownBy=eco?2:1;p.degradationPreference=pref;
+   const e=p.encodings[0];
+   const total=cam?(mobile?2e6:4e6):(mobile?4e6:1e7),max=cam?15e5:(mobile?3e6:6e6);
+   let taxa=Math.round(Math.max(cam?25e4:6e5,Math.min(max,total/n)));
+   if(eco)taxa=Math.min(taxa,6e5);else if(fraca)taxa=Math.min(taxa,cam?35e4:9e5);
+   const pref=eco||fraca?'balanced':cam?'maintain-framerate':'maintain-resolution',escala=eco?2:fraca?1.5:1;
+   if(e.maxBitrate==taxa&&p.degradationPreference==pref&&e.scaleResolutionDownBy==escala)return;
+   e.maxBitrate=taxa;e.maxFramerate=eco?15:30;e.scaleResolutionDownBy=escala;p.degradationPreference=pref;
    se.setParameters(p).catch(()=>{});
   })}catch(e){}});
  }catch(e){}

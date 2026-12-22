@@ -28,6 +28,7 @@ public class KeepAliveService extends Service {
 
     private PowerManager.WakeLock cpu;
     private WifiManager.WifiLock wifi;
+    private WifiManager.WifiLock wifiTela; // o modo de baixa latência só vale com a tela ligada
     private boolean emCall;
 
     /** Chamado pela ponte JS (qualquer thread). */
@@ -98,9 +99,13 @@ public class KeepAliveService extends Service {
                 WifiManager wm = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
                 wifi = wm.createWifiLock(WifiManager.WIFI_MODE_FULL_LOW_LATENCY, "resenha:call");
                 wifi.acquire();
+                wifiTela = wm.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "resenha:tela");
+                wifiTela.acquire();
             } catch (Exception ignored) {}
         } else {
             try { if (wifi != null && wifi.isHeld()) wifi.release(); } catch (Exception ignored) {}
+            try { if (wifiTela != null && wifiTela.isHeld()) wifiTela.release(); } catch (Exception ignored) {}
+            wifiTela = null;
             wifi = null; // a CPU continua presa: o chat segue recebendo com a tela apagada
         }
         try {
@@ -123,8 +128,10 @@ public class KeepAliveService extends Service {
     private synchronized void soltar() {
         try { if (cpu != null && cpu.isHeld()) cpu.release(); } catch (Exception ignored) {}
         try { if (wifi != null && wifi.isHeld()) wifi.release(); } catch (Exception ignored) {}
+        try { if (wifiTela != null && wifiTela.isHeld()) wifiTela.release(); } catch (Exception ignored) {}
         cpu = null;
         wifi = null;
+        wifiTela = null;
     }
 
     private void criarCanal() {

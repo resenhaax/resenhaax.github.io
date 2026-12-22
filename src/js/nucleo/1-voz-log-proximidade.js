@@ -197,6 +197,12 @@ function proxSaida(ac) {
   if (!el) { el = document.createElement('audio'); el.id = 'pxout'; el.autoplay = true; el.setAttribute('playsinline', ''); document.body.append(el); }
   el.srcObject = dst.stream;
   el.play().catch(() => {});
+  // celular: tela ligada = saída direta (sem picote); tela apagada = pelo <audio>, que o sistema continua tocando
+  if (MOB) { let peloAudio = false; const rota = () => {
+      const quer = document.hidden; if (quer === peloAudio) return;
+      const trocar = () => { if (quer !== document.hidden || quer === peloAudio) return; lim.disconnect(); lim.connect(quer ? dst : ac.destination); peloAudio = quer };
+      if (quer) el.play().then(trocar, () => {}); else trocar(); // se o <audio> for recusado, continua na saída direta
+    }; document.addEventListener('visibilitychange', rota); rota() }
   setTimeout(() => { try { if (typeof INCALL != 'undefined' && INCALL && (el.paused || ac.state != 'running')) toast('Toque na tela para ativar o som'); } catch (e) {} }, 2500);
   if ('mediaSession' in navigator) try { navigator.mediaSession.metadata = new MediaMetadata({ title: 'Call por proximidade', artist: 'Resenha' }); navigator.mediaSession.playbackState = 'playing'; } catch (e) {}
   proxKeep(ac);

@@ -4,7 +4,7 @@ async function rec(){if(window.CHN=='mc')return;const b=$('#side');if(R){R.stop(
 const c=[];R=new MediaRecorder(s,{audioBitsPerSecond:16000});R.ondataavailable=e=>c.push(e.data);R.onstop=()=>{const no=R&&R._no;s.getTracks().forEach(t=>t.stop());const bl=new Blob(c,{type:R.mimeType});R=null;b.classList.remove('rec');ui();if(no)return;const r=new FileReader();r.onload=()=>send({type:'audio',src:r.result});r.readAsDataURL(bl)};R.start();b.classList.add('rec');b.innerHTML=ic('stop',22)}
 
 /* @@JS_CALL */
-const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}],iceCandidatePoolSize:2},COL=['#3b4a6b','#5b3b6b','#2f6b4f','#6b4a2f','#6b2f3f','#2f5f6b'];
+const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}],iceCandidatePoolSize:2,bundlePolicy:'max-bundle'},COL=['#3b4a6b','#5b3b6b','#2f6b4f','#6b4a2f','#6b2f3f','#2f5f6b'];
 try{const x=JSON.parse(localStorage.getItem('rs_ice')||'null');if(x&&Array.isArray(x.iceServers)&&x.iceServers.length)ICE.iceServers=x.iceServers.concat(ICE.iceServers)}catch(e){}/* TURN próprio: localStorage.rs_ice = '{"iceServers":[{"urls":"turn:...","username":"...","credential":"..."}]}' */
 let CM='n',PN='',PX=null,MIC=null,VR={},INCALL=0,LS=null,PC={},VS={},LV={},XS=[],VID={},MUTED=0,AC=null,CI,SPI,WD;
 const hcol=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return COL[h%COL.length]};
@@ -35,9 +35,25 @@ function cura(k,pc,why){const n=Date.now(),u=pres(k).u||'amigo';if(pc._cura&&n-p
  if(!pc._ri||n-pc._ri>45000){pc._ri=n;rlog('voz com '+u+': '+why+'; renegociando a rota',0);try{pc.restartIce()}catch(e){}return}
  recria(k,why)}
 async function qStats(pc){const r={};try{const st=await pc.getStats(),rep={};let pid=null;st.forEach(s=>{rep[s.id]=s;if(s.type=='transport'&&s.selectedCandidatePairId)pid=s.selectedCandidatePairId;
- if(s.type=='inbound-rtp'&&(s.kind||s.mediaType)=='audio'){r.pk=s.packetsReceived;r.jd=s.jitterBufferDelay;r.je=s.jitterBufferEmittedCount}});
+ if(s.type=='inbound-rtp'&&(s.kind||s.mediaType)=='audio'){r.pk=s.packetsReceived;r.pl=s.packetsLost;r.jd=s.jitterBufferDelay;r.je=s.jitterBufferEmittedCount}});
+ st.forEach(s=>{if(s.type=='remote-inbound-rtp'&&(s.kind||s.mediaType)=='audio')r.ol=s.fractionLost});
  let cp=pid&&rep[pid];if(!cp)st.forEach(s=>{if(s.type=='candidate-pair'&&(s.selected||(s.nominated&&s.state=='succeeded')))cp=cp||s});
  if(cp){r.rtt=cp.currentRoundTripTime;const a=rep[cp.localCandidateId],b=rep[cp.remoteCandidateId];r.tl=a&&a.candidateType;r.tr=b&&b.candidateType}}catch(e){}return r}
+/* qualidade da ligação (como as barrinhas do Discord): perda nos dois sentidos + ida e volta. _nivel aparece no cartão; _fraca faz o envio ficar mais leve */
+function medeSinal(pc,q,s){let perda=s.ol||0;
+ if(s.pk!=null&&s.pl!=null){if(q.lp!=null){const rec=s.pk-q.lr,per=Math.max(0,s.pl-q.lp);if(rec+per>20)perda=Math.max(perda,per/(rec+per))}q.lr=s.pk;q.lp=s.pl}
+ const rtt=s.rtt||0;pc._nivel=perda>.08||rtt>.4?1:perda>.03||rtt>.2?2:3;pc._ms=s.rtt!=null?Math.round(rtt*1000):null;
+ /* entra no modo leve após 2 medições ruins e só sai após 5 boas, para não ficar alternando */
+ if((s.ol||0)>.06||rtt>.4){q.boa=0;if((q.ruim=(q.ruim||0)+1)>=2)pc._fraca=1}else{q.ruim=0;if((q.boa=(q.boa||0)+1)>=5)pc._fraca=0}}
+function pintaSinal(){if(!INCALL)return;document.querySelectorAll('#cg .ct[data-k]').forEach(t=>{const pc=PC[t.dataset.k];let e=t.querySelector('.sinal');if(!pc){e&&e.remove();return}
+ if(!e){e=document.createElement('small');e.className='sinal';e.style.cssText='position:absolute;left:8px;top:8px;z-index:3;padding:2px 7px;border-radius:8px;background:#000a;font-size:11px;font-weight:700;pointer-events:none';t.append(e)}
+ const on=pc.connectionState=='connected',n=on?pc._nivel||0:0,txt=!on?'conectando…':!n?'medindo…':['','▂ fraca','▂▄ média','▂▄▆ boa'][n]+(pc._ms!=null?' · '+pc._ms+' ms':'');
+ if(e.textContent!==txt){e.textContent=txt;e.style.color=['#ddd','#ff6b6b','#f0b232','#4ade80'][n]}})}
+setInterval(pintaSinal,1000);
+/* trocou de Wi-Fi para dados móveis (ou a internet voltou): procura a rota nova na hora, sem esperar a ligação cair */
+let trocaT=0;const trocouRede=()=>{clearTimeout(trocaT);trocaT=setTimeout(()=>{if(INCALL)Object.values(PC).forEach(pc=>{try{pc.restartIce()}catch(e){}})},800)};
+addEventListener('online',trocouRede);
+{const c=navigator.connection;if(c&&c.addEventListener){let tipo=c.type;c.addEventListener('change',()=>{if(c.type!==tipo){tipo=c.type;trocouRede()}})}}
 async function vigia(k,pc){const n=Date.now(),cs=pc.connectionState,u=pres(k).u||'amigo';
  if(cs!=pc._cs){pc._cs=cs;pc._cst=n}const dt=n-(pc._cst||n);
  if((cs=='new'||cs=='connecting')&&dt>15000)return recria(k,'não conectou em 15 s');
@@ -46,6 +62,7 @@ async function vigia(k,pc){const n=Date.now(),cs=pc.connectionState,u=pres(k).u|
  try{const s=await qStats(pc);if(pc!==PC[k])return;const q=pc._qs||(pc._qs={bad:0,dead:0,log:0});
   if(s.je!=null&&q.je!=null&&s.je>q.je)q.ms=(s.jd-q.jd)/(s.je-q.je)*1000;if(s.je!=null){q.jd=s.jd;q.je=s.je}
   if(n-q.log>30000&&s.tl){q.log=n;rlog('voz com '+u+': rota '+s.tl+'/'+s.tr+(s.rtt!=null?', ida e volta '+Math.round(s.rtt*1000)+' ms':'')+(q.ms!=null?', buffer '+Math.round(q.ms)+' ms':''),0)}
+  medeSinal(pc,q,s);
   const lento=(q.ms>700)||(s.rtt>.8);q.bad=lento?q.bad+1:0;
   let esp=CM!='p';if(!esp&&PX){const i=pxInfo(pres(k).pn||'');esp=!!(i&&i.v>.05)}/* só espera pacotes de quem está ao alcance (o outro lado corta o microfone de quem está longe) */
   q.dead=(esp&&q.pk!=null&&s.pk!=null&&s.pk<=q.pk)?q.dead+1:0;if(s.pk!=null)q.pk=s.pk;

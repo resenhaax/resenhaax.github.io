@@ -7,8 +7,8 @@
 <meta name="claude:search" content="Resenha: chat em tempo real no estilo Discord para jogadores de Minecraft: canal Geral, presença online, calls de voz normal e por proximidade (MineHost), áudio, imagens e arquivos. Uma tag pixelada por usuário feita a partir dos emojis do aparelho e seletor com todos os emojis. Login opcional com usuário e senha para sincronizar entre aparelhos.">
 <meta name="app-version" content="26">
 <meta name="app-min" content="26">
-<meta name="app-key" content="18fa5adfaa2e9f05524587f1">
-<meta name="app-hash" content="96b955420aa2848835363e76179ecc89dd27e1f25ef836a97db5193f9e46d9fa">
+<meta name="app-key" content="d0b2a319a81ff00079182483">
+<meta name="app-hash" content="d7dd5ca233d2eb469b8d69361f0a8f850b5748a2e518b6176f1131446f8106b6">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <script>
 /* @@VIGIA — se o app não abrir 3 vezes seguidas, limpa só o CACHE do navegador (nunca os dados da conta) e recarrega uma vez */
@@ -703,7 +703,7 @@ function menu(items,pos,fn,cls=''){closeMenu();const b=document.createElement('d
 items.forEach(i=>{i=typeof i=='string'?{id:i,label:i}:i;const x=document.createElement('button');x.innerHTML=cls=='em'?esc(i.label):ic(i.icon,18)+esc(i.label);x.onclick=()=>{closeMenu();fn(i)};m.append(x)});document.body.append(b,m)}
 function sheet(t,c){const s=$('#sheet');s.hidden=false;s.innerHTML=`<div class="sh"><div class="top"><h1>${t}</h1><button class="ib" id="sx">${ic('x')}</button></div><div class="bd"></div></div>`;$('#sx').onclick=()=>s.hidden=true;s.onclick=e=>{if(e.target==s)s.hidden=true};$('.sh .bd').append(c)}
 function header(){$('#hh').innerHTML=logo(22);$('#repn').innerHTML=ic('x',16);$('#plus').innerHTML=ic('plus',24);$('#emo').innerHTML=ic('smile',24);$('#emo').onclick=()=>emojiPicker();$('#sendtop').innerHTML='Enviar '+ic('send',16);$('#hdr').innerHTML='';
-CFG.menus.header.forEach(i=>{const b=document.createElement('button');b.className='ib';b.innerHTML=ic(i.icon,22);b.title=i.label;if(i.id=='prox')b.classList.add('pxonly');b.onclick=()=>i.id=='call'?callPick('n'):i.id=='prox'?callPick('p'):menu(CFG.menus.more,'top col',moreAct,'col');$('#hdr').append(b)})}
+CFG.menus.header.filter(i=>i.id=='call').forEach(i=>{const b=document.createElement('button');b.className='ib';b.innerHTML=ic(i.icon,22);b.title=i.label;if(i.id=='prox')b.classList.add('pxonly');b.onclick=()=>i.id=='call'?(document.body.classList.contains('srv-on')?menu([{id:'n',icon:'phone',label:'Call'},{id:'p',icon:'radar',label:'Proximidade'}],'top col',o=>callPick(o.id),'col'):callPick('n')):i.id=='prox'?callPick('p'):menu(CFG.menus.more,'top col',moreAct,'col');$('#hdr').append(b)})}
 function moreAct(i){if(i.id=='redo'){S.p=null;save();return location.reload()}if(i.id=='settings'){const d=S.p,w=document.createElement('div');w.append(field({type:'settings'},d,k=>{theme(d.theme);ui();if(k=='teste')bots(d.teste=='1');save()}));sheet('Configurações',w)}if(i.id=='profile')tut();if(i.id=='clear'){S.m=[];shown=0;draw();save()}if(i.id=='rules')sheet('Regras',rulesNode());if(i.id=='members')members()}
 function rulesNode(){const d=document.createElement('div');d.innerHTML=CFG.ui.regras.map(r=>`<p style="margin-bottom:8px">• ${esc(r)}</p>`).join('');return d}
 function members(){const on=new Set(PEERS.map(p=>p.presence&&p.presence.u).filter(Boolean));if(S.p.teste=='1')BOTS.forEach(b=>on.add(b.u));const all=[...new Set([...Object.keys(U),...on,S.p.user])].sort((a,b)=>on.has(b)-on.has(a)),w=document.createElement('div');w.style.cssText='display:flex;flex-direction:column;gap:12px';
@@ -2028,11 +2028,12 @@ function render(force){if(!aside)return;
 <button class="ch${CHN=='g'?' on':''}" data-a="g"${n(0,unG)}>${ic('hash',18)} ${esc(G)}</button>
 <button class="ch chsrv${CHN=='mc'&&!to?' on':''}${srvOn()?'':' off'}" data-a="mc"${n(0,un)}${srvOn()?'':' disabled aria-disabled="true" title="Servidor desligado"'}>${ic('cube',18)} Servidor</button>
 <small>VOZ</small><button class="ch" data-a="call" data-c="n">${ic('phone',18)} Call</button><button class="ch pxonly" data-a="call" data-c="p">${ic('radar',18)} Proximidade</button>
+<button class="ch" data-a="cfg">${ic('gear',18)} Configurações</button>
 <button class="ch" data-a="members"><span>${new Set([S.p.user,...on]).size} ${new Set([S.p.user,...on]).size==1?'pessoa':'pessoas'} online</span>${window.stackAv?stackAv([...new Set([S.p.user,...on])].slice(0,4)):''}</button>
 <small>NO JOGO — ${online.length}</small>${online.map(u=>`<button class="ch${CHN=='mc'&&to==u?' on':''}${srvOn()?'':' off'}" data-a="pm" data-v="${esc(u)}"${srvOn()?'':' disabled'}><img class="av" style="width:24px;height:24px" src="https://mc-heads.net/avatar/${encodeURIComponent(u)}/32" onerror="this.style.visibility='hidden'"> ${esc(u)}</button>`).join('')||'<div class="ou mu">Ninguém no jogo</div>'}${window.baixarResenha?`<button class="ch bx" data-a="baixar">Baixar o Resenha<span>Android e Windows</span></button>`:''}`}
 function montar(){if(montado)return true;const top=document.querySelector('#app .top');if(!top)return false;montado=1;
   aside=document.createElement('aside');aside.id='pcs';back=h('div');back.id='mcbk';back.hidden=true;back.onclick=()=>gaveta(false);document.body.append(aside,back);
-  aside.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(a=='baixar'){gaveta(false);baixarResenha()}else if(a=='members'){gaveta(false);moreAct({id:'members'})}else if(a=='g')canal('g');else if(a=='mc')canal('mc','');else if(a=='pm')canal('mc',b.dataset.v);else if(a=='call'){if(!pcw())gaveta(false);callPick(b.dataset.c)}};
+  aside.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(a=='baixar'){gaveta(false);baixarResenha()}else if(a=='cfg'){gaveta(false);moreAct({id:'settings'})}else if(a=='members'){gaveta(false);moreAct({id:'members'})}else if(a=='g')canal('g');else if(a=='mc')canal('mc','');else if(a=='pm')canal('mc',b.dataset.v);else if(a=='call'){if(!pcw())gaveta(false);callPick(b.dataset.c)}};
   const bt=h('button','mcb','☰');bt.setAttribute('aria-label','Menu');bt.onclick=()=>gaveta(true);top.prepend(bt);
   let x0=null;addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX<28?t.clientX:null},{passive:true});addEventListener('touchend',e=>{if(x0!=null&&e.changedTouches[0].clientX-x0>60&&!pcw())gaveta(true);x0=null},{passive:true});
   render(true);return true}
@@ -2130,25 +2131,13 @@ const apk=base+'Resenha.apk',exe=base+'Resenha-Setup.exe',portatil=base+'Resenha
 const ua=navigator.userAgent,android=/Android/i.test(ua),ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),win=/Windows/i.test(ua);
 const L=$('#list');let fechado=false;
 const c=document.createElement('div');c.className='convite';
-const bt=(txt,href,sec)=>`<a class="cv-b${sec?' sec':''}" href="${href}" rel="noopener">${txt}</a>`;
-let texto,botoes,dica='';
-if(android){texto='No app, a call continua em segundo plano e você abre o Minecraft por ele.';
-  botoes=bt('Baixar para Android',apk);dica='Se o Android pedir, permita instalar apps desta fonte. <a href="'+exe+'">Baixar para PC</a>'}
-else if(ios){texto='No iPhone, instale o Resenha na tela de início.';botoes='';
-  dica='Toque em Compartilhar e depois em “Adicionar à Tela de Início”.'}
-else if(win){texto='No PC, o Resenha abre como programa e fica na bandeja.';
-  botoes=bt('Baixar para Windows',exe)+bt('Baixar para Android',apk,1);dica='Instalador não abriu? <a href="'+portatil+'">Use a versão sem instalação</a>.'}
-else{texto='Instale no celular ou no PC e abra a conversa com um toque.';botoes=bt('Baixar para Android',apk)+bt('Baixar para Windows',exe,1)}
-c.innerHTML=`<img src="icone-192.png" alt=""><div><span class="msis"><b>Resenha</b><i class="selo">app</i></span><div class="cv-card"><strong>Baixe o Resenha</strong><p>${texto}</p><div class="cv-a">${botoes}<button type="button" class="cv-b sec cv-i" hidden>Instalar pelo navegador</button></div>${dica?`<small>${dica}</small>`:''}<button type="button" class="cv-x">Agora não</button></div></div>`;
-const inst=c.querySelector('.cv-i');
-const podeInstalar=()=>{inst.hidden=!window.__pwa};
-addEventListener('beforeinstallprompt',podeInstalar);podeInstalar();
-inst.onclick=async()=>{const e=window.__pwa;if(!e)return;window.__pwa=null;e.prompt();try{if((await e.userChoice).outcome=='accepted')sair()}catch(x){}podeInstalar()};
+c.innerHTML=`<img src="icone-192.png" alt=""><div><span class="msis"><b>Resenha</b><i class="selo">app</i></span><div class="cv-card"><p>Tem app do Resenha para celular e PC.</p><div class="cv-a"><button type="button" class="cv-b">Dar uma olhada</button><button type="button" class="cv-x">Agora não</button></div></div></div>`;
 c.onclick=e=>e.stopPropagation();
 /* o chat é redesenhado inteiro às vezes: recoloca o convite no fim */
 const por=()=>{if(fechado||window.CHN=='mc'||L.firstChild===c)return;L.prepend(c)};
 const obs=new MutationObserver(por);obs.observe(L,{childList:true});
 const sair=()=>{fechado=true;obs.disconnect();c.remove()};
+c.querySelector('.cv-b').onclick=()=>baixarResenha();
 c.querySelector('.cv-x').onclick=sair;
 addEventListener('appinstalled',sair);
 por();
@@ -3584,6 +3573,23 @@ html:root #v10up b{animation:fxBlink 1.4s ease-in-out infinite!important}
 
 /* quem pede menos movimento no sistema não vê nada disso */
 @media (prefers-reduced-motion:reduce){html:root *,html:root *::before,html:root *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.fx-rip{display:none}}
+/* degradê leve (#1a1a1a) no topo, menu lateral e barra de baixo */
+html:root:not([data-theme=light]) body #app#app>.top,html:root:not([data-theme=light]) body #pcs,html:root:not([data-theme=light]) body #app #bar{background:linear-gradient(180deg,#222224,#1a1a1a)!important}
+html:root:not([data-theme=light]) body #app #bar .ib{background:linear-gradient(180deg,#2c2c2f,#1f1f21);border:1px solid #333336;border-radius:12px}
+html body #app #bar .ib:active{transform:scale(.94)}
+/* topo: só o nome do canal e o botão de ligar */
+html body #app#app>.top #on25,html body #app#app>.top #sub{display:none!important}
+#app>.top #hdr{margin-left:auto}
+/* convite compacto */
+.convite .cv-card{gap:8px;padding:10px 12px}
+.convite .cv-card p{margin:0}
+.convite .cv-a{flex-direction:row;align-items:center}
+.convite .cv-b{min-height:36px}
+/* PC: emojis em janela pequena flutuando acima da barra */
+@media (hover:hover) and (min-width:900px){
+ html body #app{position:relative}
+ html body #app #epn{position:absolute;left:12px;bottom:72px;z-index:40;width:340px;height:320px!important;border:1px solid #333336;border-radius:14px;background:#1a1a1a;box-shadow:0 12px 32px #0008!important}
+}
 </style>
 <script type="text/plain" class="app">/* @@JS_FX — onda ao tocar (botões, tags, menus, linhas) e "pulinho" no avatar ao receber foto nova. Só visual. */
 (()=>{

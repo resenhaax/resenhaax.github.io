@@ -83,7 +83,7 @@ const el2=el;el=function(m,p){
 /* tags atuais também nas mensagens antigas */
 const tagsDe=u=>{if(S.p&&u==S.p.user)return S.p.tags;const q=(PEERS||[]).find(x=>x.presence&&x.presence.u==u);return (q&&q.presence.tags)||(U[u]&&U[u].tags)};
 const el3=el;el=function(m,p){const t=tagsDe(m.u);return el3(t?{...m,tags:t.slice(0,1)}:m,p)};
-let sig='';setInterval(()=>{try{if(!S.p)return;const n=JSON.stringify([...new Set(S.m.map(m=>m.u))].map(u=>[u,tagsDe(u)]));
+let sig='';setInterval(()=>{try{if(!S.p||document.hidden)return;const n=JSON.stringify([...new Set(S.m.map(m=>m.u))].map(u=>[u,tagsDe(u)]));
  if(sig&&n!=sig){const l=$('#list'),y=l.scrollTop,fim=l.scrollHeight-y-l.clientHeight<60;draw();l.scrollTop=fim?l.scrollHeight:y}sig=n}catch(e){}},2000);
 function announce(list){
  (Array.isArray(list)?list:[]).forEach(g=>{try{
@@ -97,6 +97,6 @@ Promise.resolve(NET).then(()=>{try{if(!RM||RM._g12)return;RM._g12=1;const e0=RM.
 
 /* ===== 4. BARRA VERDE NA CALL NORMAL (azul fica só para o servidor / proximidade) ===== */
 document.head.insertAdjacentHTML('beforeend','<style>#cbar.g{background:#3ba55d}</style>');
-setInterval(()=>{const b=document.getElementById('cbar');if(b)b.classList.toggle('g',!/proximidade/i.test(b.textContent||''))},400);
+setInterval(()=>{const b=document.getElementById('cbar');if(b)b.classList.toggle('g',!/proximidade/i.test(b.textContent||''))},1500);
 
 })();

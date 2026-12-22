@@ -13,12 +13,23 @@ const MOB=(()=>{try{const u=navigator.userAgent||'';return /Android|iPhone|iPad|
 
 const LEVE=/Android/i.test(navigator.userAgent||''); // Android: áudio nativo, sem WebAudio
 const VOZES_LEVES = new Set();
+// [atraso s, repetição, corte Hz, volume]: caverna, mata, montanha, neve, pântano, Nether, End
+const ECO_LEVE = { 1: [.11, .38, 1800, .35], 2: [.045, .2, 2500, .2], 3: [.26, .3, 3000, .3], 4: [.03, .05, 5000, .08], 5: [.08, .25, 900, .25], 6: [.17, .45, 700, .4], 7: [.38, .5, 4500, .35] };
+function biomaLeve(ac) {
+  if (ac._bl) return ac._bl;
+  const inp = new GainNode(ac), d = new DelayNode(ac, { maxDelayTime: .5 }), lp = new BiquadFilterNode(ac, { type: 'lowpass' }), fb = new GainNode(ac, { gain: 0 }), wet = new GainNode(ac, { gain: 0 });
+  inp.connect(d).connect(lp).connect(wet).connect(ac.destination); lp.connect(fb).connect(d);
+  let atual = 0;
+  return ac._bl = { inp, usar(id) { if (!ECO_LEVE[id] || id === atual) return; atual = id; const [a, r, c, v] = ECO_LEVE[id], t = ac.currentTime;
+    d.delayTime.setTargetAtTime(a, t, .3); fb.gain.setTargetAtTime(r, t, .3); lp.frequency.setTargetAtTime(c, t, .3); wet.gain.setTargetAtTime(v, t, .3) } };
+}
 // APK antigo (sem aviso de tela) fica sempre no áudio nativo; navegador usa a visibilidade da página
 const telaLigada = () => window.ResenhaApp ? !!window.ResenhaApp.temTela && window._tela !== false : !document.hidden;
 const trocaTela = () => { if (!LEVE || typeof AC == 'undefined' || !AC) return;
   const todas = () => VOZES_LEVES.forEach(f => f());
   if (telaLigada() && typeof INCALL != 'undefined' && INCALL) AC.resume().then(todas, todas);
   else { todas(); if (!telaLigada()) AC.suspend().catch(() => {}) } };
+const podeLigar = () => !LEVE || telaLigada();
 window.rsTela = on => { window._tela = on; trocaTela() };
 document.addEventListener('visibilitychange', trocaTela);
 // indicador de "estou falando" sem analisador: lê o nível que o WebRTC já calcula
@@ -30,7 +41,7 @@ if (!MOB) { let t = 0; const semFim = () => document.getAnimations().filter(a =>
   addEventListener('blur', () => { clearInterval(t); const p = () => semFim().forEach(a => a.pause()); p(); t = setInterval(p, 5000) });
   addEventListener('focus', () => { clearInterval(t); semFim().forEach(a => a.play()) }); }
 
-const OPUS=s=>{try{const m=/a=rtpmap:(\d+) opus\/48000/i.exec(s);if(!m)return s;const pt=m[1],want={useinbandfec:'1',usedtx:'0',stereo:'0','sprop-stereo':'0',cbr:'0',maxaveragebitrate:'32000',maxplaybackrate:'48000','sprop-maxcapturerate':'48000'};
+const OPUS=s=>{try{const m=/a=rtpmap:(\d+) opus\/48000/i.exec(s);if(!m)return s;const pt=m[1],want={useinbandfec:'1',usedtx:'0',stereo:'0','sprop-stereo':'0',cbr:'0',maxaveragebitrate:'128000',maxplaybackrate:'48000','sprop-maxcapturerate':'48000'};
  return s.replace(new RegExp('a=fmtp:'+pt+' ([^\\r\\n]*)'),(_,p)=>{const o={};p.split(';').forEach(x=>{const [k,v]=x.split('=');if(k)o[k.trim()]=v});Object.assign(o,want);return 'a=fmtp:'+pt+' '+Object.entries(o).map(([k,v])=>v===undefined?k:k+'='+v).join(';')})}catch(e){return s}};
 
 
@@ -65,13 +76,12 @@ async function criarMicrofone(ac, { reduzirRuido = true, nivel = 1 } = {}) {
   const cad = [src, entrada];
   if (!MOB) cad.push(new BiquadFilterNode(ac, { type: 'highpass', frequency: 90, Q: .7 })); // tira o ronco grave (PC e celular)
   if (!MOB) try { const u = URL.createObjectURL(new Blob([VENTO], { type: 'text/javascript' })); if (!ac._vento) { await ac.audioWorklet.addModule(u); ac._vento = 1 } URL.revokeObjectURL(u); cad.push(new AudioWorkletNode(ac, 'vento', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], channelCount: 1, channelCountMode: 'explicit' })) } catch (e) { console.warn('anti-sopro', e) }
-  if (pro && !MOB && localStorage.getItem('rs_rnn') == '1' && ac.sampleRate == 48000) try { if (!ac._rn) { await ac.audioWorklet.addModule('rnnoise/workletProcessor.js'); const r = await fetch('rnnoise/rnnoise.wasm'); if (!r.ok) throw new Error(r.status); ac._rn = await r.arrayBuffer() } cad.push(new AudioWorkletNode(ac, '@sapphi-red/web-noise-suppressor/rnnoise', { channelCount: 1, channelCountMode: 'explicit', outputChannelCount: [1], processorOptions: { maxChannels: 1, wasmBinary: ac._rn } })) } catch (e) { console.warn('rede neural', e) }
+  if (pro && !MOB && localStorage.getItem('rs_rnn') != '0' && ac.sampleRate == 48000) try { if (!ac._rn) { await ac.audioWorklet.addModule('rnnoise/workletProcessor.js'); const r = await fetch('rnnoise/rnnoise.wasm'); if (!r.ok) throw new Error(r.status); ac._rn = await r.arrayBuffer() } cad.push(new AudioWorkletNode(ac, '@sapphi-red/web-noise-suppressor/rnnoise', { channelCount: 1, channelCountMode: 'explicit', outputChannelCount: [1], processorOptions: { maxChannels: 1, wasmBinary: ac._rn } })) } catch (e) { console.warn('rede neural', e) }
   // tratamento de voz: menos abafado, mais clareza e volume mais parelho
   if (pro) cad.push(
     new BiquadFilterNode(ac, { type: 'peaking', frequency: 300, Q: 1, gain: -3 }),
     new BiquadFilterNode(ac, { type: 'peaking', frequency: 3200, Q: .9, gain: 3 }),
-    new BiquadFilterNode(ac, { type: 'highshelf', frequency: 8000, gain: -2 }),
-    new DynamicsCompressorNode(ac, { threshold: -24, knee: 18, ratio: 3, attack: .008, release: .18 }));
+    );
   if (!MOB) cad.push(new DynamicsCompressorNode(ac, { threshold: -6, knee: 12, ratio: 6, attack: .004, release: .2 })); // limitador SUAVE: protege contra pico sem esmagar a voz
   const fimCad = cad[cad.length - 1]; cad.reduce((x, y) => (x.connect(y), y));
   const filtro = window.filtroVoz ? window.filtroVoz(ac, fimCad, saida) : (fimCad.connect(saida), null);
@@ -216,7 +226,7 @@ function dimPortal(ac, id) { // sopro de passagem: Nether = rumor grave · End =
 function proxSaida(ac) {
   if (LEVE) { proxKeep(ac); return null }
   if (ac._pxOut) return ac._pxOut;
-  const g = new GainNode(ac), lim = MOB ? g : new DynamicsCompressorNode(ac, { threshold: -5, knee: 12, ratio: 6, attack: .005, release: .2 }), dst = ac.createMediaStreamDestination();
+  const g = new GainNode(ac), lim = MOB ? g : new GainNode(ac), dst = ac.createMediaStreamDestination();
   // As vozes vão DIRETO para a placa de som (PC e celular). Passar por MediaStreamDestination -> <audio> cria um 2º relógio e um 2º buffer
   // (atraso e picotes quando os relógios derivam). O <audio> leva só o sinal inaudível, para o navegador manter a página viva.
   if (!MOB) ac._dimst = dimStage(ac, g, lim);
@@ -243,9 +253,9 @@ function proxKeep(ac) {
   if (ac._pxKeep) return; ac._pxKeep = 1;
   const fix = () => {
     if (typeof INCALL != 'undefined' && !INCALL) return;
-    try { if ((!LEVE || telaLigada()) && ac.state != 'running') ac.resume().catch(() => {}); } catch (e) {}
-    if (LEVE) VOZES_LEVES.forEach(f => f());
+    try { if (podeLigar() && ac.state != 'running') ac.resume().catch(() => {}); } catch (e) {}
     document.querySelectorAll('audio.vozm').forEach(a => { if (a.paused) a.play().catch(() => {}) });
+    if (LEVE) VOZES_LEVES.forEach(f => f());
     const el = document.getElementById('pxout'); if (el && el.srcObject && el.paused) el.play().catch(() => {});
     try { navigator.mediaSession && (navigator.mediaSession.playbackState = 'playing'); } catch (e) {}
     try { if (!document.hidden && typeof MIC != 'undefined' && MIC && MIC.religar) MIC.religar(); } catch (e) {}
@@ -269,7 +279,7 @@ const RV = { 1: { t: 1.8, c: 3.0, k0: .50, k1: .05, pre: .008 }, 2: { t: .55, c:
   4: { t: .28, c: 5.0, k0: .35, k1: .10, pre: .005 }, 5: { t: .75, c: 3.6, k0: .40, k1: .08, pre: .01 }, 6: { t: 2.5, c: 2.6, k0: .30, k1: .03, pre: .015 }, 7: { t: 3.0, c: 2.2, k0: .60, k1: .15, pre: .03, taps: [[.33, .35], [.72, .22], [1.25, .12]] } };
 function irEspaco(ac, id) {
   const m = ac._ir || (ac._ir = {}); if (m[id]) return m[id];
-  const P = RV[id], sr = ac.sampleRate, n = Math.floor(sr * P.t * .6), pre = Math.floor(sr * P.pre), buf = ac.createBuffer(2, n, sr);
+  const P = RV[id], sr = ac.sampleRate, n = Math.floor(sr * P.t), pre = Math.floor(sr * P.pre), buf = ac.createBuffer(2, n, sr);
   for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); let lp = 0, seed = 12345 + c * 7919 + id * 101;
     for (let i = pre; i < n; i++) { seed = (seed * 1664525 + 1013904223) >>> 0; const r = seed / 2147483648 - 1, t = (i - pre) / (n - pre), k = P.k0 + (P.k1 - P.k0) * t; lp += (r - lp) * k; // passa-baixa que fecha com o tempo
       d[i] = lp * Math.pow(1 - t, P.c) * Math.min(1, (i - pre) / (sr * .01)) }
@@ -291,14 +301,14 @@ function criarVozRemota(ac, stream) {
   if (LEVE) { // tela ligada: lado + abafado (3 nós). Tela apagada: só o <audio> nativo
     const el = new Audio(); el.className = 'vozm'; el.autoplay = true; el.srcObject = stream; document.body.append(el);
     el.play().catch(() => {});
-    let v = (typeof PX != 'undefined' && PX) ? 0 : 1, lado = 0, corte = 20000, g = null;
+    let v = (typeof PX != 'undefined' && PX) ? 0 : 1, lado = 0, corte = 20000, g = null, esp = 0, forca = 0;
     const aplicar = () => {
       const geral = ({ min: .35, med: .7, max: 1 })[window.V10 && V10.vol ? V10.vol() : 'med'];
       const fx = telaLigada() && ac.state == 'running';
       if (fx && !g) try { g = { src: ac.createMediaStreamSource(stream), lp: new BiquadFilterNode(ac, { type: 'lowpass', frequency: corte }), pan: new StereoPannerNode(ac), vol: new GainNode(ac, { gain: 0 }) };
-        g.src.connect(g.lp).connect(g.pan).connect(g.vol).connect(ac.destination) } catch (e) { g = null }
+        g.src.connect(g.lp).connect(g.pan).connect(g.vol).connect(ac.destination); g.eco = new GainNode(ac, { gain: 0 }); g.vol.connect(g.eco).connect(biomaLeve(ac).inp) } catch (e) { g = null }
       if (g) { const t = ac.currentTime, ir = (p, x) => { if (p._x !== x) { p._x = x; p.setTargetAtTime(x, t, .1) } };
-        ir(g.lp.frequency, corte); ir(g.pan.pan, lado); ir(g.vol.gain, fx ? v : 0) }
+        ir(g.lp.frequency, corte); ir(g.pan.pan, lado); ir(g.vol.gain, fx ? v : 0); ir(g.eco.gain, fx && esp ? Math.min(1, forca * 1.5) : 0); if (esp) biomaLeve(ac).usar(esp) }
       el.muted = !!(fx && g);
       el.volume = Math.max(0, Math.min(1, v * geral)) * (!(fx && g) && corte < 2000 ? .6 : 1);
     };
@@ -308,7 +318,8 @@ function criarVozRemota(ac, stream) {
         const m = pxPar(dados, eu, outro), kv = window.PXVOL ? PXVOL.get(outro) : 1;
         v = (m === undefined ? 1 : m ? m.v : 0) * kv;
         lado = m && D3.mode != '2d' ? Math.round(Math.max(-1, Math.min(1, m.p)) * 20) / 20 : 0;
-        corte = Math.round(Math.max(380, m ? m.c : 20000) / 100) * 100; aplicar();
+        corte = Math.round(Math.max(380, m ? m.c : 20000) / 100) * 100;
+        esp = m && m.r || 0; forca = m && m.e || 0; aplicar();
       },
       parar() { VOZES_LEVES.delete(aplicar); if (g) Object.values(g).forEach(n => n.disconnect()); el.pause(); el.srcObject = null; el.remove() }
     };

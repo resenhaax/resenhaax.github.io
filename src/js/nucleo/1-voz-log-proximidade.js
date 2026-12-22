@@ -12,7 +12,7 @@ const novoAC=()=>{try{return new AudioContext({latencyHint:'balanced',sampleRate
 const MOB=(()=>{try{const u=navigator.userAgent||'';return /Android|iPhone|iPad|iPod|Mobile|Silk/i.test(u)||(navigator.maxTouchPoints>1&&/Macintosh/.test(u))||(matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches)}catch(e){return false}})();
 
 
-const OPUS=s=>{try{const m=/a=rtpmap:(\d+) opus\/48000/i.exec(s);if(!m)return s;const pt=m[1],want={useinbandfec:'1',usedtx:'0',stereo:'0','sprop-stereo':'0',cbr:'0',maxaveragebitrate:'64000',maxplaybackrate:'48000','sprop-maxcapturerate':'48000'};
+const OPUS=s=>{try{const m=/a=rtpmap:(\d+) opus\/48000/i.exec(s);if(!m)return s;const pt=m[1],want={useinbandfec:'1',usedtx:'0',stereo:'0','sprop-stereo':'0',cbr:'0',maxaveragebitrate:'32000',maxplaybackrate:'48000','sprop-maxcapturerate':'48000'};
  return s.replace(new RegExp('a=fmtp:'+pt+' ([^\\r\\n]*)'),(_,p)=>{const o={};p.split(';').forEach(x=>{const [k,v]=x.split('=');if(k)o[k.trim()]=v});Object.assign(o,want);return 'a=fmtp:'+pt+' '+Object.entries(o).map(([k,v])=>v===undefined?k:k+'='+v).join(';')})}catch(e){return s}};
 
 
@@ -27,14 +27,6 @@ const VENTO = `registerProcessor('vento',class extends AudioWorkletProcessor{
   const t=this.el>2e-4&&this.el>5*this.eh?1:0;this.a+=(t>this.a?this.up:this.dn)*(t-this.a);
   const y=this.b*(x-2*this.x1+this.x2)-this.a1*this.y1-this.a2*this.y2;this.x2=this.x1;this.x1=x;this.y2=this.y1;this.y1=y;
   o[n]=x+(y*.6-x)*this.a}return true}})`;
-/* foco na voz: aprende o ruído de fundo do lugar e só abre o microfone quando o som passa bem dele */
-const FOCO = `registerProcessor('foco',class extends AudioWorkletProcessor{
- constructor(){super();this.piso=.003;this.g=1;this.seg=0}
- process(I,O){const i=I[0][0],o=O[0][0];if(!i)return true;let s=0;for(let n=0;n<i.length;n++)s+=i[n]*i[n];const r=Math.sqrt(s/i.length),dt=i.length/sampleRate;
-  const voz=r>Math.max(.004,this.piso*(this.seg>0?2:3));
-  this.piso+=(r-this.piso)*Math.min(1,dt/(r<this.piso?.1:voz?6:2));
-  this.seg=voz?.35:this.seg-dt;const alvo=this.seg>0?1:.08,k=1-Math.exp(-1/(sampleRate*(alvo>this.g?.004:.12)));
-  for(let n=0;n<i.length;n++){this.g+=(alvo-this.g)*k;o[n]=i[n]*this.g}return true}})`;
 async function criarMicrofone(ac, { reduzirRuido = true, nivel = 1 } = {}) {
   let pro = false; try { pro = reduzirRuido && localStorage.getItem('mc_vozpro') != '0' } catch (e) {}
   const cons = { audio: { voiceIsolation: { ideal: pro }, echoCancellation: { ideal: true }, noiseSuppression: { ideal: true }, autoGainControl: { ideal: true }, channelCount: 1, sampleRate: { ideal: 48000 } } };
@@ -45,8 +37,7 @@ async function criarMicrofone(ac, { reduzirRuido = true, nivel = 1 } = {}) {
   const cad = [src, entrada];
   cad.push(new BiquadFilterNode(ac, { type: 'highpass', frequency: 90, Q: .7 })); // tira o ronco grave (PC e celular)
   try { const u = URL.createObjectURL(new Blob([VENTO], { type: 'text/javascript' })); if (!ac._vento) { await ac.audioWorklet.addModule(u); ac._vento = 1 } URL.revokeObjectURL(u); cad.push(new AudioWorkletNode(ac, 'vento', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], channelCount: 1, channelCountMode: 'explicit' })) } catch (e) { console.warn('anti-sopro', e) }
-  if (pro && ac.sampleRate == 48000) try { if (!ac._rn) { await ac.audioWorklet.addModule('rnnoise/workletProcessor.js'); const r = await fetch('rnnoise/rnnoise.wasm'); if (!r.ok) throw new Error(r.status); ac._rn = await r.arrayBuffer() } cad.push(new AudioWorkletNode(ac, '@sapphi-red/web-noise-suppressor/rnnoise', { channelCount: 1, channelCountMode: 'explicit', outputChannelCount: [1], processorOptions: { maxChannels: 1, wasmBinary: ac._rn } })) } catch (e) { console.warn('rede neural', e) }
-  if (pro) try { const u = URL.createObjectURL(new Blob([FOCO], { type: 'text/javascript' })); if (!ac._foco) { await ac.audioWorklet.addModule(u); ac._foco = 1 } URL.revokeObjectURL(u); cad.push(new AudioWorkletNode(ac, 'foco', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], channelCount: 1, channelCountMode: 'explicit' })) } catch (e) { console.warn('foco na voz', e) }
+  if (pro && !MOB && ac.sampleRate == 48000) try { if (!ac._rn) { await ac.audioWorklet.addModule('rnnoise/workletProcessor.js'); const r = await fetch('rnnoise/rnnoise.wasm'); if (!r.ok) throw new Error(r.status); ac._rn = await r.arrayBuffer() } cad.push(new AudioWorkletNode(ac, '@sapphi-red/web-noise-suppressor/rnnoise', { channelCount: 1, channelCountMode: 'explicit', outputChannelCount: [1], processorOptions: { maxChannels: 1, wasmBinary: ac._rn } })) } catch (e) { console.warn('rede neural', e) }
   // tratamento de voz: menos abafado, mais clareza e volume mais parelho
   if (pro) cad.push(
     new BiquadFilterNode(ac, { type: 'peaking', frequency: 300, Q: 1, gain: -3 }),
@@ -197,16 +188,16 @@ function dimPortal(ac, id) { // sopro de passagem: Nether = rumor grave · End =
 function proxSaida(ac) {
   if (ac._pxOut) return ac._pxOut;
   const g = new GainNode(ac), lim = new DynamicsCompressorNode(ac, { threshold: -5, knee: 12, ratio: 6, attack: .005, release: .2 }), dst = ac.createMediaStreamDestination();
-  // v5.2.12 PC: as vozes vão DIRETO para a placa de som. Antes passavam por MediaStreamDestination -> <audio>, que é um 2º relógio e um 2º buffer
-  // (atraso + picotes quando os relógios derivam). No celular o caminho pelo <audio> continua (é ele que segura a página viva em segundo plano).
-  ac._dimst = dimStage(ac, g, lim); if (MOB) lim.connect(dst); else lim.connect(ac.destination);
+  // As vozes vão DIRETO para a placa de som (PC e celular). Passar por MediaStreamDestination -> <audio> cria um 2º relógio e um 2º buffer
+  // (atraso e picotes quando os relógios derivam). O <audio> leva só o sinal inaudível, para o navegador manter a página viva.
+  ac._dimst = dimStage(ac, g, lim); lim.connect(ac.destination);
   // sinal inaudível (~-54 dB, 40 Hz): mantém a saída "tocando" mesmo no silêncio, para o navegador/celular não suspender o áudio quando o jogo abre
   try { const o = new OscillatorNode(ac, { frequency: 40 }), og = new GainNode(ac, { gain: .002 }); o.connect(og).connect(dst); o.start() } catch (e) {}
   let el = document.getElementById('pxout');
   if (!el) { el = document.createElement('audio'); el.id = 'pxout'; el.autoplay = true; el.setAttribute('playsinline', ''); document.body.append(el); }
   el.srcObject = dst.stream;
-  if (MOB) { el.onplaying = () => { try { lim.disconnect(ac.destination) } catch (e) {} }; el.play().catch(() => lim.connect(ac.destination)); } else el.play().catch(() => {}); // PC: o <audio> só leva o sinal inaudível (mantém a saída viva)
-  setTimeout(() => { try { if (typeof INCALL != 'undefined' && INCALL && (el.paused || ac.state != 'running')) toast('Toque na tela para ativar o som'); } catch (e) {} }, 2500); // navegador recusou o <audio>: toca direto (só perde o segundo plano)
+  el.play().catch(() => {});
+  setTimeout(() => { try { if (typeof INCALL != 'undefined' && INCALL && (el.paused || ac.state != 'running')) toast('Toque na tela para ativar o som'); } catch (e) {} }, 2500);
   if ('mediaSession' in navigator) try { navigator.mediaSession.metadata = new MediaMetadata({ title: 'Call por proximidade', artist: 'Resenha' }); navigator.mediaSession.playbackState = 'playing'; } catch (e) {}
   proxKeep(ac);
   return ac._pxOut = g;
@@ -278,6 +269,8 @@ function criarVozRemota(ac, stream) {
       par.disconnect(pan); par.connect(ap.hp); ap.cp.connect(hr); hr.connect(vol) }
     else { if (hr) { par.disconnect(ap.hp); ap.cp.disconnect(); hr.disconnect() } par.connect(pan) } rota = r } catch (e) {} };
   let uL = '', uV = -1;
+  // cada setTargetAtTime em filtro faz o motor de áudio recalcular amostra por amostra: repetir o mesmo valor 10-20x por segundo gastava CPU e picotava
+  const mira = new Map(), ir = (p, val, t, tc, folga = .01) => { const a = mira.get(p); if (a !== undefined && Math.abs(val - a) < folga) return; mira.set(p, val); p.setTargetAtTime(val, t, tc) };
   const lugar = (az, el, t, d) => { const k = az.toFixed(2) + el.toFixed(2) + Math.round(d || 0); if (k === uL) return; uL = k; // parado = não agenda nada // fonte a 1 m do ouvinte (o volume por distância já vem do MineHost); ouvinte olha para -Z, +X é a direita
     const R = 1 + Math.min(6, (d || 0) * .12), x = R * Math.sin(az) * Math.cos(el), y = R * Math.sin(el), z = -R * Math.cos(az) * Math.cos(el);
     if (hr.positionX) { hr.positionX.setTargetAtTime(x, t, .05); hr.positionY.setTargetAtTime(y, t, .05); hr.positionZ.setTargetAtTime(z, t, .05) } else hr.setPosition(x, y, z) };
@@ -286,11 +279,11 @@ function criarVozRemota(ac, stream) {
       const m = pxPar(dados, eu, outro), kv = (window.PXVOL ? PXVOL.get(outro) : 1), v = (m === undefined ? 1 : m ? m.v : 0) * kv; // kv = volume que a pessoa escolheu para esse jogador (radar)
       const t = ac.currentTime, md = D3.mode;
       if (Math.abs(v - uV) > .004 || (v === 0 && uV !== 0)) { uV = v; vol.gain.setTargetAtTime(v, t, .09) }
-      if (m && md == '3dp') { girar('hr'); if (rota == 'hr') { let [az, el] = d3Pos(m); el = Math.max(-1.35, Math.min(1.35, el * 1.35)); lugar(az, el, t, m.d); alt.gain.setTargetAtTime(Math.max(-9, Math.min(6, el * 5)), t, .2); par.gain.setTargetAtTime(m.c < 6000 ? -5 : 0, t, .2) } pan.pan.setTargetAtTime(0, t, .15) }
-      else { girar('st'); alt.gain.setTargetAtTime(0, t, .2); par.gain.setTargetAtTime(0, t, .2); pan.pan.setTargetAtTime(m && md == '3d' ? Math.max(-1, Math.min(1, m.p)) : 0, t, .15) }
+      if (m && md == '3dp') { girar('hr'); if (rota == 'hr') { let [az, el] = d3Pos(m); el = Math.max(-1.35, Math.min(1.35, el * 1.35)); lugar(az, el, t, m.d); ir(alt.gain, Math.max(-9, Math.min(6, el * 5)), t, .2, .1); ir(par.gain, m.c < 6000 ? -5 : 0, t, .2) } ir(pan.pan, 0, t, .15) }
+      else { girar('st'); ir(alt.gain, 0, t, .2); ir(par.gain, 0, t, .2); ir(pan.pan, m && md == '3d' ? Math.max(-1, Math.min(1, m.p)) : 0, t, .15, .02) }
       // corte em CENTS (escala de oitavas): a transição soa uniforme. Fecha rápido (parede, água), abre devagar (sair do abafado)
-      const alvo = 1200 * Math.log2(Math.max(380, m ? m.c : 20000) / 20000); lp.detune.setTargetAtTime(alvo, t, alvo < (lp._a || 0) ? .07 : .26); lp._a = alvo;
-      if (envio) { const rv = m && m.r ? Math.min(.55, m.e * .6) : 0; envio.gain.setTargetAtTime(rv, t, .45); if (m) try { rvBus(ac).usar(m.r) } catch (e) {} }
+      const alvo = 1200 * Math.log2(Math.max(380, m ? m.c : 20000) / 20000); ir(lp.detune, alvo, t, alvo < (mira.get(lp.detune) || 0) ? .07 : .26, 25);
+      if (envio) { const rv = m && m.r ? Math.min(.55, m.e * .6) : 0; ir(envio.gain, rv, t, .45); if (m) try { rvBus(ac).usar(m.r) } catch (e) {} }
     },
     parar() { [src, lp, alt, par, pan, vol, hr, ...(ap ? Object.values(ap) : []), ...extra].forEach(n => { try { n && n.disconnect() } catch (e) {} }); tag.srcObject = null }
   };

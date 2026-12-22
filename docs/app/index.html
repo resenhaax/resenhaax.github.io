@@ -7,8 +7,8 @@
 <meta name="claude:search" content="Resenha: chat em tempo real no estilo Discord para jogadores de Minecraft: canal Geral, presença online, calls de voz normal e por proximidade (MineHost), áudio, imagens e arquivos. Uma tag pixelada por usuário feita a partir dos emojis do aparelho e seletor com todos os emojis. Login opcional com usuário e senha para sincronizar entre aparelhos.">
 <meta name="app-version" content="27">
 <meta name="app-min" content="26">
-<meta name="app-key" content="c7e8b7d251ca0c22e21b0083">
-<meta name="app-hash" content="d3a930e53acd16b01fb0999dd38863176335f1b036dbd7ed382fd0d4b85fab1a">
+<meta name="app-key" content="8c05b5ccfb3de1a2cfb8fd48">
+<meta name="app-hash" content="f9805dc2e761a84ada843e87778531500186473d1ade507f484aeed1254421f1">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <script>
 /* @@VIGIA — se o app não abrir 3 vezes seguidas, limpa só o CACHE do navegador (nunca os dados da conta) e recarrega uma vez */
@@ -1001,16 +1001,22 @@ async function qStats(pc){const r={};try{const st=await pc.getStats(),rep={};let
 /* qualidade da ligação (como as barrinhas do Discord): perda nos dois sentidos + ida e volta. _nivel aparece no cartão; _fraca faz o envio ficar mais leve */
 function medeSinal(pc,q,s){let perda=s.ol||0;
  if(s.pk!=null&&s.pl!=null){if(q.lp!=null){const rec=s.pk-q.lr,per=Math.max(0,s.pl-q.lp);if(rec+per>20)perda=Math.max(perda,per/(rec+per))}q.lr=s.pk;q.lp=s.pl}
- const rtt=s.rtt||0;pc._nivel=perda>.08||rtt>.4?1:perda>.03||rtt>.2?2:3;pc._ms=s.rtt!=null?Math.round(rtt*1000):null;
+ const rtt=s.rtt||0;pc._nivel=perda>.08||rtt>.4?1:perda>.03||rtt>.2?2:3;pc._ms=s.rtt!=null?Math.round(rtt*1000):null;pc._perda=perda;
  /* entra no modo leve após 2 medições ruins e só sai após 5 boas, para não ficar alternando */
  if((s.ol||0)>.06||rtt>.4){q.boa=0;if((q.ruim=(q.ruim||0)+1)>=2)pc._fraca=1}else{q.ruim=0;if((q.boa=(q.boa||0)+1)>=5)pc._fraca=0}
  /* rede boa = pouco atraso; perdendo pacote = mais folga (sobe na hora, desce aos poucos) */
  const quer=pc._fraca?160:perda>.03?100:40;q.alvo=quer>=(q.alvo||60)?quer:Math.max(quer,q.alvo-10);
  pc.getReceivers().forEach(r=>{if(r.track&&r.track.kind=='audio')folga(r,q.alvo)})}
-function pintaSinal(){if(!INCALL)return;document.querySelectorAll('#cg .ct[data-k]').forEach(t=>{const pc=PC[t.dataset.k];let e=t.querySelector('.sinal');if(!pc){e&&e.remove();return}
- if(!e){e=document.createElement('small');e.className='sinal';e.style.cssText='position:absolute;left:8px;top:8px;z-index:3;padding:2px 7px;border-radius:8px;background:#000a;font-size:11px;font-weight:700;pointer-events:none';t.append(e)}
- const on=pc.connectionState=='connected',n=on?pc._nivel||0:0,txt=!on?'conectando…':!n?'medindo…':['','▂ fraca','▂▄ média','▂▄▆ boa'][n]+(pc._ms!=null?' · '+pc._ms+' ms':'');
- if(e.textContent!==txt){e.textContent=txt;e.style.color=['#ddd','#ff6b6b','#f0b232','#4ade80'][n]}})}
+function pintaSinal(){if(!INCALL||document.hidden)return;
+ const vivas=Object.values(PC).filter(p=>p.connectionState=='connected'&&p._ms!=null).sort((x,y)=>x._ms-y._ms),meio=vivas[vivas.length>>1];
+ document.querySelectorAll('#cg .ct[data-k]').forEach(t=>{const eu=t.dataset.k=='me',pc=eu?meio:PC[t.dataset.k];let e=t.querySelector('.sinal');
+ if(!pc&&!eu){e&&e.remove();return}
+ if(!e){e=document.createElement('small');e.className='sinal';e.style.cssText='position:absolute;left:8px;top:8px;z-index:3;display:flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;background:#000b;color:#fff;font:600 12px/1 system-ui;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none';t.append(e)}
+ const on=pc&&(eu||pc.connectionState=='connected'),n=on?pc._nivel||0:0,perda=n?Math.round((pc._perda||0)*100):0;
+ const txt=!pc?(Object.keys(PC).length?'medindo…':'só você na call'):!on?'conectando…':!n?'medindo…':(eu?'seu ping ':'')+(pc._ms!=null?pc._ms+' ms':['','fraca','média','boa'][n])+(perda?' · '+perda+'% perda':'');
+ const chave=n+txt;if(e.dataset.s===chave)return;e.dataset.s=chave;const cor=['#888','#ff6b6b','#f0b232','#4ade80'][n];
+ e.innerHTML='<span style="display:flex;align-items:flex-end;gap:2px;height:11px">'+[5,8,11].map((h,i)=>'<i style="width:3px;border-radius:1px;height:'+h+'px;background:'+(i<n?cor:'#fff3')+'"></i>').join('')+'</span><span>'+txt+'</span>';
+ e.title=n?'Conexão '+['','fraca','média','boa'][n]:''})}
 setInterval(pintaSinal,1000);
 /* trocou de Wi-Fi para dados móveis (ou a internet voltou): procura a rota nova na hora, sem esperar a ligação cair */
 let trocaT=0;const trocouRede=()=>{clearTimeout(trocaT);trocaT=setTimeout(()=>{if(INCALL)Object.values(PC).forEach(pc=>{try{pc.restartIce()}catch(e){}})},800)};
@@ -1615,7 +1621,7 @@ const AUTO=q.get('ligou')=='1',HOST=AUTO||!!(q.get('prox')&&q.get('k'));Object.d
 const cp=(t,b)=>{navigator.clipboard?.writeText(t).then(()=>{toast('Copiado: '+t);if(b){const o=b.textContent;b.textContent='Copiado!';setTimeout(()=>b.textContent=o,1500)}})};
 const split=s=>{const m=String(s).trim().match(/^\[?([^\]]+?)\]?(?::(\d+))?$/);return m?[m[1],m[2]]:[s,'']};
 const MKO='\u2063SRVOFF:';
-const srvInfo=m=>{const i=S.m.indexOf(m);for(let j=i+1;j<S.m.length;j++){const x=S.m[j];if(x.type=='text'&&typeof x.x=='string'&&(x.x.startsWith(MK)||x.x.startsWith(MKO)))return{ended:1,t:x.t}}return window.SRVST&&SRVST.on?{ended:0}:{ended:1,t:0}};
+const srvInfo=m=>{const i=S.m.indexOf(m);for(let j=i+1;j<S.m.length;j++){const x=S.m[j];if(x.type=='text'&&typeof x.x=='string'&&x.x!==m.x&&(x.x.startsWith(MK)||x.x.startsWith(MKO)))return{ended:1,t:x.t}}return window.SRVST&&SRVST.on?{ended:0}:{ended:1,t:0}};
 const srvRefresh=()=>document.querySelectorAll('#list .row.srvrow').forEach(d=>{const m=S.m.find(x=>x.id==d.dataset.id);if(!m)return;const i=S.m.indexOf(m);d.replaceWith(el(m,S.m[i-1]))});
 const hasOpen=()=>{for(let j=S.m.length-1;j>=0;j--){const x=S.m[j];if(x.type=='text'&&typeof x.x=='string'){if(x.x.startsWith(MKO))return 0;if(x.x.startsWith(MK))return Date.now()-x.t<180000?1:0}}return 0};
 function card(d,m){const w=document.createElement('div');w.className='srvc';const si=srvInfo(m);
@@ -1631,7 +1637,8 @@ const el2=el;
 window.srvRow=(m,c,nome)=>{const d=el2(Object.assign({},m,{type:'text',x:' ',tags:[],lp:null,re:null}),null),b=d.querySelector('.bub');d.classList.remove('me');
 const i=d.querySelector('img.av');i.removeAttribute('data-u');i.src=SRV_LOGO;d.querySelector('.nm span').textContent=nome||cfg().n||'Servidor';d.querySelector('.tgs').remove();
 [...b.childNodes].forEach(n=>{if(!(n.nodeType==1&&n.matches('.nm,.ft')))n.remove()});b.insertBefore(c,b.querySelector('.ft'));return d};
-el=(m,p)=>{if(m.type=='text'&&typeof m.x=='string'&&m.x.startsWith(MKO)){let o={};try{o=JSON.parse(m.x.slice(MKO.length))}catch(e){}const n=document.createElement('div');n.className='sys srvoff';n.dataset.id=m.id;n.textContent=(o.n||'Servidor')+' foi encerrado às '+hm(m.t);return n}if(m.type=='text'&&typeof m.x=='string'&&m.x.startsWith(MK)){try{const o=JSON.parse(m.x.slice(MK.length)),d=srvRow(m,card(o,m),o.n);d.classList.add('srvrow');return d}catch(e){}}return el2(m,p)};
+const repetido=m=>{for(let j=S.m.indexOf(m)-1;j>=0;j--){const x=S.m[j];if(x.type=='text'&&typeof x.x=='string'&&(x.x.startsWith(MK)||x.x.startsWith(MKO)))return x.x===m.x&&m.t-x.t<600000}return false};
+el=(m,p)=>{if(m.type=='text'&&typeof m.x=='string'&&m.x.startsWith(MK)&&repetido(m)){const n=document.createElement('div');n.dataset.id=m.id;n.hidden=true;return n}if(m.type=='text'&&typeof m.x=='string'&&m.x.startsWith(MKO)){let o={};try{o=JSON.parse(m.x.slice(MKO.length))}catch(e){}const n=document.createElement('div');n.className='sys srvoff';n.dataset.id=m.id;n.textContent=(o.n||'Servidor')+' foi encerrado às '+hm(m.t);return n}if(m.type=='text'&&typeof m.x=='string'&&m.x.startsWith(MK)){try{const o=JSON.parse(m.x.slice(MK.length)),d=srvRow(m,card(o,m),o.n);d.classList.add('srvrow');return d}catch(e){}}return el2(m,p)};
 /* quem é o dono do servidor: quem publica srvh na sala (lembrado entre visitas) */
 const HU='mc_hostu',hostUsers=()=>{let a=[];try{a=JSON.parse(localStorage.getItem(HU))||[]}catch(e){}if(!Array.isArray(a))a=[];const v=(PEERS||[]).filter(p=>p.presence&&p.presence.srvh&&(p.presence.srvu||p.presence.u)).map(p=>p.presence.srvu||p.presence.u);const n=[...new Set([...v,...a])].slice(0,5);if(v.some(u=>!a.includes(u)))try{localStorage.setItem(HU,JSON.stringify(n))}catch(e){}return n};
 const fromHost=m=>HOST?m.u==(S.p&&S.p.user):hostUsers().includes(m.u);
@@ -1722,9 +1729,9 @@ mainMode=1;try{w.postMessage({stop:1});w.terminate()}catch(e){}let last='',bad=0
 const loop=async()=>{let gate=0;try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),1500);let r;try{r=await LNA.fetch(B+'/prox?k='+KK,{cache:'no-store',signal:ac.signal})}finally{clearTimeout(tm)}
 if(r.status==401){onW({err:'Chave inválida'});setTimeout(loop,5000);return}if(!r.ok)throw 0;bad=0;const t=await r.text();if(t!==last){last=t;onW({t})}else onW({alive:1})}catch(e){if(e&&e.lna)gate=1;else if(++bad>=6)onW({down:1})}setTimeout(loop,gate?Math.max(800,LNA.wait()):bad>=3?Math.min(10000,600*2**(bad-3)):w.fast?80:bad?300:400)};
 const sp=async()=>{let slow=0;if(w.who&&w.fast&&!LNA.blocked())try{await LNA.fetch(B+'/speak?k='+KK+'&n='+encodeURIComponent(w.who),{cache:'no-store'})}catch(e){slow=1}setTimeout(sp,slow?2000:150)};loop();sp();return true};
-const onW=d=>{if(d.t)wOk=1;if(d.err)return toast(d.err);if(d.down){if(!wOk&&!mainMode){tryMain();}if(window.SRVST&&!SRVST.on)return;window._offAt=window._offAt||Date.now();if(Date.now()-window._offAt<10000)return;rlog('MineHost não responde há 10 s',1);setSrv(false,1);return}
+const onW=d=>{if(d.t)wOk=1;if(d.err)return toast(d.err);if(d.down){if(!wOk&&!mainMode){tryMain();}if(window.SRVST&&!SRVST.on)return;window._offAt=window._offAt||Date.now();if(Date.now()-window._offAt<30000)return;rlog('MineHost não responde há 30 s',1);setSrv(false,1);return}
 if(d.alive){window._offAt=0;if(!SRVST||!SRVST.on)return;return}
-let j;try{j=JSON.parse(d.t)}catch(x){return}const on=!!(j.on&&(j.running||j.sleep));if(on)window._offAt=0;if(!window.SRVST||SRVST.on!==on){if(!on&&window.SRVST&&SRVST.on){window._offAt=window._offAt||Date.now();if(Date.now()-window._offAt<10000)return}setSrv(on,1)}if(!on||typeof j.p!='string')return;
+let j;try{j=JSON.parse(d.t)}catch(x){return}const on=!!(j.on&&(j.running||j.sleep));if(on)window._offAt=0;if(!window.SRVST||SRVST.on!==on){if(!on&&window.SRVST&&SRVST.on){window._offAt=window._offAt||Date.now();if(Date.now()-window._offAt<30000)return}setSrv(on,1)}if(!on||typeof j.p!='string')return;
 if(PX3.on&&typeof j.f=='string'&&typeof j.r=='string'){px3HostR(j.r,j.rs);px3HostF(j.f,j.fs)}const v3=px3Live();
 const z=j.p.slice(j.p.indexOf('|',2)+1);if(z===window._pxz)return;const P=pxParse(j.p);if(!P)return;window._pxz=z;window._pxLg={p:j.p,sg:j.sg||''};if(!v3){P.sp=j.p;P.sg=j.sg||'';PX=P;try{proxTick()}catch(x){}}
 if(!proxPeers())return;/* ninguém ouvindo: não gasta rede */

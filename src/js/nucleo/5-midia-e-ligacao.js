@@ -42,16 +42,22 @@ async function qStats(pc){const r={};try{const st=await pc.getStats(),rep={};let
 /* qualidade da ligação (como as barrinhas do Discord): perda nos dois sentidos + ida e volta. _nivel aparece no cartão; _fraca faz o envio ficar mais leve */
 function medeSinal(pc,q,s){let perda=s.ol||0;
  if(s.pk!=null&&s.pl!=null){if(q.lp!=null){const rec=s.pk-q.lr,per=Math.max(0,s.pl-q.lp);if(rec+per>20)perda=Math.max(perda,per/(rec+per))}q.lr=s.pk;q.lp=s.pl}
- const rtt=s.rtt||0;pc._nivel=perda>.08||rtt>.4?1:perda>.03||rtt>.2?2:3;pc._ms=s.rtt!=null?Math.round(rtt*1000):null;
+ const rtt=s.rtt||0;pc._nivel=perda>.08||rtt>.4?1:perda>.03||rtt>.2?2:3;pc._ms=s.rtt!=null?Math.round(rtt*1000):null;pc._perda=perda;
  /* entra no modo leve após 2 medições ruins e só sai após 5 boas, para não ficar alternando */
  if((s.ol||0)>.06||rtt>.4){q.boa=0;if((q.ruim=(q.ruim||0)+1)>=2)pc._fraca=1}else{q.ruim=0;if((q.boa=(q.boa||0)+1)>=5)pc._fraca=0}
  /* rede boa = pouco atraso; perdendo pacote = mais folga (sobe na hora, desce aos poucos) */
  const quer=pc._fraca?160:perda>.03?100:40;q.alvo=quer>=(q.alvo||60)?quer:Math.max(quer,q.alvo-10);
  pc.getReceivers().forEach(r=>{if(r.track&&r.track.kind=='audio')folga(r,q.alvo)})}
-function pintaSinal(){if(!INCALL)return;document.querySelectorAll('#cg .ct[data-k]').forEach(t=>{const pc=PC[t.dataset.k];let e=t.querySelector('.sinal');if(!pc){e&&e.remove();return}
- if(!e){e=document.createElement('small');e.className='sinal';e.style.cssText='position:absolute;left:8px;top:8px;z-index:3;padding:2px 7px;border-radius:8px;background:#000a;font-size:11px;font-weight:700;pointer-events:none';t.append(e)}
- const on=pc.connectionState=='connected',n=on?pc._nivel||0:0,txt=!on?'conectando…':!n?'medindo…':['','▂ fraca','▂▄ média','▂▄▆ boa'][n]+(pc._ms!=null?' · '+pc._ms+' ms':'');
- if(e.textContent!==txt){e.textContent=txt;e.style.color=['#ddd','#ff6b6b','#f0b232','#4ade80'][n]}})}
+function pintaSinal(){if(!INCALL||document.hidden)return;
+ const vivas=Object.values(PC).filter(p=>p.connectionState=='connected'&&p._ms!=null).sort((x,y)=>x._ms-y._ms),meio=vivas[vivas.length>>1];
+ document.querySelectorAll('#cg .ct[data-k]').forEach(t=>{const eu=t.dataset.k=='me',pc=eu?meio:PC[t.dataset.k];let e=t.querySelector('.sinal');
+ if(!pc&&!eu){e&&e.remove();return}
+ if(!e){e=document.createElement('small');e.className='sinal';e.style.cssText='position:absolute;left:8px;top:8px;z-index:3;display:flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;background:#000b;color:#fff;font:600 12px/1 system-ui;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none';t.append(e)}
+ const on=pc&&(eu||pc.connectionState=='connected'),n=on?pc._nivel||0:0,perda=n?Math.round((pc._perda||0)*100):0;
+ const txt=!pc?(Object.keys(PC).length?'medindo…':'só você na call'):!on?'conectando…':!n?'medindo…':(eu?'seu ping ':'')+(pc._ms!=null?pc._ms+' ms':['','fraca','média','boa'][n])+(perda?' · '+perda+'% perda':'');
+ const chave=n+txt;if(e.dataset.s===chave)return;e.dataset.s=chave;const cor=['#888','#ff6b6b','#f0b232','#4ade80'][n];
+ e.innerHTML='<span style="display:flex;align-items:flex-end;gap:2px;height:11px">'+[5,8,11].map((h,i)=>'<i style="width:3px;border-radius:1px;height:'+h+'px;background:'+(i<n?cor:'#fff3')+'"></i>').join('')+'</span><span>'+txt+'</span>';
+ e.title=n?'Conexão '+['','fraca','média','boa'][n]:''})}
 setInterval(pintaSinal,1000);
 /* trocou de Wi-Fi para dados móveis (ou a internet voltou): procura a rota nova na hora, sem esperar a ligação cair */
 let trocaT=0;const trocouRede=()=>{clearTimeout(trocaT);trocaT=setTimeout(()=>{if(INCALL)Object.values(PC).forEach(pc=>{try{pc.restartIce()}catch(e){}})},800)};

@@ -20,8 +20,16 @@ por();
 /* campo "Baixar o Resenha" do menu: continua ali mesmo depois do "Agora não" */
 window.baixarResenha=()=>{document.getElementById('pgbx')?.remove();const w=document.createElement('div');w.id='pgbx';
  const m=document.getElementById('pcs'),pc=innerWidth>=900&&m;w.style.left=(pc?m.getBoundingClientRect().right:0)+'px';
- const card=(t,d,href)=>`<a href="${href}" rel="noopener"><b>${t}</b><small>${d}</small><i>Baixar</i></a>`;
- w.innerHTML=`<header>Baixar o Resenha<button class="btn">Voltar</button></header><div class="pgl"><p>O Resenha é o chat da galera do Minecraft: canal Geral, calls e avisos de quando o servidor liga. Escolha o seu aparelho.</p>${card('Android','Arquivo APK. A call continua com a tela apagada. Se o celular pedir, permita instalar desta fonte.',apk)}${card('Windows','Instalador. O app fica na bandeja do PC.',exe)}${card('Windows sem instalação','Use se o instalador não abrir.',portatil)}<div><b>iPhone e iPad</b><small>No Safari, toque em Compartilhar e em “Adicionar à Tela de Início”.</small></div></div>`;
+ const ua=navigator.userAgent,so=/Android/i.test(ua)?'a':/iPhone|iPad/i.test(ua)?'i':'w';
+ const main={a:['Baixar para Android',apk],w:['Baixar para Windows',exe],i:['Como instalar no iPhone','#pg-so']}[so];
+ const dl=(k,t,d,href,cta)=>`<li${k==so?' class="eu"':''}><div><b>${t}</b><small>${d}</small></div>${href?`<a href="${href}" rel="noopener">${cta}</a>`:''}</li>`;
+ const ft=(t,d)=>`<div><b>${t}</b><small>${d}</small></div>`;
+ w.innerHTML=`<header>Baixar o Resenha<button class="btn">Voltar</button></header><div class="pgl">
+ <section class="hero"><div><h1>A call da galera do Minecraft, direto no seu aparelho.</h1><p>Chat no canal Geral, chamadas de voz e vídeo e aviso de quando o servidor liga.</p><a class="cta" href="${main[1]}" rel="noopener">${main[0]}</a></div>
+ <div class="mock" aria-hidden="true"><em>Call no Geral</em><span><i>M</i><i>D</i><i>J</i></span><u></u></div></section>
+ <section class="ft">${ft('Calls com a tela apagada','No Android a conversa continua enquanto o celular está bloqueado.')}${ft('Sempre à mão no PC','No Windows o app fica na bandeja, pronto para abrir.')}${ft('Aviso do servidor','Saiba quando ligou e entre na call por proximidade.')}</section>
+ <section id="pg-so"><h2>Escolha o seu aparelho</h2><ul>${dl('a','Android','Arquivo APK. Se o celular pedir, permita instalar desta fonte.',apk,'Baixar APK')}${dl('w','Windows','Instalador recomendado.',exe,'Baixar instalador')}${dl('p','Windows sem instalação','Use se o instalador não abrir.',portatil,'Baixar portátil')}${dl('i','iPhone e iPad','No Safari, toque em Compartilhar e em “Adicionar à Tela de Início”.')}</ul></section></div>`;
+ const h=w.querySelector('.cta');if(so=='i')h.onclick=e=>{e.preventDefault();w.querySelector('#pg-so').scrollIntoView({behavior:'smooth'})};
  w.querySelector('button').onclick=()=>w.remove();document.body.append(w)};
 addEventListener('click',e=>{if(e.target.closest('#pcs [data-a]:not([data-a=baixar])'))document.getElementById('pgbx')?.remove()},true);
 })();

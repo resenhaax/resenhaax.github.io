@@ -7,8 +7,8 @@
 <meta name="claude:search" content="Resenha: chat em tempo real no estilo Discord para jogadores de Minecraft: canal Geral, presença online, calls de voz normal e por proximidade (MineHost), áudio, imagens e arquivos. Uma tag pixelada por usuário feita a partir dos emojis do aparelho e seletor com todos os emojis. Login opcional com usuário e senha para sincronizar entre aparelhos.">
 <meta name="app-version" content="26">
 <meta name="app-min" content="26">
-<meta name="app-key" content="da2d43739af4d9b897667e31">
-<meta name="app-hash" content="ec48682e73bad48e552bf203c55a0b12abb19924dfcaf6790e5bd7558a9d09bd">
+<meta name="app-key" content="cd9a6819d183ae27dd48d321">
+<meta name="app-hash" content="e708e3dce9967163276d4f42a6bbb447120dd41c87c72454117b89a1d70ce321">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <script>
 /* @@VIGIA — se o app não abrir 3 vezes seguidas, limpa só o CACHE do navegador (nunca os dados da conta) e recarrega uma vez */
@@ -1699,7 +1699,8 @@ const mirror=()=>{const on=!!(VID.cam&&C.mir&&!C.id&&C.facing=='user'||VID.cam&&
 let H=null;const track=()=>H?H.raw:VID.cam&&VID.cam.getVideoTracks()[0],label=()=>{const t=track();return t?t.label||'':''};
 const refresh=s=>document.querySelectorAll('video').forEach(v=>{if(v.srcObject===s){v.srcObject=null;v.srcObject=s;try{v.play().catch(()=>{})}catch(e){}}});
 async function trocar(extra){
- const s=VID.cam;if(!s)return;hdOff();const old=track(),prev={...C};Object.assign(C,extra);
+ const s=VID.cam;if(!s)return;
+ if(Object.keys(extra).join()=='h'){const[W,Y]=DIM[extra.h];hdOff();try{await track().applyConstraints({width:{ideal:W},height:{ideal:Y}});C.h=extra.h;C.set=true;save()}catch(e){toast('Qualidade indisponível nesta câmera')}if(C.hd)hdOn();return 1}hdOff();const old=track(),prev={...C};Object.assign(C,extra);
  const por=async()=>{const ns=await g0({video:vc()}),nt=ns.getVideoTracks()[0];
   Object.values(PC).forEach(pc=>pc.getSenders().forEach(se=>{if(se.track===old)se.replaceTrack(nt).catch(()=>{})}));
   if(old)s.removeTrack(old);s.addTrack(nt);try{nt.contentHint='motion'}catch(e){}nt.onended=()=>stopVid('cam');return nt};
@@ -1707,11 +1708,15 @@ async function trocar(extra){
  catch(e){Object.assign(C,prev);try{await por();mirror();refresh(s)}catch(x){try{stopVid('cam')}catch(y){}}toast('Não consegui trocar a câmera');return 0}}
 /* Melhorar imagem: processa no próprio aparelho (WebGL), nada sai dele além do vídeo já tratado */
 const usar=(s,de,para)=>{Object.values(PC).forEach(pc=>pc.getSenders().forEach(se=>{if(se.track===de)se.replaceTrack(para).catch(()=>{})}));s.removeTrack(de);s.addTrack(para);refresh(s)};
-const FS=`precision mediump float;varying vec2 v;uniform sampler2D a,b;uniform vec2 px;uniform vec3 wb;uniform float g,dn,sh,k;
-void main(){vec3 c=texture2D(a,v).rgb;vec3 m=(texture2D(a,v+vec2(px.x,0.)).rgb+texture2D(a,v-vec2(px.x,0.)).rgb+texture2D(a,v+vec2(0.,px.y)).rgb+texture2D(a,v-vec2(0.,px.y)).rgb)*.25;
-vec3 d=c-m;vec3 r=mix(c,m,dn*.5*(1.-smoothstep(.02,.1,length(d))));r+=d*sh*smoothstep(.01,.06,length(d));
-r=pow(clamp(r*wb,0.,1.),vec3(g));r=mix(vec3(dot(r,vec3(.299,.587,.114))),r,1.06);
-vec3 p=texture2D(b,v).rgb;r=mix(r,p,k*dn*(1.-smoothstep(.03,.12,distance(r,p))));gl_FragColor=vec4(r,1.);}`;
+const FS=`precision mediump float;varying vec2 v;uniform sampler2D a,b;uniform vec2 px;uniform vec3 wb;uniform float lo,hi,g,dn,sh,k;
+vec3 t(vec2 o){return texture2D(a,v+o*px).rgb;}
+void main(){vec3 c=t(vec2(0.));vec3 m=(t(vec2(1.,0.))+t(vec2(-1.,0.))+t(vec2(0.,1.))+t(vec2(0.,-1.)))*.25;
+vec3 w=(t(vec2(6.,6.))+t(vec2(-6.,6.))+t(vec2(6.,-6.))+t(vec2(-6.,-6.)))*.25;
+float e=length(c-m);vec3 r=mix(c,m,dn*(1.-smoothstep(.02,.09,e)));
+r+=(c-m)*sh*smoothstep(.008,.05,e)+(c-w)*.22;
+r=clamp((r*wb-lo)/(hi-lo),0.,1.);r=pow(r,vec3(g));
+r=clamp(mix(vec3(dot(r,vec3(.299,.587,.114))),r,1.14),0.,1.);
+vec3 p=texture2D(b,v).rgb;r=mix(r,p,k*dn*(1.-smoothstep(.03,.1,distance(r,p))));gl_FragColor=vec4(r,1.);}`;
 async function hdOn(){const s=VID.cam;if(!s||H)return;const raw=s.getVideoTracks()[0],h=H={s,raw,on:1};
  try{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.srcObject=new MediaStream([raw]);await v.play();if(H!==h)return;
   const cv=document.createElement('canvas'),W=cv.width=v.videoWidth,Y=cv.height=v.videoHeight,gl=cv.getContext('webgl',{alpha:false,antialias:false});if(!gl||!cv.captureStream)throw Error('sem WebGL');
@@ -1721,13 +1726,14 @@ async function hdOn(){const s=VID.cam;if(!s||H)return;const raw=s.getVideoTracks
   const U_=n=>gl.getUniformLocation(P,n),tex=i=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(q=>gl.texParameteri(gl.TEXTURE_2D,q,gl.CLAMP_TO_EDGE));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,1,1,0,gl.RGB,gl.UNSIGNED_BYTE,null);return t};
   tex(0);tex(1);gl.uniform1i(U_('a'),0);gl.uniform1i(U_('b'),1);gl.uniform2f(U_('px'),1/W,1/Y);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
   const sm=document.createElement('canvas');sm.width=64;sm.height=36;const x=sm.getContext('2d',{willReadFrequently:true});
-  let n=0,lento=0,last=-1,cur={g:1,dn:.15,sh:.5,r:1,g2:1,b:1},alvo={...cur};
-  const medir=()=>{x.drawImage(v,0,0,64,36);const d=x.getImageData(0,0,64,36).data;let r=0,g=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2]}const q=64*36*255;r/=q;g/=q;b/=q;
-   const L=Math.max(.02,.299*r+.587*g+.114*b),lim=(a,i,f)=>Math.min(f,Math.max(i,a)),dn=lim((.5-L)*1.6,.12,.65);
-   alvo={g:L<.45?lim(Math.log(.45)/Math.log(L),.68,1):L>.65?1.12:1,dn,sh:.75-dn*.7,r:lim(1+(L/Math.max(r,.02)-1)*.4,.9,1.1),g2:lim(1+(L/Math.max(g,.02)-1)*.4,.92,1.08),b:lim(1+(L/Math.max(b,.02)-1)*.4,.9,1.1)}};
-  const passo=()=>{if(v.currentTime===last)return;last=v.currentTime;const t0=performance.now();if(n%20==0)medir();for(const q in cur)cur[q]+=(alvo[q]-cur[q])*.08;
+  let n=0,lento=0,last=-1,cur={lo:0,hi:1,g:1,dn:.15,sh:.7,r:1,g2:1,b:1},alvo={...cur};
+  const medir=()=>{x.drawImage(v,0,0,64,36);const d=x.getImageData(0,0,64,36).data,ys=[];let r=0,g=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2];ys.push((.299*d[i]+.587*d[i+1]+.114*d[i+2])/255)}
+   ys.sort((p,q)=>p-q);const q=ys.length*255;r/=q;g/=q;b/=q;const lim=(a,i,f)=>Math.min(f,Math.max(i,a));
+   const L=Math.max(.02,.299*r+.587*g+.114*b),lo=lim(ys[Math.floor(ys.length*.02)]*.92,0,.24),hi=lim(ys[Math.floor(ys.length*.98)]*1.02,.68,1),med=lim((L-lo)/(hi-lo),.05,.9),dn=lim((.45-L)*1.5,.12,.6),wb=c=>lim(1+(L/Math.max(c,.02)-1)*.55,.86,1.16);
+   alvo={lo,hi,g:lim(Math.log(.5)/Math.log(med),.65,1.15),dn,sh:1.1-dn,r:wb(r),g2:wb(g),b:wb(b)};if(!n)Object.assign(cur,alvo)};
+  const passo=()=>{if(v.currentTime===last)return;last=v.currentTime;const t0=performance.now();if(document.body.classList.contains('q-leve')){if(h.out&&s.getTracks().includes(h.out)){h.pausa=1;usar(s,h.out,raw)}return}if(h.pausa){h.pausa=0;usar(s,raw,h.out)}if(n%15==0)medir();for(const q in cur)cur[q]+=(alvo[q]-cur[q])*.08;
    gl.viewport(0,0,W,Y);gl.activeTexture(gl.TEXTURE0);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,v);
-   gl.uniform1f(U_('g'),cur.g);gl.uniform1f(U_('dn'),cur.dn);gl.uniform1f(U_('sh'),cur.sh);gl.uniform3f(U_('wb'),cur.r,cur.g2,cur.b);gl.uniform1f(U_('k'),n?1:0);gl.drawArrays(gl.TRIANGLES,0,3);
+   gl.uniform1f(U_('lo'),cur.lo);gl.uniform1f(U_('hi'),cur.hi);gl.uniform1f(U_('g'),cur.g);gl.uniform1f(U_('dn'),cur.dn);gl.uniform1f(U_('sh'),cur.sh);gl.uniform3f(U_('wb'),cur.r,cur.g2,cur.b);gl.uniform1f(U_('k'),n?1:0);gl.drawArrays(gl.TRIANGLES,0,3);
    gl.activeTexture(gl.TEXTURE1);gl.copyTexImage2D(gl.TEXTURE_2D,0,gl.RGB,0,0,W,Y,0);n++;
    lento=performance.now()-t0>28?lento+1:Math.max(0,lento-1);if(lento>45){C.hd=false;save();hdOff();toast('Melhoria desligada: este aparelho ficou lento');desenhar()}};
   passo();const out=cv.captureStream(30).getVideoTracks()[0];try{out.contentHint='motion'}catch(e){}
@@ -1740,8 +1746,9 @@ document.addEventListener('visibilitychange',()=>{const h=H;if(h&&h.out)document
 const I={girar:'M4 8h3l2-3h6l2 3h3v11H4zM9 13a3 3 0 0 1 5-2m1 2a3 3 0 0 1-5 2M14 9v2h-2M10 17v-2h2',lista:'M3 7h12v10H3zM15 11l6-3v8l-6-3',mir:'M12 3v18M9 7l-6 10h6zM15 7l6 10h-6z',hd:'M11 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16v5M16.5 18.5h5',luz:'M13 2L4 14h7l-1 8 9-12h-7z',zoom:'M10 4a6 6 0 1 0 0 12 6 6 0 0 0 0-12M15 15l5 5M7 10h6M10 7v6',off:'M3 3l18 18M3 7h9M15 11l6-3v8M15 14v3H3V7'};
 const bar=document.createElement('div');bar.id='camb';bar.hidden=true;document.body.append(bar);let devs=[],luz=false,zoom=false;
 const b=(nome,icone,fn,on)=>{const x=document.createElement('button');x.type='button';x.title=nome;x.setAttribute('aria-label',nome);if(on!=null)x.setAttribute('aria-pressed',!!on);
- x.innerHTML=I[icone]?`<svg viewBox="0 0 24 24"><path d="${I[icone]}"/></svg>`:icone;x.onclick=fn;bar.append(x)};
-async function desenhar(){try{devs=(await md.enumerateDevices()).filter(d=>d.kind=='videoinput')}catch(e){}
+ x.innerHTML=(I[icone]?`<svg viewBox="0 0 24 24"><path d="${I[icone]}"/></svg>`:icone)+`<span>${({girar:'Girar',lista:'Trocar',mir:'Espelhar',hd:'Melhorar',luz:'Lanterna',zoom:'Zoom'})[icone]||'Qualidade'}</span>`;x.onclick=fn;bar.append(x)};
+const achar=()=>md.enumerateDevices().then(l=>{devs=l.filter(d=>d.kind=='videoinput')}).catch(()=>{});md.addEventListener&&md.addEventListener('devicechange',()=>achar().then(desenhar));
+function desenhar(){
  const tr=track();if(!tr)return;const st=tr.getSettings?tr.getSettings():{},cap=tr.getCapabilities?tr.getCapabilities():{},cel=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);bar.textContent='';
  const depois=async p=>{await p;luz=false;desenhar()},prox=()=>devs[(devs.findIndex(d=>d.deviceId==st.deviceId)+1)%devs.length];
  if(cel)b('Girar câmera','girar',()=>depois(trocar({facing:st.facingMode=='environment'||/back|rear|traseira|environment/i.test(label())?'user':'environment',id:null})));
@@ -1751,10 +1758,14 @@ async function desenhar(){try{devs=(await md.enumerateDevices()).filter(d=>d.kin
  b('Melhorar imagem','hd',async()=>{C.hd=!C.hd;save();if(C.hd){await hdOn();if(C.hd)toast('Imagem melhorada neste aparelho')}else hdOff();desenhar()},!!C.hd);
  if(cap.torch)b('Lanterna','luz',async()=>{try{await tr.applyConstraints({advanced:[{torch:!luz}]});luz=!luz;desenhar()}catch(e){toast('Lanterna indisponível')}},luz);
  if(cap.zoom&&cap.zoom.max>cap.zoom.min){b('Zoom','zoom',()=>{zoom=!zoom;desenhar()},zoom);if(zoom){const r=document.createElement('input');r.type='range';r.setAttribute('aria-label','Nível de zoom');r.min=cap.zoom.min;r.max=cap.zoom.max;r.step=cap.zoom.step||.1;r.value=st.zoom||cap.zoom.min;r.oninput=()=>tr.applyConstraints({advanced:[{zoom:+r.value}]}).catch(()=>{});bar.append(r)}}
- b('Desligar câmera','off',()=>{hdOff();try{stopVid('cam')}catch(e){}bar.hidden=true})}
+}
+
+const P_={cam:'M3 7h12v10H3zM15 11l6-3v8l-6-3',scr:'M3 5h18v12H3zM8 21h8M12 17v4'};
+function estado(){for(const[id,k]of[['cam','cam'],['scr','screen']]){const x=document.getElementById(id);if(!x)continue;const on=!!(VID[k]||(id=='scr'&&VID.scr));if(x._on===on)continue;x._on=on;x.setAttribute('aria-pressed',on);
+ x.innerHTML=`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${P_[id]}${!on&&id=='cam'?'M3 3l18 18':''}"/></svg>`;x.title=id=='cam'?(on?'Desligar câmera':'Ligar câmera'):(on?'Parar de compartilhar':'Compartilhar tela');x.setAttribute('aria-label',x.title)}}
 setInterval(()=>{try{if(H&&(VID.cam!==H.s||(H.out&&H.out.readyState=='ended'))){H.raw.stop();hdOff()}
- const ver=!!(INCALL&&VID.cam);if(ver&&bar.hidden){bar.hidden=false;desenhar();if(C.hd)hdOn()}else if(!ver)bar.hidden=true;mirror()}catch(e){}},700);
-document.head.insertAdjacentHTML('beforeend','<style>#camb{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(120px + env(safe-area-inset-bottom,0px));z-index:64;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:max-content;max-width:calc(100vw - 16px);padding:6px;border-radius:18px;background:#111c;border:1px solid #fff2}#camb[hidden]{display:none}#camb button{width:44px;height:44px;border:0;border-radius:12px;background:#fff1;color:#fff;display:grid;place-items:center;cursor:pointer;font:600 12px inherit}#camb button[aria-pressed=true]{background:#1f6bff}#camb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#camb input{width:100%}</style>');
+ const ver=!!(INCALL&&VID.cam);if(ver&&bar.hidden){bar.hidden=false;desenhar();achar().then(desenhar);if(C.hd)hdOn()}else if(!ver)bar.hidden=true;mirror();estado()}catch(e){}},250);
+document.head.insertAdjacentHTML('beforeend','<style>#camb{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(120px + env(safe-area-inset-bottom,0px));z-index:64;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:max-content;max-width:calc(100vw - 16px);padding:6px;border-radius:18px;background:#2a2a2e;border:1px solid #47474e;box-shadow:0 12px 32px #000a}#camb[hidden]{display:none}#camb button{width:66px;height:56px;gap:3px;align-content:center;border:0;border-radius:12px;background:#fff1;color:#fff;display:grid;place-items:center;cursor:pointer;font:600 12px inherit}#camb button[aria-pressed=true]{background:#1f6bff}#camb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#camb span{font-size:10px;font-weight:600;line-height:1}#camb input{width:100%}</style>');
 })();
 </script>
 <script type="text/plain" class="app">
@@ -2158,6 +2169,37 @@ html:root body #app#app>.top{background:#1b1b20!important}
 html body #list .row .msis time{display:inline!important;visibility:visible!important;opacity:1!important;position:static!important}
 html body #pcs .ch.bx{flex-direction:row;align-items:center;background:none;color:var(--mu);font-weight:400}
 #pcs .ch.bx span{display:none}
+
+#pgbx .pgl{overflow:auto;flex:1;padding:0 max(20px,calc((100% - 900px)/2)) 40px}
+#pgbx section{padding:28px 0;border-bottom:1px solid #ffffff14}#pgbx section:last-child{border:0}
+#pgbx .hero{display:flex;flex-wrap:wrap;gap:32px;align-items:center;padding:44px 0}#pgbx .hero>div:first-child{flex:1 1 320px}
+#pgbx h1{margin:0 0 12px;font-size:clamp(28px,4vw,42px);line-height:1.12;letter-spacing:-.02em;text-wrap:balance}
+#pgbx h2{margin:0 0 12px;font-size:20px}#pgbx p{margin:0 0 22px;color:var(--mu);line-height:1.55;max-width:46ch}
+#pgbx small{display:block;color:var(--mu);line-height:1.5;margin-top:4px}
+#pgbx a{display:inline-block;text-decoration:none;font-weight:700;border-radius:10px;padding:10px 16px;background:#2c2c30;color:#fff;white-space:nowrap}
+#pgbx .cta,#pgbx li.eu a{background:#1f6bff}#pgbx .cta{padding:14px 24px}
+#pgbx .mock{flex:0 1 270px;margin:auto;background:#232327;border:1px solid #38383d;border-radius:20px;padding:20px;display:grid;gap:18px}
+#pgbx .mock em{font-style:normal;font-weight:700}#pgbx .mock span{display:flex;gap:12px;justify-content:center}
+#pgbx .mock i{font-style:normal;font-weight:700;width:54px;height:54px;border-radius:50%;background:#1f6bff;display:grid;place-items:center}#pgbx .mock i:first-child{box-shadow:0 0 0 3px #3ba55d!important}#pgbx .mock i+i{background:#44444b}
+#pgbx .mock u{height:38px;width:38px;margin:auto;border-radius:50%;background:#e5484d}
+#pgbx .ft{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+#pgbx ul{list-style:none;margin:0;padding:0}#pgbx li{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 0;border-top:1px solid #ffffff14}#pgbx li>div{flex:1 1 220px}
+/* menu lateral: um só item marcado */
+body:has(#pgbx) #pcs .ch:not([data-a=baixar]){background:none!important;color:var(--mu)!important;box-shadow:none!important}
+body:has(#pgbx) #pcs .ch:not([data-a=baixar])::after{display:none}
+html body:has(#pgbx) #pcs .ch[data-a=baixar]{background:#ffffff14!important;color:#fff!important}
+html body #pcs .ch{min-height:42px;font-weight:600;transition:none}
+html body #pcs .ch.on,html body:has(#pgbx) #pcs .ch[data-a=baixar]{box-shadow:inset 3px 0 0 #1f6bff!important}
+html body #pcs .ch[data-a=baixar]{gap:10px}
+html body #pcs .ch[data-a=baixar]::before{content:"";width:20px;height:20px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M12 3v12m-5-5 5 5 5-5M4 21h16'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M12 3v12m-5-5 5 5 5-5M4 21h16'/%3E%3C/svg%3E") center/contain no-repeat}
+/* janelas (Filtros, Som etc.): fundo escurecido e painel destacado */
+html body #sheet{background:rgba(0,0,0,.68)!important;backdrop-filter:blur(3px)}
+html body #sheet .sh{background:#2a2a2e!important;border:1px solid #47474e;box-shadow:0 24px 60px #000a!important}
+html body #sheet .sh .top{background:#2a2a2e!important;border-bottom:1px solid #ffffff1a}
+html body #sheet .cpk>.btn:not(.pr){background:#36363b}html body #sheet .cpk>.btn small{display:block}
+html body #call #cpop25{background:#2a2a2e!important;border:1px solid #47474e;box-shadow:0 18px 50px #000c!important}
+/* botões de câmera e tela mostram o estado */
+html body #call .cb #cam[aria-pressed=true],html body #call .cb #scr[aria-pressed=true]{background:#fff!important;color:#111!important}
 </style>
 <script type="text/plain" class="app">
 /* Ao entrar pelo navegador, o chat mostra uma mensagem com os botões para baixar o app. */
@@ -2181,8 +2223,16 @@ por();
 /* campo "Baixar o Resenha" do menu: continua ali mesmo depois do "Agora não" */
 window.baixarResenha=()=>{document.getElementById('pgbx')?.remove();const w=document.createElement('div');w.id='pgbx';
  const m=document.getElementById('pcs'),pc=innerWidth>=900&&m;w.style.left=(pc?m.getBoundingClientRect().right:0)+'px';
- const card=(t,d,href)=>`<a href="${href}" rel="noopener"><b>${t}</b><small>${d}</small><i>Baixar</i></a>`;
- w.innerHTML=`<header>Baixar o Resenha<button class="btn">Voltar</button></header><div class="pgl"><p>O Resenha é o chat da galera do Minecraft: canal Geral, calls e avisos de quando o servidor liga. Escolha o seu aparelho.</p>${card('Android','Arquivo APK. A call continua com a tela apagada. Se o celular pedir, permita instalar desta fonte.',apk)}${card('Windows','Instalador. O app fica na bandeja do PC.',exe)}${card('Windows sem instalação','Use se o instalador não abrir.',portatil)}<div><b>iPhone e iPad</b><small>No Safari, toque em Compartilhar e em “Adicionar à Tela de Início”.</small></div></div>`;
+ const ua=navigator.userAgent,so=/Android/i.test(ua)?'a':/iPhone|iPad/i.test(ua)?'i':'w';
+ const main={a:['Baixar para Android',apk],w:['Baixar para Windows',exe],i:['Como instalar no iPhone','#pg-so']}[so];
+ const dl=(k,t,d,href,cta)=>`<li${k==so?' class="eu"':''}><div><b>${t}</b><small>${d}</small></div>${href?`<a href="${href}" rel="noopener">${cta}</a>`:''}</li>`;
+ const ft=(t,d)=>`<div><b>${t}</b><small>${d}</small></div>`;
+ w.innerHTML=`<header>Baixar o Resenha<button class="btn">Voltar</button></header><div class="pgl">
+ <section class="hero"><div><h1>A call da galera do Minecraft, direto no seu aparelho.</h1><p>Chat no canal Geral, chamadas de voz e vídeo e aviso de quando o servidor liga.</p><a class="cta" href="${main[1]}" rel="noopener">${main[0]}</a></div>
+ <div class="mock" aria-hidden="true"><em>Call no Geral</em><span><i>M</i><i>D</i><i>J</i></span><u></u></div></section>
+ <section class="ft">${ft('Calls com a tela apagada','No Android a conversa continua enquanto o celular está bloqueado.')}${ft('Sempre à mão no PC','No Windows o app fica na bandeja, pronto para abrir.')}${ft('Aviso do servidor','Saiba quando ligou e entre na call por proximidade.')}</section>
+ <section id="pg-so"><h2>Escolha o seu aparelho</h2><ul>${dl('a','Android','Arquivo APK. Se o celular pedir, permita instalar desta fonte.',apk,'Baixar APK')}${dl('w','Windows','Instalador recomendado.',exe,'Baixar instalador')}${dl('p','Windows sem instalação','Use se o instalador não abrir.',portatil,'Baixar portátil')}${dl('i','iPhone e iPad','No Safari, toque em Compartilhar e em “Adicionar à Tela de Início”.')}</ul></section></div>`;
+ const h=w.querySelector('.cta');if(so=='i')h.onclick=e=>{e.preventDefault();w.querySelector('#pg-so').scrollIntoView({behavior:'smooth'})};
  w.querySelector('button').onclick=()=>w.remove();document.body.append(w)};
 addEventListener('click',e=>{if(e.target.closest('#pcs [data-a]:not([data-a=baixar])'))document.getElementById('pgbx')?.remove()},true);
 })();
@@ -3304,9 +3354,86 @@ window.abrirFiltros=()=>{const w=document.createElement('div');w.className='cpk'
  const opcao=(nome,desc,ativo,acao)=>{const b=document.createElement('button');b.className='btn'+(ativo?' pr':'');b.setAttribute('aria-pressed',ativo);b.innerHTML=`<span><b>${nome}</b><small>${desc}</small></span>`;b.onclick=acao;w.append(b)};
  titulo('Filtro de voz');
  VOZES.forEach(([k,n,d])=>opcao(n,d,k==window.VOZ,()=>{window.VOZ=k;gravar('rs_voz',k);MIC&&MIC.filtro&&MIC.filtro(k);$('#sheet').hidden=true;toast('Voz: '+n)}));
+ titulo('Qualidade');
+ [['auto','Automática','Liga o modo leve se o aparelho ficar lento'],['alta','Alta','Todos os efeitos, tela em até 1080p'],['media','Média','Luz parada, tela em até 720p'],['leve','Desempenho','Sem efeitos, tela em 720p a 15 quadros']].forEach(([k,n,d])=>opcao(n,d,window.QUAL&&k==QUAL.get(),()=>{QUAL.set(k);$('#sheet').hidden=true;toast('Qualidade: '+n)}));
  titulo('Internet');
  opcao('Economia de dados: '+(window.ECO?'ligada':'desligada'),'Envia áudio e vídeo mais leves. A câmera perde qualidade.',window.ECO,()=>{window.ECO=!window.ECO;gravar('rs_eco',window.ECO?'1':'0');window.ajustaEnvio&&ajustaEnvio();$('#sheet').hidden=true;toast('Economia de dados '+(window.ECO?'ligada':'desligada'))});
  sheet('Filtros',w)};
+</script>
+<script type="text/plain" class="app">/* @@JS_QUALIDADE — modos de qualidade, luz na borda ao compartilhar a tela e modo leve automático */
+(()=>{
+const ler_=()=>{try{return localStorage.getItem('rs_qual')||'auto'}catch(e){return'auto'}};
+let modo=ler_(),fraco=(navigator.hardwareConcurrency||8)<=4&&(navigator.deviceMemory||8)<=4,ruins=0,trilha=null,aplicado='';
+const nivel=()=>window.ECO?'leve':modo!='auto'?modo:fraco?'leve':'alta';
+const TELA={alta:[1920,1080,30],media:[1280,720,30],leve:[1280,720,15]};
+document.head.insertAdjacentHTML('beforeend',`<style>
+#luz{position:fixed;inset:0;z-index:2147483000;pointer-events:none;--a:#1f6bffcc;--b:#9b5cffcc;
+background:linear-gradient(180deg,var(--a),transparent) top/100% 26px,linear-gradient(0deg,var(--b),transparent) bottom/100% 26px,linear-gradient(90deg,var(--b),transparent) left/26px 100%,linear-gradient(270deg,var(--a),transparent) right/26px 100%;background-repeat:no-repeat;border:2px solid #6d7dff;animation:luz 4s ease-in-out infinite}
+#luz[hidden]{display:none}
+@keyframes luz{50%{opacity:.55;filter:hue-rotate(45deg)}}
+body.q-media #luz{animation:none}
+body.q-leve #luz{animation:none;background:none;border-width:3px}
+html body.q-leve *,html body.q-leve *::before,html body.q-leve *::after{animation:none!important;transition:none!important;backdrop-filter:none!important;box-shadow:none!important;text-shadow:none!important}
+html body.q-leve .fx-rip{display:none!important}
+@media(prefers-reduced-motion:reduce){#luz{animation:none}}</style>`);
+const luz=document.createElement('div');luz.id='luz';luz.hidden=true;document.body.append(luz);
+function aplicar(){const n=nivel(),s=VID.scr,t=s&&s.getVideoTracks()[0];
+ luz.hidden=!t;
+ ['alta','media','leve'].forEach(k=>document.body.classList.toggle('q-'+k,k==n));
+ if(t&&!s._nat&&(t!==trilha||n!=aplicado)){trilha=t;aplicado=n;const[w,h,f]=TELA[n];t.applyConstraints({width:{max:w},height:{max:h},frameRate:{max:f}}).catch(()=>{})}}
+setInterval(aplicar,500);aplicar();
+/* automático: duas medições seguidas abaixo de 40 quadros por segundo ligam o modo leve até fechar o app */
+setInterval(()=>{if(modo!='auto'||fraco||document.hidden)return;let n=0;const t0=performance.now();
+ const q=t=>{n++;if(t-t0<2000)return requestAnimationFrame(q);if(document.hidden||t-t0>4000)return;ruins=n*1000/(t-t0)<40?ruins+1:0;
+  if(ruins>=2){fraco=true;aplicar();toast('Modo leve ligado para o app rodar melhor')}};requestAnimationFrame(q)},8000);
+window.QUAL={get:()=>modo,set:v=>{modo=v;ruins=0;try{localStorage.setItem('rs_qual',v)}catch(e){}aplicar()}};
+})();
+</script>
+<script type="text/plain" class="app">/* @@JS_NITIDO — quem assiste tira o véu cinza do vídeo recebido, no próprio aparelho (quem transmite não gasta nada) */
+(()=>{
+let on=false;try{on=localStorage.getItem('rs_nitido')=='1'}catch(e){}
+document.head.insertAdjacentHTML('beforeend',`<style>.stage25{position:relative}#nit-cv{position:absolute;pointer-events:none}
+#nit-bt{position:absolute;right:10px;top:10px;z-index:5;border:1px solid #fff3;border-radius:99px;padding:8px 14px;background:#111d;color:#fff;font:700 13px inherit;cursor:pointer}#nit-bt[aria-pressed=true]{background:#1f6bff}</style>`);
+const cv=document.createElement('canvas');cv.id='nit-cv';
+const bt=document.createElement('button');bt.id='nit-bt';bt.type='button';bt.textContent='Imagem nítida';
+let gl,U,perdido=false,cur,lento=0,n=0,ultimo=-1;
+const am=document.createElement('canvas');am.width=96;am.height=54;const x=am.getContext('2d',{willReadFrequently:true});
+function iniciar(){if(gl)return true;if(perdido)return false;gl=cv.getContext('webgl',{alpha:false,antialias:false});if(!gl)return false;
+ const P=gl.createProgram();[[gl.VERTEX_SHADER,'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}'],
+ [gl.FRAGMENT_SHADER,`precision mediump float;varying vec2 v;uniform sampler2D a;uniform vec2 px;uniform float lo,hi,sat,f;
+ vec3 t(float i,float j){return texture2D(a,v+vec2(i,j)*px).rgb;}
+ void main(){vec3 c=t(0.,0.),m=(t(1.,0.)+t(-1.,0.)+t(0.,1.)+t(0.,-1.))*.25,w=(t(8.,8.)+t(-8.,8.)+t(8.,-8.)+t(-8.,-8.))*.25;
+ vec3 r=c+(c-m)*.8*smoothstep(.01,.06,length(c-m))+(c-w)*.35*f;
+ r=clamp((r-lo)/(hi-lo),0.,1.);r=mix(vec3(dot(r,vec3(.299,.587,.114))),r,sat);gl_FragColor=vec4(r,1.);}`]].forEach(([tp,src])=>{const o=gl.createShader(tp);gl.shaderSource(o,src);gl.compileShader(o);gl.attachShader(P,o)});
+ gl.linkProgram(P);if(!gl.getProgramParameter(P,gl.LINK_STATUS)){gl=null;return false}gl.useProgram(P);
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+ gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(q=>gl.texParameteri(gl.TEXTURE_2D,q,gl.CLAMP_TO_EDGE));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+ U=k=>gl.getUniformLocation(P,k);return true}
+/* mede o quanto a imagem está lavada: imagem boa quase não muda, imagem cinzenta recebe mais correção */
+function medir(v){x.drawImage(v,0,0,96,54);const d=x.getImageData(0,0,96,54).data,ys=[];let s=0;for(let i=0;i<d.length;i+=4){ys.push((.299*d[i]+.587*d[i+1]+.114*d[i+2])/255);s+=(Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2]))/255}
+ ys.sort((a,b)=>a-b);const lo=Math.min(.28,ys[Math.floor(ys.length*.02)]*.92),hi=Math.max(.68,Math.min(1,ys[Math.floor(ys.length*.98)]*1.02)),sm=s/ys.length,f=Math.min(1,(lo+1-hi)*3);
+ const alvo={lo,hi,f,sat:sm<.04?1:1+Math.max(0,.25-sm)*.6+f*.08};if(!cur)cur=alvo;else for(const k in cur)cur[k]+=(alvo[k]-cur[k])*.3}
+function parar(){cv.remove();cur=null;ultimo=-1}
+function quadro(){const st=document.querySelector('#call .stage25'),v=st&&st.querySelector('video');
+ const pode=!!(v&&st.classList.contains('vid')&&st.dataset.k!='me');
+ if(!pode){bt.remove();parar();return}
+ if(bt.parentNode!==st)st.append(bt);bt.setAttribute('aria-pressed',on);
+ if(!on||document.hidden||!v.videoWidth){parar();return}
+ if(v.currentTime===ultimo)return;ultimo=v.currentTime;
+ if(!iniciar()){desligar('Este aparelho não consegue melhorar a imagem');return}
+ const t0=performance.now(),k=Math.min(1,1280/v.videoWidth),W=Math.round(v.videoWidth*k),H=Math.round(v.videoHeight*k);
+ if(cv.width!=W||cv.height!=H){cv.width=W;cv.height=H}
+ if(n++%20==0||!cur)medir(v);
+ gl.viewport(0,0,W,H);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,v);
+ gl.uniform2f(U('px'),1/v.videoWidth,1/v.videoHeight);for(const q in cur)gl.uniform1f(U(q),cur[q]);gl.drawArrays(gl.TRIANGLES,0,3);
+ const cs=getComputedStyle(v);Object.assign(cv.style,{left:v.offsetLeft+'px',top:v.offsetTop+'px',width:v.offsetWidth+'px',height:v.offsetHeight+'px',objectFit:cs.objectFit,objectPosition:cs.objectPosition,transform:cs.transform,borderRadius:cs.borderRadius});
+ if(cv.previousSibling!==v)v.after(cv);
+ lento=performance.now()-t0>30?lento+1:Math.max(0,lento-1);if(lento>40){lento=0;desligar('Imagem nítida desligada: este aparelho ficou lento')}}
+function desligar(msg){on=false;parar();toast(msg)}
+cv.addEventListener('webglcontextlost',()=>{perdido=true;gl=null;parar()});
+bt.onclick=e=>{e.stopPropagation();on=!on;lento=0;try{localStorage.setItem('rs_nitido',on?'1':'0')}catch(x){}quadro();toast(on?'Imagem nítida ligada só para você':'Imagem nítida desligada')};
+setInterval(()=>{try{quadro()}catch(e){on=false;parar()}},40);
+})();
 </script>
 <script type="text/plain" class="app">
 /* @@JS_V27 — chamada: tiles novos animados, fala no palco/mic, convidar; editar perfil: carrossel de cards */

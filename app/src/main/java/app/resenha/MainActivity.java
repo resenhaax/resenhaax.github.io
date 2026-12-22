@@ -421,7 +421,8 @@ public class MainActivity extends Activity {
 
         @Override
         protected void onWindowVisibilityChanged(int v) {
-            super.onWindowVisibilityChanged(emCall ? View.VISIBLE : v);
+            // sempre "visível": com a tela apagada a WebView freava os timers e a sala achava que a pessoa tinha saído
+            super.onWindowVisibilityChanged(View.VISIBLE);
         }
     }
 

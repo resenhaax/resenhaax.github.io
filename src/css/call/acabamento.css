@@ -3,7 +3,7 @@
 #call{--surf:linear-gradient(180deg,#1d1d1d,#1a1a1a);--surf2:linear-gradient(180deg,#2d2d2d,#262626);--hair:rgba(255,255,255,.09);--hi:inset 0 1px 0 rgba(255,255,255,.06);background:radial-gradient(120% 70% at 50% 0,#161616,#0d0d0d 72%),#0d0d0d!important}
 #call .ch2 .cbtn,#call #ct{background:var(--surf);border:1px solid var(--hair);box-shadow:var(--hi)}
 #call .ch2 .cbtn:hover{background:var(--surf2)}
-#call #ct::before{box-shadow:none;animation:live29 1.8s ease-in-out infinite}
+#call #ct::before{box-shadow:none;animation:live29 1.8s ease-in-out 3}
 @keyframes live29{0%,100%{opacity:.35}50%{opacity:1}}
 /* palco */
 #call .stage25{background:var(--surf);border:1px solid var(--hair);box-shadow:var(--hi),0 18px 36px -24px #000}

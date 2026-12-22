@@ -61,6 +61,11 @@ try:
     ok('call conecta todos com todos',v==[2,2,2],v)
     a.evaluate("abrirFiltros()");a.evaluate("[...document.querySelectorAll('#sheet button')].find(x=>x.innerText.startsWith('Redução')).click()");espera(3000)
     ok('trocar redução de ruído no meio da call',a.evaluate("LS.getAudioTracks()[0].readyState=='live'&&LS.getAudioTracks()[0].getSettings().noiseSuppression===false"))
+    b.evaluate("vid('cam')");espera(6000)
+    if c.evaluate("!!document.querySelector('#nit-bt')"):
+        c.evaluate("document.querySelector('#nit-bt').click()");espera(4000)
+        ok('imagem nítida aplica filtro no vídeo',c.evaluate("document.querySelector('#call .stage25 video').style.filter.includes('contrast')"))
+    else:ok('botão de imagem nítida aparece',False)
     # o centro cai: os outros dois precisam se reencontrar
     a.close();b.wait_for_timeout(25000)
     b.evaluate("()=>{}");c.evaluate("()=>{window.__z=0;RM.on('m',e=>{if(e.data.x=='voltou')window.__z++})}")

@@ -16,7 +16,7 @@ import android.os.PowerManager;
 
 /**
  * Mantém o Resenha vivo com a tela apagada ou com o Minecraft aberto por cima.
- * Em call, segura CPU e Wi-Fi; fora da call, só a notificação (quase nenhum custo).
+ * Segura a CPU enquanto o serviço roda (chat e call); o Wi-Fi em modo rápido só na call. "Sair" na notificação solta tudo.
  */
 public class KeepAliveService extends Service {
     static final String CANAL = "resenha_bg";
@@ -64,7 +64,8 @@ public class KeepAliveService extends Service {
         }
         inst = this;
         criarCanal();
-        if (querCall) { aplicarCall(true); segurarCpu(); }
+        segurarCpu(); // o chat também precisa continuar com a tela apagada, não só a call
+        if (querCall) aplicarCall(true);
         if (intent != null && ACAO_TELA.equals(intent.getAction())) {
             // o tipo mediaProjection só pode subir DEPOIS de o usuário aceitar o pedido de captura
             int t = ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK | ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION;
@@ -109,7 +110,6 @@ public class KeepAliveService extends Service {
             try { if (wifiTela != null && wifiTela.isHeld()) wifiTela.release(); } catch (Exception ignored) {}
             wifiTela = null;
             wifi = null;
-            try { if (cpu != null && cpu.isHeld()) cpu.release(); } catch (Exception ignored) {} // fora da call o aparelho pode dormir
         }
         try {
             ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(ID, notificacao());

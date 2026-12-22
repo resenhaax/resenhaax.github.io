@@ -8,7 +8,7 @@ const nivel=()=>window.ECO?'leve':window.AUTODES&&fraco?'leve':modo;
 const TELA={alta:[1920,1080,30],media:[1280,720,30],leve:[1280,720,15]};
 document.head.insertAdjacentHTML('beforeend',`<style>
 #luz{position:fixed;inset:0;z-index:2147483000;pointer-events:none;--a:#1f6bffcc;--b:#9b5cffcc;
-background:linear-gradient(180deg,var(--a),transparent) top/100% 26px,linear-gradient(0deg,var(--b),transparent) bottom/100% 26px,linear-gradient(90deg,var(--b),transparent) left/26px 100%,linear-gradient(270deg,var(--a),transparent) right/26px 100%;background-repeat:no-repeat;border:2px solid #6d7dff;animation:luz 4s ease-in-out infinite}
+background:linear-gradient(180deg,var(--a),transparent) top/100% 26px,linear-gradient(0deg,var(--b),transparent) bottom/100% 26px,linear-gradient(90deg,var(--b),transparent) left/26px 100%,linear-gradient(270deg,var(--a),transparent) right/26px 100%;background-repeat:no-repeat;border:2px solid #6d7dff}
 #luz[hidden]{display:none}
 @keyframes luz{50%{opacity:.55;filter:hue-rotate(45deg)}}
 body.q-media #luz{animation:none}

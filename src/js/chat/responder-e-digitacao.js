@@ -46,6 +46,10 @@ if(q){const n=document.createElement('div');n.className='q';n.dataset.re=q.id;n.
 $('#list').addEventListener('click',e=>{const q=e.target.closest('.q[data-re]');if(!q)return;const t=document.querySelector('.row[data-id="'+q.dataset.re+'"]');
 if(!t)return toast('Mensagem original não está carregada');t.scrollIntoView({block:'center',behavior:'smooth'});t.classList.remove('hl');void t.offsetWidth;t.classList.add('hl');setTimeout(()=>t.classList.remove('hl'),1500)});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&replyTo)clearReply()});
+/* quem está no fim continua no fim quando foto ou cartão carrega, ou a tela muda de tamanho */
+{const L=$('#list');let fim=true;const desce=()=>{if(fim)L.scrollTop=L.scrollHeight};
+L.addEventListener('scroll',()=>{fim=L.scrollHeight-L.scrollTop-L.clientHeight<80},{passive:true});
+L.addEventListener('load',desce,true);window.ResizeObserver&&new ResizeObserver(desce).observe(L)}
 /* redesenhos em bloco não reanimam todas as linhas */
 let BULK=0;const el6=el;el=(m,p)=>{const d=el6(m,p);if(BULK)d.style.animation='none';return d};
 const dr0=draw;draw=function(){BULK=1;try{return dr0.apply(this,arguments)}finally{BULK=0}};

@@ -3,20 +3,30 @@ function loadPeer(){return new Promise((ok,no)=>{if(window.Peer)return ok();cons
 /* P2P em estrela: o 1º a abrir vira "host" e repassa tudo; se ele sair, os outros elegem outro. Mesma API do room.
    v5: cada tentativa tem seu Peer; eventos de Peer antigo são ignorados; Peer ainda conectando só é destruído depois de abrir (evita
    "WebSocket is closed before the connection is established"); backoff com limite; vigia (watchdog) de abertura; X.ok só é 1 com conexão real. */
-function p2p(){const snd=(c,m)=>{if(c.open)try{c.send(m)}catch(e){console.warn('p2p',e)}};const H={},PL=[],HID=CFG.ui.sala+'-'+SEED+'-host';let peer,me,hc,hp,cx={},host=0,cn={},tb={},pres={},rt,hbT,openT,softT,lastRx=0,sig=0;
+function p2p(){const snd=(c,m)=>{if(c.open)try{c.send(m)}catch(e){console.warn('p2p',e)}};const H={},PL=[],HID=CFG.ui.sala+'-'+SEED+'-host';let dx={},v2=0;/* dx = canais diretos entre quem não é o centro; v2 = o centro sabe não repetir o que já foi direto */
+const DIR=new Set(['m','r','lp','typ','hist','avs']),conhecido=id=>{const q=tb[id]&&tb[id].presence;return !!(q&&(q.uid||q.srvh))},pronto=id=>{const e=dx[id];return !!(e&&e.c.open&&Date.now()-e.rx<13000&&conhecido(id))};
+let peer,me,hc,hp,cx={},host=0,cn={},tb={},pres={},rt,hbT,openT,softT,lastRx=0,sig=0;
 /* o 1º a abrir vira o centro da sala; celular minimizado é um centro ruim (o sistema congela a página), então ele tenta entrar como cliente antes */
 const CEL=!/[?&]prox=/.test(location.search)&&(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||matchMedia('(pointer:coarse)').matches);let clFirst=CEL;const PO=()=>({config:{iceServers:ICE.iceServers}});
-const txt=(v,n)=>typeof v=='string'&&v.length<=n&&!/[<>"'&`]/.test(v),limpa=()=>Object.values(tb).map(e=>{if(e.isMe)return e;const p={...e.presence};if(!txt(p.uid,128)||!p.uid||!txt(p.u,24)){delete p.uid;delete p.u;delete p.call}if(p.mc!=null&&!txt(p.mc,24))delete p.mc;if(p.ed!=null&&!txt(p.ed,12))delete p.ed;if(p.av!=null&&!(typeof p.av=='string'&&p.av.length<60000&&/^data:image\/(webp|jpeg|png|gif);base64,[A-Za-z0-9+\/=]+$/.test(p.av)))delete p.av;if(p.tags!=null)p.tags=Array.isArray(p.tags)?p.tags.filter(t=>txt(t,24)).slice(0,20):[];return{...e,presence:p}}),fire=()=>PL.forEach(f=>{try{f({peers:limpa(),joined:[],left:[]})}catch(e){console.warn('onPeers',e)}}),deliver=(t,d,from)=>(H[t]||[]).forEach(f=>{try{f({topic:t,data:d,peer:from,isMe:false})}catch(e){console.warn('evento '+t,e)}}),pub=()=>{Object.values(cn).forEach(c=>snd(c,{t:'tbl',tb}));fire()};
+const txt=(v,n)=>typeof v=='string'&&v.length<=n&&!/[<>"'&`]/.test(v),limpa=()=>Object.values(tb).map(e=>{if(e.isMe)return e;const p={...e.presence};if(!txt(p.uid,128)||!p.uid||!txt(p.u,24)){delete p.uid;delete p.u;delete p.call}if(p.mc!=null&&!txt(p.mc,24))delete p.mc;if(p.ed!=null&&!txt(p.ed,12))delete p.ed;if(p.av!=null&&!(typeof p.av=='string'&&p.av.length<60000&&/^data:image\/(webp|jpeg|png|gif);base64,[A-Za-z0-9+\/=]+$/.test(p.av)))delete p.av;if(p.tags!=null)p.tags=Array.isArray(p.tags)?p.tags.filter(t=>txt(t,24)).slice(0,20):[];return{...e,presence:p}}),fire=()=>PL.forEach(f=>{try{f({peers:limpa(),joined:[],left:[]})}catch(e){console.warn('onPeers',e)}}),deliver=(t,d,from)=>(H[t]||[]).forEach(f=>{try{f({topic:t,data:d,peer:from,isMe:false})}catch(e){console.warn('evento '+t,e)}}),pub=()=>{Object.values(cn).forEach(c=>snd(c,{t:'tbl',tb,v:2}));fire()};
 const upd=()=>{X.ok=host?((sig||Object.values(cn).some(c=>c.open))?1:0):((hc&&hc.open)?1:0)};
 /* destrói com segurança: Peer que ainda está abrindo o WebSocket só é fechado depois de abrir (ou em 4 s) */
 const kill=pr=>{if(!pr||pr.destroyed)return;const d=()=>{try{pr.destroy()}catch(e){}};if(pr.open||pr.disconnected)return d();const t=setTimeout(d,4000),f=()=>{clearTimeout(t);d()};try{pr.once('open',f);pr.once('error',f)}catch(e){f()}};
-const drop=()=>{const o=peer;peer=null;hc=null;hp=null;cx={};me=null;sig=0;clearInterval(hbT);clearTimeout(openT);clearTimeout(softT);kill(o)};
+const drop=()=>{const o=peer;peer=null;hc=null;hp=null;cx={};dx={};v2=0;me=null;sig=0;clearInterval(hbT);clearTimeout(openT);clearTimeout(softT);kill(o)};
 /* a sala (conexões diretas) sobrevive à queda do servidor de sinalização: só ele fica tentando voltar, sem derrubar ninguém */
 const live=()=>host?Object.values(cn).some(c=>c.open):!!(hc&&hc.open),sigErr=e=>['network','socket-error','socket-closed','server-error'].includes(e&&e.type);
 const soft=pr=>{sig=0;upd();clearTimeout(softT);const go=()=>{if(peer!==pr||pr.destroyed||sig)return;try{if(pr.disconnected)pr.reconnect()}catch(e){}softT=setTimeout(go,5000)};softT=setTimeout(go,3000)};
-const X={p2p:1,ok:0,fails:0,err:'',st:'',on(t,f){(H[t]=H[t]||[]).push(f)},onPeers(f){PL.push(f)},peers:()=>limpa(),
+const oi=c=>{if(conhecido(c.peer))snd(c,{t:'oi'})};
+const liga=(c)=>{const e=dx[c.peer]={c,rx:0,ini:Date.now()};const fora=()=>{if(dx[c.peer]===e)delete dx[c.peer]};c.on('open',()=>oi(c));c.on('close',fora);c.on('error',fora);
+ c.on('data',d=>{if(!d||dx[c.peer]!==e||!conhecido(c.peer))return;if(d.t=='oi'){const novo=!e.rx;e.rx=Date.now();if(novo)oi(c)}else if(d.t=='ev'&&DIR.has(d.topic))deliver(d.topic,d.data,c.peer)})};
+/* quem tem o id menor disca; um canal por par. Se não abrir em 20 s, desiste e tenta de novo depois (enquanto isso vai pelo centro) */
+const malha=()=>{if(host||!me||!v2||!peer||!peer.open)return;Object.entries(dx).forEach(([id,e])=>{if(!tb[id]||(!e.c.open&&Date.now()-e.ini>20000)){try{e.c.close()}catch(x){}delete dx[id]}else oi(e.c)});
+ Object.keys(tb).forEach(id=>{const q=tb[id].presence;if(id==me||id==HID||dx[id]||!(me<id)||!q||!q.dx||!conhecido(id))return;try{liga(peer.connect(id,{reliable:true,label:'d'}))}catch(x){console.warn('direto',x)}})};
+setInterval(malha,4000);
+const X={p2p:1,ok:0,fails:0,err:'',st:'',diretos:()=>Object.keys(dx).filter(pronto).length,on(t,f){(H[t]=H[t]||[]).push(f)},onPeers(f){PL.push(f)},peers:()=>limpa(),
 async presence(p){Object.entries(p).forEach(([k,v])=>v===null?delete pres[k]:pres[k]=v);if(!me)return;if(host){tb[me]={peer:me,presence:{...pres},isMe:true};pub()}else if(hc&&hc.open)hc.send({t:'pres',p:pres})},
-async emit(t,d){if(host)Object.entries(cn).forEach(([id,c])=>snd((t=='px'||t=='px3')&&cx[id]&&cx[id].open?cx[id]:c,{t:'ev',topic:t,data:d,from:me}));else if(hc&&hc.open)hc.send({t:'ev',topic:t,data:d})}};
+async emit(t,d){if(host)Object.entries(cn).forEach(([id,c])=>snd((t=='px'||t=='px3')&&cx[id]&&cx[id].open?cx[id]:c,{t:'ev',topic:t,data:d,from:me}));else if(hc&&hc.open){const ja=v2&&DIR.has(t)?Object.keys(dx).filter(pronto):[];ja.forEach(id=>snd(dx[id].c,{t:'ev',topic:t,data:d}));hc.send({t:'ev',topic:t,data:d,skip:ja})}}};
+pres.dx=1;
 /* e = erro do PeerJS. "Normais" (sem centro na sala, centro caiu, id já ocupado) são eleição e não contam como falha */
 function retry(e){const ty=e&&e.type||'erro',norm=ty=='peer-unavailable'||ty=='unavailable-id'||ty=='close';X.ok=0;X.err=norm?'':ty;if(!norm)X.fails++;drop();tb={};cn={};clearTimeout(rt);
 const d=norm?(ISH?80+Math.random()*220:300+Math.random()*1200):Math.min(10000,1200*Math.pow(2,Math.min(X.fails,4)))+Math.random()*600;rt=setTimeout(join,d)}
@@ -27,7 +37,7 @@ pr.on('disconnected',()=>lost(pr));
 pr.on('open',id=>{if(peer!==pr)return;clearTimeout(openT);clearTimeout(softT);X.fails=0;X.err='';sig=1;me=id;if(!host){host=1;tb={};clearInterval(hbT);hbT=setInterval(()=>Object.values(cn).forEach(c=>snd(c,{t:'hb'})),3000)}tb[me]={peer:me,presence:{...pres},isMe:true};upd();fire()});
 pr.on('connection',c=>{if(peer!==pr)return;if(c.label=='px'){cx[c.peer]=c;const rx=()=>{if(cx[c.peer]===c)delete cx[c.peer]};c.on('close',rx);c.on('error',rx);return}const o=cn[c.peer];if(o&&o!==c){try{o.close()}catch(x){}}cn[c.peer]=c;upd();
 const bye=()=>{if(cn[c.peer]===c){delete cn[c.peer];const x=cx[c.peer];if(x){try{x.close()}catch(e){}delete cx[c.peer]}delete tb[c.peer];upd();pub()}};
-c.on('data',d=>{if(!d||cn[c.peer]!==c)return;if(d.t=='bye'){bye();try{c.close()}catch(x){}return}if(d.t=='pres'&&d.p&&typeof d.p=='object'){tb[c.peer]={peer:c.peer,presence:d.p};pub()}if(d.t=='ev'&&(q=>q&&(q.uid||q.srvh))(tb[c.peer]&&tb[c.peer].presence)){deliver(d.topic,d.data,c.peer);Object.values(cn).forEach(o=>o!=c&&snd(o,{t:'ev',topic:d.topic,data:d.data,from:c.peer}))}});c.on('close',bye);c.on('error',bye)});
+c.on('data',d=>{if(!d||cn[c.peer]!==c)return;if(d.t=='bye'){bye();try{c.close()}catch(x){}return}if(d.t=='pres'&&d.p&&typeof d.p=='object'){tb[c.peer]={peer:c.peer,presence:d.p};pub()}if(d.t=='ev'&&(q=>q&&(q.uid||q.srvh))(tb[c.peer]&&tb[c.peer].presence)){deliver(d.topic,d.data,c.peer);Object.entries(cn).forEach(([id,o])=>o!=c&&!(Array.isArray(d.skip)&&d.skip.includes(id))&&snd(o,{t:'ev',topic:d.topic,data:d.data,from:c.peer}))}});c.on('close',bye);c.on('error',bye)});
 pr.on('error',e=>{if(peer!==pr)return;if(e.type=='unavailable-id'){drop();cl()}else if(sigErr(e)&&live())soft(pr);else retry(e)})}
 /* CLIENTE: o Peer (sinalização) é reaproveitado. Se só a conexão com o host falhar (ICE lento, host recarregando), disca de novo no MESMO Peer
    (até 3 vezes, 20 s a 1ª) em vez de destruir tudo e recomeçar; só refaz a eleição se o host sumiu de vez. */
@@ -40,11 +50,12 @@ const dial=(pr,n)=>{if(peer!==pr||pr.destroyed||!pr.open)return;X.st=n?'conectan
  try{const p2=hp=pr.connect(HID,{reliable:false,label:'px'});const gone=()=>{if(hp===p2)hp=null};p2.on('data',d=>{if(hp!==p2||!d)return;lastRx=Date.now();if(d.t=='ev')deliver(d.topic,d.data,d.from)});p2.on('close',gone);p2.on('error',gone)}catch(e){hp=null}
  clearInterval(hbT);hbT=setInterval(()=>{if(document.hidden)return;if(Date.now()-lastRx>45000)retry({type:'close'})},5000)});
  c.on('error',()=>miss('close'));
- c.on('data',d=>{if(hc!==c)return;lastRx=Date.now();if(!d)return;if(d.t=='hostbye'){retry({type:'close'});return}if(d.t=='tbl'&&d.tb){tb={};Object.entries(d.tb).forEach(([k,v])=>tb[k]={...v,isMe:k==me});fire()}if(d.t=='ev')deliver(d.topic,d.data,d.from)});
+ c.on('data',d=>{if(hc!==c)return;lastRx=Date.now();if(!d)return;if(d.t=='hostbye'){retry({type:'close'});return}if(d.t=='tbl'&&d.tb){tb={};Object.entries(d.tb).forEach(([k,v])=>tb[k]={...v,isMe:k==me});v2=d.v==2;fire();malha()}if(d.t=='ev')deliver(d.topic,d.data,d.from)});
  c.on('close',()=>{if(peer===pr&&hc===c)miss('close')})};
 function cl(){host=0;sig=0;cn={};X.ok=0;X.st='procurando o host';const pr=peer=new Peer(undefined,PO());wd(pr,15000);
 pr.on('disconnected',()=>lost(pr));
 pr.on('open',id=>{if(peer!==pr)return;clearTimeout(openT);clearTimeout(softT);sig=1;if(hc&&hc.open)return;me=id;dial(pr,0)});
+pr.on('connection',c=>{if(peer===pr&&c.label=='d')liga(c)});
 pr.on('error',e=>{if(peer!==pr)return;if(sigErr(e)&&live())return soft(pr);if(CEL&&e.type!='peer-unavailable')clFirst=1;/* sem centro na sala: aí sim vira o centro */retry(e)})}
 /* HOST PRINCIPAL: a guia do MineHost (?prox=) é o centro ideal (PC, sempre aberta). Se outro vira centro antes (amigo abriu primeiro),
    ele cede assim que vê o host na sala (fora de call) e o host reassume o endereço da sala; todos reconectam sozinhos. */

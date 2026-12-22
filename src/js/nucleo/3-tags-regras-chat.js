@@ -23,7 +23,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)return;FR=M
 let TS=[],muted=0,LI;
 function allow(){const n=Date.now();if(n<muted)return toast('Aguarde '+Math.ceil((muted-n)/1e3)+'s'),0;TS=TS.filter(t=>n-t<LM.win);if(TS.length&&n-TS[TS.length-1]<LM.gap)return 0;if(TS.length>=LM.burst){muted=n+LM.mute;return toast('Calma! Silenciado por '+LM.mute/1e3+'s'),0}TS.push(n);return 1}
 function clean(t){const w=CFG.ui.filtro;return w.length?t.replace(new RegExp('('+w.join('|')+')','gi'),m=>'*'.repeat(m.length)):t}
-function valid(m){return m&&typeof m.id=='string'&&m.id.length<30&&/^[\w.:-]+$/.test(m.id)&&(m.type!='file'||typeof m.fn=='string'&&m.fn.length<200)&&typeof m.u=='string'&&/^[a-z0-9_.]{2,20}$/.test(m.u)&&(['text','img','audio','file'].includes(m.type)||(m.type=='call'&&['n','p'].includes(m.cm)))&&typeof m.t=='number'&&(!m.x||String(m.x).length<=LM.txt)&&(!m.src||(typeof m.src=='string'&&m.src.length<=LM.mb*1.4&&m.src.startsWith('data:')))}
+function valid(m){return m&&typeof m.id=='string'&&m.id.length<30&&/^[\w.:-]+$/.test(m.id)&&(m.type!='file'||typeof m.fn=='string'&&m.fn.length<200)&&typeof m.u=='string'&&/^[a-z0-9_.]{2,20}$/.test(m.u)&&(['text','img','audio','file'].includes(m.type)||(m.type=='call'&&['n','p'].includes(m.cm)))&&typeof m.t=='number'&&(!m.x||String(m.x).length<=(String(m.x).startsWith('\u2063MODS:')?16000:LM.txt))&&(!m.src||(typeof m.src=='string'&&m.src.length<=LM.mb*1.4&&m.src.startsWith('data:')))}
 /* mesma conta (mesmo uid do login) em outro aparelho ou guia NÃO é conflito de @: só é conflito quando a outra pessoa é diferente */
 window.sameAcc=(a,b)=>!!(a&&b&&a.uid&&b.uid&&a.uid===b.uid);
 function block(msg){if(BLK)return;BLK=1;$('#blk').hidden=false;$('#blkx').textContent=msg;try{RM&&RM.presence({u:null,call:null})}catch(e){}hang(1)}
@@ -77,7 +77,7 @@ function incoming(m){if(valid(m)){if(m.lp)m.lp=cleanLp(m.lp)||undefined;if(!m.rx
 ch.onmessage=e=>{const d=e.data;if(!S.p||RM)return;if(d.k=='m')incoming(d.m);if(d.k=='r'){const m=S.m.find(x=>x.id==d.id);if(m)react(m,d.e,d.u)}};
 function wire(){header();ui();$('#inp').oninput=ui;$('#inp').onkeydown=e=>{if(e.key=='Enter'&&!e.shiftKey&&matchMedia('(hover:hover)').matches){e.preventDefault();sendText()}};
 $('#sendtop').onclick=sendText;$('#side').onclick=()=>$('#inp').value.trim()&&S.p.btn!='acima'?sendText():rec();$('#repn').onclick=clearReply;
-$('#plus').onclick=()=>menu(CFG.menus.attach,'bot col',i=>{const f=$('#fi');f.accept=i.accept;f.dataset.k=i.id;f.value='';f.onchange=pick;f.click()},'col');
+$('#plus').onclick=()=>menu(CFG.menus.attach,'bot col',i=>{if(i.id=='mods')return window.escolheMods&&escolheMods();if(i.id=='rp')return window.escolhePacks&&escolhePacks();const f=$('#fi');f.accept=i.accept;f.dataset.k=i.id;f.value='';f.onchange=pick;f.click()},'col');
 $('#list').onclick=e=>{const cb=e.target.closest('[data-call]');if(cb)return callPick(cb.dataset.call);const i=e.target;if(i.tagName=='IMG'&&!i.classList.contains('av')&&!i.closest('a')){const c=i.cloneNode();c.style.cssText='width:100%;border-radius:12px';sheet('Imagem',c)}};
 $('#list').onscroll=function(){if(this.scrollTop<30&&shown<S.m.length){const h=this.scrollHeight;shown=Math.min(S.m.length,shown+CFG.ui.inicial);draw();this.scrollTop=this.scrollHeight-h}}}
 

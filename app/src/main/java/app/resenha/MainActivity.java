@@ -470,6 +470,13 @@ public class MainActivity extends Activity {
 
     // ---------- ponte JS: window.ResenhaApp ----------
 
+    private Salvador salvador;
+
+    private synchronized Salvador salvador() {
+        if (salvador == null) salvador = new Salvador(getContentResolver());
+        return salvador;
+    }
+
     private final class Bridge {
         @JavascriptInterface
         public boolean minecraftInstalado() {
@@ -628,6 +635,27 @@ public class MainActivity extends Activity {
                     aviso("Não foi possível salvar o arquivo");
                 }
             }).start();
+        }
+
+        /* arquivos grandes (mods e resource packs): o site manda aos pedaços */
+        @JavascriptInterface
+        public int arqAbrir(String nome, String mime) {
+            return origemOk ? salvador().abrir(nome, mime) : 0;
+        }
+
+        @JavascriptInterface
+        public boolean arqParte(int id, String b64) {
+            return origemOk && salvador().parte(id, b64);
+        }
+
+        @JavascriptInterface
+        public boolean arqFechar(int id) {
+            return origemOk && salvador().fechar(id);
+        }
+
+        @JavascriptInterface
+        public void arqCancelar(int id) {
+            salvador().cancelar(id);
         }
 
         private void aviso(final String t) {

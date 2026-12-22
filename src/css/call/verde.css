@@ -111,3 +111,18 @@ body #call .stage25.sp,body #call .main25 #cg .ct.sp{border-color:#1f6bff;box-sh
 #call .stage25 .nm[hidden]{display:none}
 #call .stage25 .nm span{overflow:hidden;text-overflow:ellipsis}
 #call .main25 #cg .ct .cn{flex-wrap:wrap;justify-content:center;max-width:calc(100% - 16px)}
+
+/* cartões compactos */
+#call .sinal{position:absolute;left:8px;top:8px;z-index:3;display:flex;align-items:center;gap:6px;padding:4px 8px;border-radius:999px;background:#000a;color:#fff;font:600 11px/1 system-ui;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}
+#call .sinal span:empty{display:none}
+@media(min-width:900px){
+ body #call .main25 #cg{grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:min-content!important;gap:8px}
+ body #call .main25 #cg .ct:not(.vid){display:flex!important;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;height:58px;min-height:0;padding:0 12px;border-radius:14px}
+ body #call .main25 #cg .ct:not(.vid):hover{transform:none}
+ body #call .main25 #cg .ct:not(.vid) .cav{width:36px!important;height:36px!important;flex:none;margin:0}
+ body #call .main25 #cg .ct:not(.vid) .cn{position:static;flex:1;min-width:0;max-width:none;flex-wrap:nowrap;justify-content:flex-start;background:none;border:0;padding:0}
+ body #call .main25 #cg .ct:not(.vid) .sinal{position:static;order:3;flex:none;background:none;padding:0;color:#aaa}
+ body #call .main25 #cg .ct:not(.vid) .cd{position:static;order:2;flex:none}
+ body #call .main25 #cg .ct.vid{min-height:150px}
+ body #call .main25 #cg::after{height:44px!important;min-height:44px!important;border-radius:14px}
+}

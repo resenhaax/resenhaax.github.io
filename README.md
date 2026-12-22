@@ -70,6 +70,25 @@ node tools/achar.js -l           lista todos os arquivos com uma descrição
 Os Secrets `KEYSTORE_B64` e `KEYSTORE_PASSWORD` do repositório precisam existir. Sem eles cada APK sai com uma chave diferente
 e o Android recusa instalar por cima.
 
+## Retransmissor próprio (TURN), opcional
+
+Quando dois aparelhos não conseguem se ligar direto (comum em rede móvel), a voz passa por um retransmissor. Sem configurar nada é usado o público do PeerJS.
+Para usar o seu, preencha `src/dados/rede.json` e envie ao GitHub:
+
+```json
+{"iceServers":[{"urls":["turn:SEU_SERVIDOR:3478","turn:SEU_SERVIDOR:3478?transport=tcp"],"username":"USUARIO","credential":"SENHA"}]}
+```
+
+Pode ser o `coturn` num VPS (de preferência no Brasil) ou um serviço pago de TURN. A senha fica visível para quem abrir o site: use uma só para isso, com limite de uso.
+
+## Testes
+
+```
+npm i --no-save --prefix tools/test peer@1 peerjs@1.5.4
+pip install playwright && playwright install chromium
+python3 tools/test/e2e.py
+```
+
 ## Ligar o login e a sincronização (uma vez só, grátis)
 
 1. Em console.firebase.google.com, crie (ou reaproveite) um projeto.

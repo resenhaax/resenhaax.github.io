@@ -5,6 +5,8 @@ const c=[];R=new MediaRecorder(s,{audioBitsPerSecond:16000});R.ondataavailable=e
 
 /* @@JS_CALL */
 const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}],iceCandidatePoolSize:2,bundlePolicy:'max-bundle'},COL=['#3b4a6b','#5b3b6b','#2f6b4f','#6b4a2f','#6b2f3f','#2f5f6b'];
+/* TURN do projeto (src/dados/rede.json): vale para todos e substitui o retransmissor público */
+try{const x=JSON.parse(document.getElementById('cfg-rede').textContent);if(x&&Array.isArray(x.iceServers)&&x.iceServers.length)ICE.iceServers=[ICE.iceServers[0],...x.iceServers]}catch(e){console.warn('rede.json',e)}
 try{const x=JSON.parse(localStorage.getItem('rs_ice')||'null');if(x&&Array.isArray(x.iceServers)&&x.iceServers.length)ICE.iceServers=x.iceServers.concat(ICE.iceServers)}catch(e){}/* TURN próprio: localStorage.rs_ice = '{"iceServers":[{"urls":"turn:...","username":"...","credential":"..."}]}' */
 let CM='n',PN='',PX=null,MIC=null,VR={},INCALL=0,LS=null,PC={},VS={},LV={},XS=[],VID={},MUTED=0,AC=null,CI,WD;
 const hcol=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return COL[h%COL.length]};
@@ -14,7 +16,7 @@ const nivelRx=r=>()=>Math.min(1,((r.getSynchronizationSources()[0]||{}).audioLev
 function level(s){if(LEVE)return()=>window._meuNivel||0;try{AC=AC||novoAC();const an=AC.createAnalyser();an.fftSize=256;const so=AC.createMediaStreamSource(s);so.connect(an);const b=new Uint8Array(an.fftSize),f=()=>{an.getByteTimeDomainData(b);let m=0;for(const v of b)m+=(v-128)**2;return Math.min(1,Math.sqrt(m/b.length)/30)};f.stop=()=>{try{so.disconnect()}catch(e){}};return f}catch(e){return()=>0}}
 /* anti-corte: RED manda uma cópia do áudio anterior junto (cobre pacote perdido); 160 ms de folga no receptor cobre a oscilação da rede */
 function usaRed(pc){try{const c=RTCRtpReceiver.getCapabilities('audio').codecs,red=c.filter(x=>/\/red$/i.test(x.mimeType));if(!red.length)return;const ord=[...red,...c.filter(x=>!red.includes(x))];pc.getTransceivers().forEach(t=>{if(t.sender.track&&t.sender.track.kind=='audio'&&t.setCodecPreferences)t.setCodecPreferences(ord)})}catch(e){}}
-function folga(r,ms=60){try{if(r._ms===ms)return;r._ms=ms;if('jitterBufferTarget'in r)r.jitterBufferTarget=ms;else r.playoutDelayHint=ms/1000}catch(e){}}
+function folga(r,ms=80){try{if(r._ms===ms)return;r._ms=ms;if('jitterBufferTarget'in r)r.jitterBufferTarget=ms;else r.playoutDelayHint=ms/1000}catch(e){}}
 /* rota DIRETA primeiro: a ligação nasce só com STUN; o servidor de retransmissão (TURN) só entra se em 6 s não conectar direto */
 const semRelay=()=>({...ICE,iceServers:ICE.iceServers.filter(s=>![].concat(s.urls).some(u=>/^turns?:/i.test(u)))});
 function liberaRelay(pc){if(pc._tr||pc.connectionState=='connected'||pc.signalingState=='closed')return;pc._tr=1;try{pc.setConfiguration(ICE);if(pc._i)pc.restartIce()}catch(e){console.warn('relay',e)}}
@@ -51,15 +53,15 @@ function medeSinal(pc,q,s){let perda=s.ol||0;
  /* entra no modo leve após 2 medições ruins e só sai após 5 boas, para não ficar alternando */
  if((s.ol||0)>.06||rtt>.4){q.boa=0;if((q.ruim=(q.ruim||0)+1)>=2)pc._fraca=1}else{q.ruim=0;if((q.boa=(q.boa||0)+1)>=5)pc._fraca=0}
  /* rede boa = pouco atraso; perdendo pacote = mais folga (sobe na hora, desce aos poucos) */
- const quer=pc._fraca?160:perda>.03?100:40;q.alvo=quer>=(q.alvo||60)?quer:Math.max(quer,q.alvo-10);
+ const quer=pc._fraca?200:perda>.03?130:80;q.alvo=quer>=(q.alvo||80)?quer:Math.max(quer,q.alvo-10);
  pc.getReceivers().forEach(r=>{if(r.track&&r.track.kind=='audio')folga(r,q.alvo)})}
 function pintaSinal(){if(!INCALL||document.hidden)return;
  const vivas=Object.values(PC).filter(p=>p.connectionState=='connected'&&p._ms!=null).sort((x,y)=>x._ms-y._ms),meio=vivas[vivas.length>>1];
  document.querySelectorAll('#cg .ct[data-k],#call .stage25[data-k]:not([data-k=""])').forEach(t=>{const eu=t.dataset.k=='me',pc=eu?meio:PC[t.dataset.k];let e=t.querySelector('.sinal');
  if(!pc&&!eu){e&&e.remove();return}
- if(!e){e=document.createElement('small');e.className='sinal';e.style.cssText='position:absolute;left:8px;top:8px;z-index:3;display:flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;background:#000b;color:#fff;font:600 12px/1 system-ui;font-variant-numeric:tabular-nums;max-width:calc(100% - 16px);box-sizing:border-box;pointer-events:none';t.append(e)}
- const on=pc&&(eu||pc.connectionState=='connected'),n=on?pc._nivel||0:0,perda=n?Math.round((pc._perda||0)*100):0;
- const txt=!pc?(Object.keys(PC).length?'medindo…':'só você na call'):!on?'conectando…':!n?'medindo…':(eu?'ping ':'')+(pc._ms!=null?pc._ms+' ms':['','fraca','média','boa'][n])+(perda?' · '+perda+'% perda':'')+(!eu&&pc._relay?' · via servidor':'');
+ if(!e){e=document.createElement('small');e.className='sinal';t.append(e)}
+ const on=pc&&(eu||pc.connectionState=='connected'),n=on?pc._nivel||0:0;
+ const txt=!on||!n?'':(pc._ms!=null?pc._ms+' ms':'')+(!eu&&pc._relay?' · via servidor':'');
  const chave=n+txt;if(e.dataset.s===chave)return;e.dataset.s=chave;const cor=['#888','#ff6b6b','#f0b232','#4ade80'][n];
  e.innerHTML='<span style="display:flex;align-items:flex-end;gap:2px;height:11px">'+[5,8,11].map((h,i)=>'<i style="width:3px;border-radius:1px;height:'+h+'px;background:'+(i<n?cor:'#fff3')+'"></i>').join('')+'</span><span>'+txt+'</span>';
  e.title=n?'Conexão '+['','fraca','média','boa'][n]:''})}
@@ -77,6 +79,8 @@ async function vigia(k,pc){const n=Date.now(),cs=pc.connectionState,u=pres(k).u|
   if(s.je!=null&&q.je!=null&&s.je>q.je)q.ms=(s.jd-q.jd)/(s.je-q.je)*1000;if(s.je!=null){q.jd=s.jd;q.je=s.je}
   if(n-q.log>30000&&s.tl){q.log=n;rlog('voz com '+u+': rota '+s.tl+'/'+s.tr+(s.rtt!=null?', ida e volta '+Math.round(s.rtt*1000)+' ms':'')+(q.ms!=null?', buffer '+Math.round(q.ms)+' ms':''),0)}
   medeSinal(pc,q,s);
+  /* passou pelo servidor de retransmissão: tenta voltar para a rota direta (até 3 vezes; o ICE prefere a direta quando ela abre) */
+  if(pc._relay&&pc._i&&(q.dir||0)<3){if(!q.dirT)q.dirT=n;else if(n-q.dirT>45000){q.dirT=n;q.dir=(q.dir||0)+1;rlog('voz com '+u+': tentando voltar para a rota direta',0);try{pc.restartIce()}catch(e){}}}
   const lento=(q.ms>700)||(s.rtt>.8);q.bad=lento?q.bad+1:0;
   let esp=CM!='p';if(!esp&&PX){const i=pxInfo(pres(k).pn||'');esp=!!(i&&i.v>.05)}/* só espera pacotes de quem está ao alcance (o outro lado corta o microfone de quem está longe) */
   q.dead=(esp&&q.pk!=null&&s.pk!=null&&s.pk<=q.pk)?q.dead+1:0;if(s.pk!=null)q.pk=s.pk;

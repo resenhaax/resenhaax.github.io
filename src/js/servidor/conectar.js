@@ -14,7 +14,7 @@ async function conectar(m,btn){
   say('Testando o microfone…');
   if(S.p.teste!='1'){let st;
    try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw{name:'Insecure'};
-    st=await Promise.race([navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}}),sleep(15000).then(()=>{throw{name:'AbortError'}})])}
+    st=await Promise.race([navigator.mediaDevices.getUserMedia(vozCons()),sleep(15000).then(()=>{throw{name:'AbortError'}})])}
    catch(e){return toast(micErro(e))}
    const tr=st.getAudioTracks()[0];if(!tr||tr.readyState!='live'){st.getTracks().forEach(t=>t.stop());return toast('Microfone indisponível')}
    window._preMic=st}

@@ -233,7 +233,7 @@ function tune(){
    const tr=se.track;if(!tr)return;
    const p=se.getParameters(),video=tr.kind=='video',fraca=!!pc._fraca;
    if(!video){ /* voz: prioridade máxima; teto menor na economia ou com a rede ruim */
-    const e=p.encodings&&p.encodings[0],teto=eco||fraca||pc._nivel==1?32000:pc._nivel==3&&Object.keys(PC).length<=4?128000:64000;if(!e||(se._voz&&e.maxBitrate==teto))return;se._voz=1;e.priority=e.networkPriority='high';
+    const e=p.encodings&&p.encodings[0],teto=eco?32000:fraca||pc._nivel==1?40000:128000; /* o teto inclui a cópia anti-corte (RED), que dobra o tamanho */if(!e||(se._voz&&e.maxBitrate==teto))return;se._voz=1;e.priority=e.networkPriority='high';
     if(teto)e.maxBitrate=teto;else delete e.maxBitrate;se.setParameters(p).catch(()=>{});return}
    if(!XS.some(s=>s.getTracks().includes(tr)))return;
    const cam=!!(VID.cam&&VID.cam.getTracks().includes(tr)); /* câmera: movimento fluido; tela: texto nítido */

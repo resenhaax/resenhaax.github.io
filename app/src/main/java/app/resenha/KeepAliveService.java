@@ -30,9 +30,11 @@ public class KeepAliveService extends Service {
     private WifiManager.WifiLock wifi;
     private WifiManager.WifiLock wifiTela; // o modo de baixa latência só vale com a tela ligada
     private boolean emCall;
+    private static volatile boolean querCall;
 
     /** Chamado pela ponte JS (qualquer thread). */
     static void definirCall(boolean on) {
+        querCall = on;
         KeepAliveService s = inst;
         if (s != null) s.aplicarCall(on);
     }
@@ -62,7 +64,7 @@ public class KeepAliveService extends Service {
         }
         inst = this;
         criarCanal();
-        segurarCpu();
+        if (querCall) { aplicarCall(true); segurarCpu(); }
         if (intent != null && ACAO_TELA.equals(intent.getAction())) {
             // o tipo mediaProjection só pode subir DEPOIS de o usuário aceitar o pedido de captura
             int t = ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK | ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION;
@@ -106,7 +108,8 @@ public class KeepAliveService extends Service {
             try { if (wifi != null && wifi.isHeld()) wifi.release(); } catch (Exception ignored) {}
             try { if (wifiTela != null && wifiTela.isHeld()) wifiTela.release(); } catch (Exception ignored) {}
             wifiTela = null;
-            wifi = null; // a CPU continua presa: o chat segue recebendo com a tela apagada
+            wifi = null;
+            try { if (cpu != null && cpu.isHeld()) cpu.release(); } catch (Exception ignored) {} // fora da call o aparelho pode dormir
         }
         try {
             ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(ID, notificacao());

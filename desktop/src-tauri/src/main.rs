@@ -12,9 +12,9 @@ const SITE: &str = "https://resenhaax.github.io/app/";
 
 /// Chromium (WebView2) sem "economia" de fundo: a call e os timers continuam com a janela escondida.
 #[cfg(windows)]
-const ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,CalculateNativeWinOcclusion \
---enable-gpu-rasterization --enable-zero-copy --disable-background-timer-throttling --disable-renderer-backgrounding \
---disable-backgrounding-occluded-windows --autoplay-policy=no-user-gesture-required";
+const ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection \
+--disable-background-timer-throttling --disable-renderer-backgrounding \
+--autoplay-policy=no-user-gesture-required";
 
 /// Número do build (vem do GitHub Actions). 0 = compilação local: sem aviso de atualização.
 const BUILD: &str = match option_env!("BUILD_NUMBER") {

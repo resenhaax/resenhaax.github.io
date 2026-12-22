@@ -21,7 +21,7 @@ function aplicar(){const n=nivel(),s=VID.scr,t=s&&s.getVideoTracks()[0];
  luz.hidden=!t;
  ['alta','media','leve'].forEach(k=>document.body.classList.toggle('q-'+k,k==n));
  if(t&&!s._nat&&(t!==trilha||n!=aplicado)){trilha=t;aplicado=n;const[w,h,f]=TELA[n];t.applyConstraints({width:{max:w},height:{max:h},frameRate:{max:f}}).catch(()=>{})}}
-setInterval(aplicar,500);aplicar();
+setInterval(aplicar,2000);aplicar();
 /* automático: duas medições seguidas abaixo de 40 quadros por segundo ligam o modo leve até fechar o app */
 setInterval(()=>{if(!window.AUTODES||fraco||modo=='leve'||document.hidden)return;let n=0;const t0=performance.now();
  const q=t=>{n++;if(t-t0<2000)return requestAnimationFrame(q);if(!window.AUTODES||document.hidden||t-t0>4000)return;ruins=n*1000/(t-t0)<40?ruins+1:0;

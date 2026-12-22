@@ -54,6 +54,15 @@ public class MainActivity extends Activity {
     static volatile boolean origemOk = true;
 
     private WebView web;
+
+    /** Avisa o site quando a tela apaga/acende (a WebView em call continua "visível"). */
+    private final android.content.BroadcastReceiver tela = new android.content.BroadcastReceiver() {
+        @Override
+        public void onReceive(android.content.Context c, Intent i) {
+            boolean on = Intent.ACTION_SCREEN_ON.equals(i.getAction());
+            if (web != null) web.evaluateJavascript("window.rsTela&&rsTela(" + on + ")", null);
+        }
+    };
     private PermissionRequest micPendente;
     private ValueCallback<Uri[]> seletorArq;
 
@@ -82,6 +91,9 @@ public class MainActivity extends Activity {
         WebView.setWebContentsDebuggingEnabled(false);
 
         web.addJavascriptInterface(new Bridge(), "ResenhaApp");
+        android.content.IntentFilter filtroTela = new android.content.IntentFilter(Intent.ACTION_SCREEN_OFF);
+        filtroTela.addAction(Intent.ACTION_SCREEN_ON);
+        registerReceiver(tela, filtroTela);
         web.setWebViewClient(new Cliente());
         web.setWebChromeClient(new Chrome());
         // Mantém o processo de renderização com prioridade mesmo com a tela apagada ou com o Minecraft por cima
@@ -261,6 +273,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        try { unregisterReceiver(tela); } catch (Exception ignored) {}
         if (isFinishing()) stopService(new Intent(this, KeepAliveService.class));
         if (web != null) {
             web.stopLoading();
@@ -563,6 +576,9 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public boolean temTela() { return true; }
+
+        @android.webkit.JavascriptInterface
         public void emCall(boolean on) {
             KeepAliveService.definirCall(on);
             runOnUiThread(() -> { if (web instanceof WebViewCall) ((WebViewCall) web).emCall = on; });

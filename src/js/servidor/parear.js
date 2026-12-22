@@ -12,4 +12,12 @@ function cartao(j){if(aberto)return;aberto=1;const d=document.createElement('div
    const u=location.origin+location.pathname+'?prox='+r.port+'&k='+encodeURIComponent(r.k)+'&v='+(r.v||48)+'&c='+(r.c||24)+'&n='+encodeURIComponent(r.n||'Servidor')+'&j='+encodeURIComponent(r.j||'')+'&b='+encodeURIComponent(r.b||'')+'#'+sala+(r.pk?'~~~~'+r.pk:'');
    location.replace(u)}catch(e){b.textContent='Não deu: tente de novo';b.disabled=false}}}
 async function olhar(){if(LNA.nopc||aberto||no||document.hidden)return;try{await LNA.ready;const st=LNA.state();if(st!='unknown'?st!='granted':!localStorage.getItem('mc_mh'))return;const j=await(await LNA.fetch(B+'/api/hello',{cache:'no-store'},false,true)).json();if(j&&j.ok&&j.match&&j.offer){const a=document.getElementById('app');if(a&&!a.hidden)cartao(j)}}catch(e){}}
+/* 1ª vez no PC do dono: o Chrome só mostra o pedido de permissão depois de um toque; sem este botão o link puro nunca procurava o MineHost */
+window.parearMH=async()=>{no=0;try{sessionStorage.removeItem('mh_no')}catch(e){}
+ if(!await LNA.ask(B))return toast('Não achei o MineHost: deixe-o aberto, com o servidor ligado, e permita o acesso no Chrome');
+ try{localStorage.setItem('mc_mh','1')}catch(e){}
+ try{const j=await(await LNA.fetch(B+'/api/hello',{cache:'no-store'},true)).json();
+  if(!j.match)return toast('O link do site configurado no MineHost é outro');
+  if(!j.offer)return toast('MineHost encontrado. Ligue o servidor (ou ele já está conectado em outra janela)');
+  const s=document.getElementById('sheet');s&&(s.hidden=true);aberto=0;cartao(j)}catch(e){toast('O MineHost não respondeu: tente de novo')}};
 if(!LNA.nopc){setInterval(olhar,5000);setTimeout(olhar,1200)}})();

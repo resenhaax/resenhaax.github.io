@@ -22,7 +22,7 @@ async function conectar(m,btn){
   if(!RM&&S.p.teste!='1')return toast('Sem conexão com a sala. Verifique a internet e recarregue');
   if(RM&&RM.p2p&&RM.ok===0&&S.p.teste!='1'){say('Conectando à sala…');for(let i=0;i<24&&RM.ok===0;i++)await sleep(250);if(RM.ok===0)toast('Sala ainda sem conexão: seguindo e tentando em segundo plano')}
   if(m=='p'){say('Procurando o servidor…');
-   for(let i=0;i<12&&!window.SRVST;i++)await sleep(250);if(!srvOn())return toast('O servidor está desligado');
+   for(let i=0;i<12&&!window.SRVST;i++)await sleep(250);if(!srvOn())return toast('Servidor não encontrado: o dono precisa deixar o MineHost aberto com o servidor ligado');
    if(!nickOk())return toast('Digite seu nick do jogo');
    const n=String(S.p.mc).trim().replace(/ /g,'_');S.p.mc=n.replace(/^\./,'');save();PN=n}
   say('Conectando…');await go(m,null);
@@ -38,7 +38,8 @@ function hubRows(){const sv=window.SRVST,on=!!(sv&&sv.on),np=peersIn('p'),nn=pee
 function hub(){const w=document.createElement('div');w.className='cpk hub';
  const draw=()=>{const rows=hubRows(),sig=JSON.stringify(rows.map(r=>[r.m,r.d,r.off,INCALL&&CM==r.m]));if(w._s===sig)return;w._s=sig;w.innerHTML='';rows.forEach(r=>{const me=INCALL&&CM==r.m,b=document.createElement('button');b.className='btn'+(me?' on':'');b.disabled=r.off;
   b.innerHTML=`<span class="ci">${ic(r.i,24)}</span><span><b>${r.t}</b><small>${esc(r.d)}</small></span><b class="cx">${me?'Voltar':'Conectar'}</b>`;
-  b.onclick=()=>{if(me){$('#sheet').hidden=true;return openCall()}if(INCALL)hang();if(r.m=='p'&&!nickOk())return nickSheet();conectar(r.m,b)};w.append(b)})};
+  b.onclick=()=>{if(me){$('#sheet').hidden=true;return openCall()}if(INCALL)hang();if(r.m=='p'&&!nickOk())return nickSheet();conectar(r.m,b)};w.append(b)});
+  if(window.parearMH&&!LNA.nopc&&!(window.SRVST&&SRVST.on)){const h=document.createElement('button');h.className='btn';h.textContent='Sou o dono: conectar o MineHost deste PC';h.onclick=()=>parearMH();w.append(h)}};
  draw();sheet('Calls ativas',w);
  const t=setInterval(()=>{if($('#sheet').hidden||!w.isConnected){clearInterval(t);return}if(!CONN)draw()},1500)}
 function nickSheet(){const w=document.createElement('div');w.className='cpk';

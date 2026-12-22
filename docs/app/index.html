@@ -7,8 +7,8 @@
 <meta name="claude:search" content="Resenha: chat em tempo real no estilo Discord para jogadores de Minecraft: canal Geral, presença online, calls de voz normal e por proximidade (MineHost), áudio, imagens e arquivos. Uma tag pixelada por usuário feita a partir dos emojis do aparelho e seletor com todos os emojis. Login opcional com usuário e senha para sincronizar entre aparelhos.">
 <meta name="app-version" content="26">
 <meta name="app-min" content="26">
-<meta name="app-key" content="d98b88a719e058d74c8f83b4">
-<meta name="app-hash" content="c74fa8164af537d4edfbae466b66e4f85a4da4130607bbe578112aca065e26e9">
+<meta name="app-key" content="8dc6a7123ca22b719429763a">
+<meta name="app-hash" content="537d61022f9dc7a300c62a56f4b9cc571dd0e0a47bf734b123c2cbe9e1cef404">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <script>
 /* @@VIGIA — se o app não abrir 3 vezes seguidas, limpa só o CACHE do navegador (nunca os dados da conta) e recarrega uma vez */
@@ -220,7 +220,7 @@ canvas.tg{width:auto!important;height:20px!important;margin:-4px -4px;image-rend
 .pe{display:inline-block;width:22px;height:22px;vertical-align:-5px}.pe svg{width:100%;height:100%}.pbig .pe{width:52px;height:52px}
 #epn{background:var(--sf);border-top:1px solid var(--bd);height:300px;display:flex;flex-direction:column;padding:8px 10px calc(8px + env(safe-area-inset-bottom));gap:6px;animation:in .16s}
 #epn .eg{max-height:none;flex:1}#epn .eg button{display:grid;place-items:center}#epn .eg svg{width:30px;height:30px}
-#app.ep #bar{padding-bottom:8px}#epn{height:min(300px,42vh)}
+#app.emo-on #bar{padding-bottom:8px}#epn{height:min(300px,42vh)}
 .hv{display:none}@media(hover:hover) and (min-width:900px){.row{position:relative}.row:hover .hv{display:flex;position:absolute;right:16px;top:-14px;background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:2px;box-shadow:0 4px 14px #0002}.hv button{background:none;border:0;color:var(--tx);width:32px;height:30px;border-radius:8px;display:grid;place-items:center;font-size:16px}.hv button:hover{background:var(--sf2)}}
 /* @@CSS_V10 — menu e preview */
 .menu.top{padding:6px;background:var(--sf);border:1px solid var(--bd);align-items:stretch;min-width:230px}
@@ -1094,7 +1094,7 @@ if(!/^[a-z0-9_.]{2,20}$/.test(d.user))return fail('fu','Use de 2 a 20 letras, n�
 if(!d.tags.length)d.tags=['player'];
 if(d.user!==P.user){const pe=(RM&&RM.peers?RM.peers():PEERS)||[];if(pe.some(q=>!q.isMe&&q.presence&&q.presence.u==d.user&&!(uid&&q.presence.uid===uid)))return fail('fu','Esse @ já está em uso por alguém online',$('#w_fu'),fu)}
 S.p={...d,mc:d.mcB||d.mcJ,edition:d.mcB?'Bedrock':'Java',avatar:d.avatar||defAv(d.user)};save();T.hidden=true;theme(S.p.theme);
-if(edit){U[S.p.user]={...(U[S.p.user]||{}),av:S.p.avatar,tags:S.p.tags,mc:S.p.mc,ed:S.p.edition};try{window._sync()}catch(e){console.warn('sync perfil',e)}T.hidden=true;try{header()}catch(e){}document.querySelectorAll('img.av[data-u]').forEach(i=>i.src=av(i.dataset.u));const ot=(P.tags||[])[0]||'',nt=(S.p.tags||[])[0]||'';localStorage.setItem('tag_last',nt);if(nt&&ot!==nt)send({type:'text',x:'\u2063TAG:'+nt});toast('Perfil atualizado')}else start()}}
+if(edit){U[S.p.user]={...(U[S.p.user]||{}),av:S.p.avatar,tags:S.p.tags,mc:S.p.mc,ed:S.p.edition};try{window._sync()}catch(e){console.warn('sync perfil',e)}T.hidden=true;try{header()}catch(e){}document.querySelectorAll('img.av[data-u]').forEach(i=>i.src=av(i.dataset.u));const ot=(P.tags||[])[0]||'',nt=(S.p.tags||[])[0]||'';localStorage.setItem('tag_last',nt);toast('Perfil atualizado')}else start()}}
 /* @@JS_V8 — tags nítidas com partículas únicas, call minimizável, PC, gravação, links */
 function logo(n=22){return `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-label="Resenha"><rect x="9" y="2.5" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5M8.5 21.5h7"/></svg>`}
 var EMC={},PFX;
@@ -1153,7 +1153,7 @@ if(k<14){const p=k/14*(w+30)-15+P;y.globalCompositeOperation='source-atop';y.fil
 x.fillStyle=t.p;(PK[t.k]||PK.rise)(x,FR,w,h,P);x.globalAlpha=1}
 if(S.p&&S.p.tags)S.p.tags=S.p.tags.filter(t=>CFG.tags.some(x=>x.id==t));
 /* painel de emojis abaixo da barra */
-function emojiPicker(){const A=$('#app');let p=$('#epn');if(p){p.remove();A.classList.remove('ep');return $('#inp').focus()}if(matchMedia('(pointer:coarse)').matches)$('#inp').blur();A.classList.add('ep');
+function emojiPicker(){const A=$('#app');let p=$('#epn');if(p){p.remove();A.classList.remove('emo-on');return $('#inp').focus()}if(matchMedia('(pointer:coarse)').matches)$('#inp').blur();A.classList.add('emo-on');
 p=document.createElement('div');p.id='epn';p.addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()});const tb=document.createElement('div');tb.className='et';const g=document.createElement('div');g.className='eg';
 const ins=v=>cedIns(v);
 const tabs=[['<span class="pti">'+PACK[0]+'</span>',()=>PACK.map((v,n)=>[v,':r'+n+':'])],...EGRP.map((e,k)=>[ic(e[0],20),()=>(k?emoSets()[k-1]:(Guarda.ler(EK,[]).length?Guarda.ler(EK,[]):CFG.ui.emojis)).map(v=>[v,v])])];
@@ -1509,10 +1509,7 @@ const i0=incoming;incoming=m=>{if(m&&mu({pid:m.pid,u:m.u,d:''}))return;return i0
 </script>
 <script type="text/plain" class="app">
 (()=>{const MK='\u2063TAG:';
-const el1=el;el=(m,p)=>{if(m.type=='text'&&typeof m.x=='string'&&m.x.startsWith(MK)){const t=CFG.tags.find(x=>x.id==m.x.slice(MK.length));const d=document.createElement('div');d.className='sysmsg';d.dataset.id=m.id;
-const a=new Image(28,28);a.src=av(m.u);a.style.cssText='border-radius:50%;object-fit:cover';const s=document.createElement('span');s.innerHTML=`<b>@${esc(m.u)}</b> recebeu a tag `;d.append(a,s);if(t){d.append(tagCv(t.id),Object.assign(document.createElement('b'),{textContent:t.nome}))}return d}return el1(m,p)};
 const inc1=incoming;incoming=m=>{inc1(m);try{if(m&&m.pid&&typeof m.x=='string'&&m.x.startsWith(MK))window._apply(m.pid,m.u,m.tags||[])}catch(e){}};
-const st1=start;start=(...a)=>{const r=st1(...a);setTimeout(()=>{try{if(!S.p)return;const now=(S.p.tags||[])[0]||'',was=localStorage.getItem('tag_last');localStorage.setItem('tag_last',now);if(now&&was!==null&&was!==now){window._apply(window._ID,S.p.user,S.p.tags);send({type:'text',x:MK+now})}else if(was===null)localStorage.setItem('tag_last',now)}catch(e){}},1500);return r};
 })();
 </script>
 
@@ -1801,7 +1798,7 @@ document.head.insertAdjacentHTML('beforeend','<style>'+`
 
 /* texto da citação com os emojis do pack (nada de :r12:) */
 const qhtml=m=>{if(!m)return '';const t=m.type;if(t=='call')return ic(m.cm=='p'?'radar':'phone',14)+' Call';if(t=='img')return ic('image',14)+' Imagem';if(t=='audio')return ic('mic',14)+' Áudio';if(t=='file')return ic('file',14)+' '+esc(m.fn||'Arquivo');
-if(m.src===null)return '<i>mídia removida</i>';const x=String(m.x||'').replace(/\s+/g,' ').trim();if(x.startsWith('\u2063'))return ic('radar',14)+' Servidor ligou';if(/^https:\/\/[\w.-]*klipy\.com\//.test(x))return 'GIF';
+if(m.src===null)return '<i>mídia removida</i>';const x=String(m.x||'').replace(/\s+/g,' ').trim();if(/^\u2063(TAG|GRT):/.test(x))return 'Aviso de tag';if(x.startsWith('\u2063'))return ic('radar',14)+' Servidor ligou';if(/^https:\/\/[\w.-]*klipy\.com\//.test(x))return 'GIF';
 return pk(esc(x.slice(0,140).replace(/:r\d{0,3}$/,'')),null)||'…'};
 setReply=function(m){replyTo=m;const r=$('#rep');r.hidden=false;let ri=r.querySelector('.ri');if(!ri){ri=document.createElement('span');ri.className='ri';r.prepend(ri)}ri.innerHTML=ic('reply',18);
 $('#repx').innerHTML='<b>Respondendo a <em>@'+esc(m.u)+'</em></b><i class="rp">'+qhtml(m)+'</i>';$('#inp').focus()};
@@ -1809,6 +1806,7 @@ const el5=el;el=(m,p)=>{const d=el5(m,p);if(m.re){const q=S.m.find(x=>x.id==m.re
 if(q){const n=document.createElement('div');n.className='q';n.dataset.re=q.id;n.innerHTML=ic('reply',14)+'<img class="qa" alt="" src="'+esc(av(q.u))+'"><b style="color:'+UC(q.u)+'">@'+esc(q.u)+'</b><span class="qt">'+qhtml(q)+'</span>';const b=d.querySelector('.bub');b&&b.prepend(n)}}return d};
 $('#list').addEventListener('click',e=>{const q=e.target.closest('.q[data-re]');if(!q)return;const t=document.querySelector('.row[data-id="'+q.dataset.re+'"]');
 if(!t)return toast('Mensagem original não está carregada');t.scrollIntoView({block:'center',behavior:'smooth'});t.classList.remove('hl');void t.offsetWidth;t.classList.add('hl');setTimeout(()=>t.classList.remove('hl'),1500)});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&replyTo)clearReply()});
 /* redesenhos em bloco não reanimam todas as linhas */
 let BULK=0;const el6=el;el=(m,p)=>{const d=el6(m,p);if(BULK)d.style.animation='none';return d};
 const dr0=draw;draw=function(){BULK=1;try{return dr0.apply(this,arguments)}finally{BULK=0}};
@@ -2545,24 +2543,31 @@ Promise.resolve(NET).then(()=>{try{if(!RM||RM._v12)return;RM._v12=1;
 /* ===== 3. AVISO DE TAG NA HORA =====
    Quando o admin dá (ou tira) uma tag, aparece no chat de todos, no mesmo instante: "@fulano recebeu a tag X de @admin" */
 const MKG='\u2063GRT:',done=new Set();
+/* cada aviso tem um ID (pessoa + tag): o mais novo substitui o antigo */
+const tagInfo=m=>{const x=m&&m.type=='text'&&typeof m.x=='string'?m.x:'';
+ if(x.startsWith(MKG)){const [tag,on,who,to]=x.slice(MKG.length).split('|');return{tag,on:on=='1',who,adm:m.u,k:(to||who)+'|'+tag}}
+ if(x.startsWith('\u2063TAG:')){const tag=x.slice(5);return{tag,on:true,who:m.u,adm:'spoofzinho',k:(m.pid||m.u)+'|'+tag}}};
 const el2=el;el=function(m,p){
- if(m&&m.type=='text'&&typeof m.x=='string'&&m.x.startsWith(MKG)){
-  const [tg,on,who]=m.x.slice(MKG.length).split('|'),t=CFG.tags.find(x=>x.id==tg);
-  const d=document.createElement('div');d.className='sysmsg';d.dataset.id=m.id;
-  
-  const a=new Image(28,28);a.src=av(who||m.u);a.style.cssText='border-radius:50%;object-fit:cover';
-  const s=document.createElement('span');s.innerHTML=on=='1'?`<b>@${esc(who||'?')}</b> recebeu a tag `:`<b>@${esc(who||'?')}</b> não tem mais a tag `;d.append(a,s);
-  if(t){d.append(tagCv(t.id),Object.assign(document.createElement('b'),{textContent:t.nome}))}
-  const f=document.createElement('span');f.innerHTML=on=='1'?` · dada por <b>@${esc(m.u||'?')}</b>`:` · removida por <b>@${esc(m.u||'?')}</b>`;d.append(f);
-  return d}
- return el2(m,p)};
+ const i=tagInfo(m);if(!i)return el2(m,p);
+ const d=el2({...m,u:i.adm,tags:['admin'],x:'.',re:null},null);d.dataset.k=i.k;
+ if(S.m.some(o=>o!==m&&o.t>m.t&&(tagInfo(o)||{}).k==i.k)){d.style.display='none';return d}
+ document.querySelectorAll('#list [data-k]').forEach(o=>{if(o.dataset.k==i.k&&o.dataset.id!=m.id)o.style.display='none'});
+ const b=d.querySelector('.bub');if(b){const c=document.createElement('div');c.className='tagmsg';
+  c.innerHTML=`<span><b>@${esc(i.who||'?')}</b> ${i.on?'recebeu':'perdeu'} a tag</span>`;const t=CFG.tags.find(x=>x.id==i.tag);
+  if(t)c.append(tagCv(t.id),Object.assign(document.createElement('b'),{textContent:t.nome}));b.replaceChildren(c)}
+ return d};
+/* tags atuais também nas mensagens antigas */
+const tagsDe=u=>{if(S.p&&u==S.p.user)return S.p.tags;const q=(PEERS||[]).find(x=>x.presence&&x.presence.u==u);return (q&&q.presence.tags)||(U[u]&&U[u].tags)};
+const el3=el;el=function(m,p){const t=tagsDe(m.u);return el3(t?{...m,tags:t.slice(0,1)}:m,p)};
+let sig='';setInterval(()=>{try{if(!S.p)return;const n=JSON.stringify([...new Set(S.m.map(m=>m.u))].map(u=>[u,tagsDe(u)]));
+ if(sig&&n!=sig){const l=$('#list'),y=l.scrollTop,fim=l.scrollHeight-y-l.clientHeight<60;draw();l.scrollTop=fim?l.scrollHeight:y}sig=n}catch(e){}},2000);
 function announce(list){
  (Array.isArray(list)?list:[]).forEach(g=>{try{
   if(!g||!g.ts||Date.now()-g.ts>8000||!CFG.tags.some(x=>x.id==g.tag))return;
   const k=g.to+'|'+g.tag+'|'+g.ts;if(done.has(k))return;done.add(k);
   const me=window._ID;if(g.to==me)return;const who=(((PEERS||[]).find(p=>p.presence&&p.presence.pid==g.to)||{}).presence||{}).u;
   if(!who)return;
-  send({type:'text',x:MKG+g.tag+'|'+(g.on?1:0)+'|'+who})}catch(e){}})}
+  send({type:'text',x:MKG+g.tag+'|'+(g.on?1:0)+'|'+who+'|'+g.to})}catch(e){}})}
 Promise.resolve(NET).then(()=>{try{if(!RM||RM._g12)return;RM._g12=1;const e0=RM.emit.bind(RM);
  RM.emit=function(t,d){const r=e0(t,d);if(t=='grant'&&window.dono&&window.dono())announce(d);return r}}catch(e){}});
 
@@ -3590,7 +3595,6 @@ html body #app#app>.top #on25,html body #app#app>.top #sub{display:none!importan
 .convite .cv-b{min-height:36px}
 /* PC: emojis em janela pequena flutuando acima da barra */
 @media (hover:hover) and (min-width:900px){
- html body #app{position:relative}
  html body #app #epn{position:absolute;left:12px;bottom:72px;z-index:40;width:340px;height:320px!important;border:1px solid #333336;border-radius:14px;background:#1a1a1a;box-shadow:0 12px 32px #0008!important}
 }
 /* rodapé sem faixas: termina na mesma cor, sem camada por baixo */
@@ -3606,6 +3610,12 @@ body.sem-px .pxonly{display:none!important}
 #pgbx a,#pgbx .pg>div{display:flex;flex-direction:column;gap:6px;padding:16px;border:1px solid #333336;border-radius:14px;background:#222224;color:inherit;text-decoration:none}
 #pgbx a i{margin-top:auto;font-style:normal;font-weight:700;color:#5b93ff}
 #pgbx small{color:var(--mu);line-height:1.4}
+/* topo do #Geral e barra de call em degradê */
+html:root:not([data-theme=light]) body #app#app>.top{background:linear-gradient(180deg,#2e2e33,#1a1a1a)!important;border-bottom:0!important}
+html body #app#app>#cbar.g{background:linear-gradient(90deg,#2b8a4b,#3ba55d 55%,#2f9a6a)}
+#app>.top,#app>#cbar{flex:none}
+#app #rep #repn{flex:none;display:grid;place-items:center;margin-left:auto}
+.tagmsg{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px}
 </style>
 <script type="text/plain" class="app">/* @@JS_FX — onda ao tocar (botões, tags, menus, linhas) e "pulinho" no avatar ao receber foto nova. Só visual. */
 (()=>{

@@ -56,7 +56,7 @@ if(k<14){const p=k/14*(w+30)-15+P;y.globalCompositeOperation='source-atop';y.fil
 x.fillStyle=t.p;(PK[t.k]||PK.rise)(x,FR,w,h,P);x.globalAlpha=1}
 if(S.p&&S.p.tags)S.p.tags=S.p.tags.filter(t=>CFG.tags.some(x=>x.id==t));
 /* painel de emojis abaixo da barra */
-function emojiPicker(){const A=$('#app');let p=$('#epn');if(p){p.remove();A.classList.remove('ep');return $('#inp').focus()}if(matchMedia('(pointer:coarse)').matches)$('#inp').blur();A.classList.add('ep');
+function emojiPicker(){const A=$('#app');let p=$('#epn');if(p){p.remove();A.classList.remove('emo-on');return $('#inp').focus()}if(matchMedia('(pointer:coarse)').matches)$('#inp').blur();A.classList.add('emo-on');
 p=document.createElement('div');p.id='epn';p.addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()});const tb=document.createElement('div');tb.className='et';const g=document.createElement('div');g.className='eg';
 const ins=v=>cedIns(v);
 const tabs=[['<span class="pti">'+PACK[0]+'</span>',()=>PACK.map((v,n)=>[v,':r'+n+':'])],...EGRP.map((e,k)=>[ic(e[0],20),()=>(k?emoSets()[k-1]:(Guarda.ler(EK,[]).length?Guarda.ler(EK,[]):CFG.ui.emojis)).map(v=>[v,v])])];

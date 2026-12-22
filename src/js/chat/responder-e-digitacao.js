@@ -37,7 +37,7 @@ document.head.insertAdjacentHTML('beforeend','<style>'+`
 
 /* texto da citação com os emojis do pack (nada de :r12:) */
 const qhtml=m=>{if(!m)return '';const t=m.type;if(t=='call')return ic(m.cm=='p'?'radar':'phone',14)+' Call';if(t=='img')return ic('image',14)+' Imagem';if(t=='audio')return ic('mic',14)+' Áudio';if(t=='file')return ic('file',14)+' '+esc(m.fn||'Arquivo');
-if(m.src===null)return '<i>mídia removida</i>';const x=String(m.x||'').replace(/\s+/g,' ').trim();if(x.startsWith('\u2063'))return ic('radar',14)+' Servidor ligou';if(/^https:\/\/[\w.-]*klipy\.com\//.test(x))return 'GIF';
+if(m.src===null)return '<i>mídia removida</i>';const x=String(m.x||'').replace(/\s+/g,' ').trim();if(/^\u2063(TAG|GRT):/.test(x))return 'Aviso de tag';if(x.startsWith('\u2063'))return ic('radar',14)+' Servidor ligou';if(/^https:\/\/[\w.-]*klipy\.com\//.test(x))return 'GIF';
 return pk(esc(x.slice(0,140).replace(/:r\d{0,3}$/,'')),null)||'…'};
 setReply=function(m){replyTo=m;const r=$('#rep');r.hidden=false;let ri=r.querySelector('.ri');if(!ri){ri=document.createElement('span');ri.className='ri';r.prepend(ri)}ri.innerHTML=ic('reply',18);
 $('#repx').innerHTML='<b>Respondendo a <em>@'+esc(m.u)+'</em></b><i class="rp">'+qhtml(m)+'</i>';$('#inp').focus()};
@@ -45,6 +45,7 @@ const el5=el;el=(m,p)=>{const d=el5(m,p);if(m.re){const q=S.m.find(x=>x.id==m.re
 if(q){const n=document.createElement('div');n.className='q';n.dataset.re=q.id;n.innerHTML=ic('reply',14)+'<img class="qa" alt="" src="'+esc(av(q.u))+'"><b style="color:'+UC(q.u)+'">@'+esc(q.u)+'</b><span class="qt">'+qhtml(q)+'</span>';const b=d.querySelector('.bub');b&&b.prepend(n)}}return d};
 $('#list').addEventListener('click',e=>{const q=e.target.closest('.q[data-re]');if(!q)return;const t=document.querySelector('.row[data-id="'+q.dataset.re+'"]');
 if(!t)return toast('Mensagem original não está carregada');t.scrollIntoView({block:'center',behavior:'smooth'});t.classList.remove('hl');void t.offsetWidth;t.classList.add('hl');setTimeout(()=>t.classList.remove('hl'),1500)});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&replyTo)clearReply()});
 /* redesenhos em bloco não reanimam todas as linhas */
 let BULK=0;const el6=el;el=(m,p)=>{const d=el6(m,p);if(BULK)d.style.animation='none';return d};
 const dr0=draw;draw=function(){BULK=1;try{return dr0.apply(this,arguments)}finally{BULK=0}};

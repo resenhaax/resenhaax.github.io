@@ -67,24 +67,31 @@ Promise.resolve(NET).then(()=>{try{if(!RM||RM._v12)return;RM._v12=1;
 /* ===== 3. AVISO DE TAG NA HORA =====
    Quando o admin dá (ou tira) uma tag, aparece no chat de todos, no mesmo instante: "@fulano recebeu a tag X de @admin" */
 const MKG='\u2063GRT:',done=new Set();
+/* cada aviso tem um ID (pessoa + tag): o mais novo substitui o antigo */
+const tagInfo=m=>{const x=m&&m.type=='text'&&typeof m.x=='string'?m.x:'';
+ if(x.startsWith(MKG)){const [tag,on,who,to]=x.slice(MKG.length).split('|');return{tag,on:on=='1',who,adm:m.u,k:(to||who)+'|'+tag}}
+ if(x.startsWith('\u2063TAG:')){const tag=x.slice(5);return{tag,on:true,who:m.u,adm:'spoofzinho',k:(m.pid||m.u)+'|'+tag}}};
 const el2=el;el=function(m,p){
- if(m&&m.type=='text'&&typeof m.x=='string'&&m.x.startsWith(MKG)){
-  const [tg,on,who]=m.x.slice(MKG.length).split('|'),t=CFG.tags.find(x=>x.id==tg);
-  const d=document.createElement('div');d.className='sysmsg';d.dataset.id=m.id;
-  
-  const a=new Image(28,28);a.src=av(who||m.u);a.style.cssText='border-radius:50%;object-fit:cover';
-  const s=document.createElement('span');s.innerHTML=on=='1'?`<b>@${esc(who||'?')}</b> recebeu a tag `:`<b>@${esc(who||'?')}</b> não tem mais a tag `;d.append(a,s);
-  if(t){d.append(tagCv(t.id),Object.assign(document.createElement('b'),{textContent:t.nome}))}
-  const f=document.createElement('span');f.innerHTML=on=='1'?` · dada por <b>@${esc(m.u||'?')}</b>`:` · removida por <b>@${esc(m.u||'?')}</b>`;d.append(f);
-  return d}
- return el2(m,p)};
+ const i=tagInfo(m);if(!i)return el2(m,p);
+ const d=el2({...m,u:i.adm,tags:['admin'],x:'.',re:null},null);d.dataset.k=i.k;
+ if(S.m.some(o=>o!==m&&o.t>m.t&&(tagInfo(o)||{}).k==i.k)){d.style.display='none';return d}
+ document.querySelectorAll('#list [data-k]').forEach(o=>{if(o.dataset.k==i.k&&o.dataset.id!=m.id)o.style.display='none'});
+ const b=d.querySelector('.bub');if(b){const c=document.createElement('div');c.className='tagmsg';
+  c.innerHTML=`<span><b>@${esc(i.who||'?')}</b> ${i.on?'recebeu':'perdeu'} a tag</span>`;const t=CFG.tags.find(x=>x.id==i.tag);
+  if(t)c.append(tagCv(t.id),Object.assign(document.createElement('b'),{textContent:t.nome}));b.replaceChildren(c)}
+ return d};
+/* tags atuais também nas mensagens antigas */
+const tagsDe=u=>{if(S.p&&u==S.p.user)return S.p.tags;const q=(PEERS||[]).find(x=>x.presence&&x.presence.u==u);return (q&&q.presence.tags)||(U[u]&&U[u].tags)};
+const el3=el;el=function(m,p){const t=tagsDe(m.u);return el3(t?{...m,tags:t.slice(0,1)}:m,p)};
+let sig='';setInterval(()=>{try{if(!S.p)return;const n=JSON.stringify([...new Set(S.m.map(m=>m.u))].map(u=>[u,tagsDe(u)]));
+ if(sig&&n!=sig){const l=$('#list'),y=l.scrollTop,fim=l.scrollHeight-y-l.clientHeight<60;draw();l.scrollTop=fim?l.scrollHeight:y}sig=n}catch(e){}},2000);
 function announce(list){
  (Array.isArray(list)?list:[]).forEach(g=>{try{
   if(!g||!g.ts||Date.now()-g.ts>8000||!CFG.tags.some(x=>x.id==g.tag))return;
   const k=g.to+'|'+g.tag+'|'+g.ts;if(done.has(k))return;done.add(k);
   const me=window._ID;if(g.to==me)return;const who=(((PEERS||[]).find(p=>p.presence&&p.presence.pid==g.to)||{}).presence||{}).u;
   if(!who)return;
-  send({type:'text',x:MKG+g.tag+'|'+(g.on?1:0)+'|'+who})}catch(e){}})}
+  send({type:'text',x:MKG+g.tag+'|'+(g.on?1:0)+'|'+who+'|'+g.to})}catch(e){}})}
 Promise.resolve(NET).then(()=>{try{if(!RM||RM._g12)return;RM._g12=1;const e0=RM.emit.bind(RM);
  RM.emit=function(t,d){const r=e0(t,d);if(t=='grant'&&window.dono&&window.dono())announce(d);return r}}catch(e){}});
 

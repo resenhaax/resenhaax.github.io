@@ -7,8 +7,8 @@
 <meta name="claude:search" content="Resenha: chat em tempo real no estilo Discord para jogadores de Minecraft: canal Geral, presença online, calls de voz normal e por proximidade (MineHost), áudio, imagens e arquivos. Uma tag pixelada por usuário feita a partir dos emojis do aparelho e seletor com todos os emojis. Login opcional com usuário e senha para sincronizar entre aparelhos.">
 <meta name="app-version" content="26">
 <meta name="app-min" content="26">
-<meta name="app-key" content="26d3a9c042f2df8b4cc7f62a">
-<meta name="app-hash" content="0e99be042131882943d054fae4ad5d79812c44c878bf546338af0326facb7ce3">
+<meta name="app-key" content="b84d65afa4d95af0f4a8f9dc">
+<meta name="app-hash" content="df307357e228efe7eb0b10a037f190643dc42fab5fef64958e2381f477617b7a">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <script>
 /* @@VIGIA — se o app não abrir 3 vezes seguidas, limpa só o CACHE do navegador (nunca os dados da conta) e recarrega uma vez */
@@ -702,6 +702,7 @@ function closeMenu(){document.querySelectorAll('.menu,.bk').forEach(e=>e.remove(
 function menu(items,pos,fn,cls=''){closeMenu();const b=document.createElement('div');b.className='bk';b.onclick=closeMenu;const m=document.createElement('div');m.className='menu '+pos+' '+cls;
 items.forEach(i=>{i=typeof i=='string'?{id:i,label:i}:i;const x=document.createElement('button');x.innerHTML=cls=='em'?esc(i.label):ic(i.icon,18)+esc(i.label);x.onclick=()=>{closeMenu();fn(i)};m.append(x)});document.body.append(b,m)}
 function sheet(t,c){const s=$('#sheet');s.hidden=false;s.innerHTML=`<div class="sh"><div class="top"><h1>${t}</h1><button class="ib" id="sx">${ic('x')}</button></div><div class="bd"></div></div>`;$('#sx').onclick=()=>s.hidden=true;s.onclick=e=>{if(e.target==s)s.hidden=true};$('.sh .bd').append(c)}
+addEventListener('keydown',e=>{if(e.key!='Escape')return;const s=$('#sheet'),c=$('#cfg25');if($('.menu'))closeMenu();else if(s&&!s.hidden)s.hidden=true;else if(c)c.remove()});
 function header(){$('#hh').innerHTML=logo(22);$('#repn').innerHTML=ic('x',16);$('#plus').innerHTML=ic('plus',24);$('#emo').innerHTML=ic('smile',24);$('#emo').onclick=()=>emojiPicker();$('#sendtop').innerHTML='Enviar '+ic('send',16);$('#hdr').innerHTML='';
 CFG.menus.header.filter(i=>i.id=='call').forEach(i=>{const b=document.createElement('button');b.className='ib';b.innerHTML=ic(i.icon,22);b.title=i.label;if(i.id=='prox')b.classList.add('pxonly');b.onclick=()=>i.id=='call'?(document.body.classList.contains('srv-on')?menu([{id:'n',icon:'phone',label:'Call'},{id:'p',icon:'radar',label:'Proximidade'}],'top col',o=>callPick(o.id),'col'):callPick('n')):i.id=='prox'?callPick('p'):menu(CFG.menus.more,'top col',moreAct,'col');$('#hdr').append(b)})}
 function moreAct(i){if(i.id=='redo'){S.p=null;save();return location.reload()}if(i.id=='settings'){const d=S.p,w=document.createElement('div');w.append(field({type:'settings'},d,k=>{theme(d.theme);ui();if(k=='teste')bots(d.teste=='1');save()}));sheet('Configurações',w)}if(i.id=='profile')tut();if(i.id=='clear'){S.m=[];shown=0;draw();save()}if(i.id=='rules')sheet('Regras',rulesNode());if(i.id=='members')members()}
@@ -1404,6 +1405,9 @@ m.style.left=Math.max(8,Math.min(at.left,innerWidth-w-8))+'px';m.style.top=Math.
 .brand{display:flex;justify-content:center}.brand svg{width:48px;height:48px}
 #tut .two{grid-template-columns:1fr}#tut .in{min-height:46px;height:46px}#tut .in.at{display:flex;align-items:center;gap:4px;padding-block:0}#tut .in.at input{border:0!important;background:none!important;min-height:0;height:100%;flex:1;padding:0;outline:0}
 .head[style*=hidden],.head.off{display:none}
+
+/* camadas: menus e configurações ficam por cima da call e dos botões da câmera */
+.bk{z-index:70!important}.menu{z-index:71!important}#cfg25{z-index:66!important}
 </style>
 <script type="text/plain" class="app">
 (()=>{
@@ -2802,7 +2806,7 @@ function pagina(box){
   linha(box,'Apagar conta','Remove @, nome e dados para sempre',null,()=>confirma(box,'Apagar a conta para sempre? Não dá para desfazer.',()=>window.apagarConta&&apagarConta()))}
  if(aba=='chat'){const on=localStorage.getItem('mc_vozpro')!='0';
   linha(box,'Tratamento de voz: '+(on?'ligado':'desligado'),'Tira ruído e melhora a voz. Vale na próxima chamada. Se a voz falhar, desligue.',null,()=>{Guarda.gravar('mc_vozpro',on?'0':'1');re()});sec(box,'Mensagens');linha(box,'Filtro inteligente','Esconde xingamentos e bullying neste aparelho',S.p.filtro!='0',()=>{S.p.filtro=S.p.filtro=='0'?'1':'0';draw();save();re()})}
- if(aba=='call'){sec(box,'Chamadas');linha(box,'Sons do app','Mensagens e chamadas',S.p.sons!='0',()=>{S.p.sons=S.p.sons=='0'?'1':'0';save();re()});}
+ if(aba=='call'){sec(box,'Chamadas');linha(box,'Voz, qualidade e desempenho','Filtro de voz, qualidade, desempenho automático e economia de dados',null,()=>{fecha();window.abrirFiltros&&abrirFiltros()});linha(box,'Sons do app','Mensagens e chamadas',S.p.sons!='0',()=>{S.p.sons=S.p.sons=='0'?'1':'0';save();re()});}
  if(aba=='mc'){sec(box,'Jogo');linha(box,'Conectar o chat do jogo','Mostra o canal Servidor',LS_('rs_chatjogo')!='0',()=>{setJogo('rs_chatjogo',LS_('rs_chatjogo')=='0');re()});linha(box,'Jogadores de fora falam com os de dentro','Vale na call por proximidade',LS_('rs_fora')=='1',()=>{setJogo('rs_fora',LS_('rs_fora')!='1');re()});
   if(window.ResenhaApp&&window.mcBtnSet)linha(box,'Botão do Minecraft','Atalho flutuante e botão na notificação',window.mcBtnOn(),()=>{mcBtnSet(!mcBtnOn());re()})}
  if(aba=='dados'){sec(box,'Aplicativo');linha(box,'Atualizar agora','Busca e reinicia já novo',null,()=>{fecha();window.V10&&V10.update(true)});
@@ -3363,12 +3367,12 @@ window.abrirFiltros=()=>{const w=document.createElement('div');w.className='cpk'
  const titulo=t=>{const s=document.createElement('small');s.className='mu';s.textContent=t;w.append(s)};
  const opcao=(nome,desc,ativo,acao)=>{const b=document.createElement('button');b.className='btn'+(ativo?' pr':'');b.setAttribute('aria-pressed',ativo);b.innerHTML=`<span><b>${nome}</b><small>${desc}</small></span>`;b.onclick=acao;w.append(b)};
  titulo('Filtro de voz');
- VOZES.forEach(([k,n,d])=>opcao(n,d,k==window.VOZ,()=>{window.VOZ=k;gravar('rs_voz',k);MIC&&MIC.filtro&&MIC.filtro(k);$('#sheet').hidden=true;toast('Voz: '+n)}));
+ VOZES.forEach(([k,n,d])=>opcao(n,d,k==window.VOZ,()=>{window.VOZ=k;gravar('rs_voz',k);MIC&&MIC.filtro&&MIC.filtro(k);abrirFiltros();toast('Voz: '+n)}));
  titulo('Qualidade');
- [['alta','Alta','Todos os efeitos, tela em até 1080p'],['media','Média','Luz parada, tela em até 720p'],['leve','Desempenho','Sem efeitos, tela em 720p a 15 quadros']].forEach(([k,n,d])=>opcao(n,d,window.QUAL&&k==QUAL.get(),()=>{QUAL.set(k);$('#sheet').hidden=true;toast('Qualidade: '+n)}));
- opcao('Desempenho automático: '+(window.AUTODES?'ligado':'desligado'),'Opcional. Se o aparelho ficar lento, reduz a qualidade e desliga melhorias de imagem.',window.AUTODES,()=>{const v=!window.AUTODES;QUAL.auto(v);$('#sheet').hidden=true;toast('Desempenho automático '+(v?'ligado':'desligado'))});
+ [['alta','Alta','Todos os efeitos, tela em até 1080p'],['media','Média','Luz parada, tela em até 720p'],['leve','Desempenho','Sem efeitos, tela em 720p a 15 quadros']].forEach(([k,n,d])=>opcao(n,d,window.QUAL&&k==QUAL.get(),()=>{QUAL.set(k);abrirFiltros();toast('Qualidade: '+n)}));
+ opcao('Desempenho automático: '+(window.AUTODES?'ligado':'desligado'),'Opcional. Se o aparelho ficar lento, reduz a qualidade e desliga melhorias de imagem.',window.AUTODES,()=>{const v=!window.AUTODES;QUAL.auto(v);abrirFiltros();toast('Desempenho automático '+(v?'ligado':'desligado'))});
  titulo('Internet');
- opcao('Economia de dados: '+(window.ECO?'ligada':'desligada'),'Envia áudio e vídeo mais leves. A câmera perde qualidade.',window.ECO,()=>{window.ECO=!window.ECO;gravar('rs_eco',window.ECO?'1':'0');window.ajustaEnvio&&ajustaEnvio();$('#sheet').hidden=true;toast('Economia de dados '+(window.ECO?'ligada':'desligada'))});
+ opcao('Economia de dados: '+(window.ECO?'ligada':'desligada'),'Envia áudio e vídeo mais leves. A câmera perde qualidade.',window.ECO,()=>{window.ECO=!window.ECO;gravar('rs_eco',window.ECO?'1':'0');window.ajustaEnvio&&ajustaEnvio();abrirFiltros();toast('Economia de dados '+(window.ECO?'ligada':'desligada'))});
  sheet('Filtros',w)};
 </script>
 <script type="text/plain" class="app">/* @@JS_QUALIDADE — modos de qualidade, luz na borda ao compartilhar a tela e modo leve automático */

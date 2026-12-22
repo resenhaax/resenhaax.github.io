@@ -14,7 +14,7 @@
 #call .stage25 .mid img{box-shadow:0 0 0 1px rgba(255,255,255,.14),0 14px 30px -14px #000}
 #call .stage25.sp .mid img{box-shadow:0 0 0 4px #1f6bff80;animation:pulse29 1.3s ease-in-out infinite}
 @keyframes pulse29{50%{transform:scale(1.05)}}
-#call .stage25 .mid:not(:has(.join)) b,#call .stage25.vid::after{background:#111;border:1px solid var(--hair)}
+#call .stage25 .mid:not(:has(.join)) b,#call .stage25 .nm{background:#111;border:1px solid var(--hair)}
 /* cards */
 #call .main25 #cg .ct{background:var(--surf)!important;border:1px solid var(--hair);box-shadow:var(--hi)}
 #call .main25 #cg .ct::before{content:"";position:absolute;left:14%;right:14%;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);pointer-events:none;z-index:1}

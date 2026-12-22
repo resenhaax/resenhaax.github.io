@@ -43,9 +43,10 @@ async function measure(){
 }
 /* ---------- 2) versão + assinatura na presença; compara com os outros ---------- */
 const origOk=p=>p.o=='site'||p.o=='app'||(p.o=='host'&&!p.u);
-const state=p=>{if(!p||!p.v)return'old';if(p.v>VER)return'newer';if(p.v<VER)return'old';if(!origOk(p))return'bad';return(V10.bk&&p.bk&&p.bk!==V10.bk)?'bad':'ok'};
+const state=p=>{if(!p||!p.v)return'old';if(p.v>VER)return'newer';if(p.v<VER)return'old';if(!origOk(p))return'bad';if(p.k&&p.k!==KEY)return'ok';return(V10.bk&&p.bk&&p.bk!==V10.bk)?'bad':'ok'};
+const vistos=new Set();
 V10.rejects=pid=>{try{const p=RM.peers().find(x=>x.peer==pid);return !!p&&!p.isMe&&p.presence&&(s=>s=='old'||s=='bad')(state(p.presence))}catch(e){return false}};
-function announce(){try{RM&&RM.presence(V10.bk?{v:VER,bk:V10.bk,o:ORIG}:{v:VER,o:ORIG})}catch(e){}}
+function announce(){try{RM&&RM.presence(V10.bk?{v:VER,k:KEY,bk:V10.bk,o:ORIG}:{v:VER,k:KEY,o:ORIG})}catch(e){}}
 let hooked=0;
 setInterval(()=>{
  if(typeof RM=='undefined'||!RM||!RM.onPeers)return;
@@ -56,6 +57,7 @@ setInterval(()=>{
    /* esconde quem está em versão antiga/alterada: não aparece online, não entra na call, não manda mensagem */
    PEERS=PEERS.filter(p=>p.isMe||(s=>s=='ok'||s=='newer')(state(p.presence)));
    if(mx>VER&&mx>V10.newer){V10.newer=mx;check(1)}
+   (RM.peers()||[]).forEach(p=>{const k=p.presence&&String(p.presence.k||'');if(p.isMe||!/^\d{8}$/.test(k)||k===KEY||vistos.has(p.peer+k))return;vistos.add(p.peer+k);T('@'+(p.presence.u||'alguém')+' está em outra versão (chave '+k+')');check(1)});
   }catch(e){}})}
 },700);
 setInterval(announce,30000);
@@ -106,10 +108,10 @@ async function apply(L){
  /* APK: o app nativo baixa os arquivos novos e avisa (__otaPronta); aí reinicia já trocado. Sem a ponte nova, cai no download do APK */
  if(inApp()&&!OTA){
   try{sessionStorage.setItem('v10t',JSON.stringify({v:L?L.v:0,k:L?L.k:'',t:Date.now()}))}catch(e){}
-  T('Baixando a nova versão do app…');
+  if(!QUIETO)T('Baixando a nova versão do app…');
   try{if(window.ResenhaApp.baixarAtualizacao){window.ResenhaApp.baixarAtualizacao();return}}catch(e){}
   try{window.open(APK,'_blank')}catch(e){location.href=APK}return}
- overlay();try{save()}catch(e){}
+ if(!QUIETO)overlay();try{save();sessionStorage.setItem('rs_atualizou','1')}catch(e){}
  sairDaCall();
  try{await Promise.race([window.flushAll?window.flushAll():0,new Promise(r=>setTimeout(r,3500))])}catch(e){}
  try{sessionStorage.setItem('v10t',JSON.stringify({v:L?L.v:0,k:L?L.k:'',t:Date.now()}))}catch(e){}
@@ -131,6 +133,16 @@ function voltarCall(){let v=null;try{v=JSON.parse(sessionStorage.getItem(VK)||'n
   try{AC=AC||novoAC();await Promise.race([AC.resume(),new Promise(r=>setTimeout(r,800))])}catch(e){}
   if(AC&&AC.state=='running')entrar();else{bar('Atualizado! Toque para voltar à call.',entrar);q('#v10bar button').textContent='Voltar à call'}},500)}
 voltarCall();
+let ult=Date.now(),QUIETO=0,MANUAL=0,pend=null,baixou={k:'',t:0};
+['pointerdown','keydown','touchstart','wheel','input'].forEach(ev=>addEventListener(ev,()=>{ult=Date.now()},{passive:true,capture:true}));
+const parado=()=>safe()&&(D.hidden||Date.now()-ult>20000);
+function aplicarQuieto(){if(!pend||!parado())return;const L=pend;pend=null;QUIETO=1;apply(L)}
+function silencioso(L){
+ if(inApp()&&!OTA){if(!window.ResenhaApp.baixarAtualizacao)return pagina(L,()=>apply(L));
+  if(baixou.k!==L.k||Date.now()-baixou.t>3e5){baixou={k:L.k,t:Date.now()};window.ResenhaApp.baixarAtualizacao()}return}
+ pend=L;aplicarQuieto()}
+setInterval(aplicarQuieto,3000);D.addEventListener('visibilitychange',aplicarQuieto);
+try{if(sessionStorage.getItem('rs_atualizou')){sessionStorage.removeItem('rs_atualizou');setTimeout(()=>T('Resenha atualizado · chave '+KEY),4000)}}catch(e){}
 let busy=0;
 async function check(auto,manual){
  if(busy||location.protocol=='file:')return;busy=1;
@@ -139,9 +151,9 @@ async function check(auto,manual){
   if(isNew(L)){
    let tried=null;try{tried=JSON.parse(sessionStorage.getItem('v10t')||'null')}catch(e){}
    const loop=tried&&tried.v==L.v&&tried.k==L.k&&Date.now()-tried.t<90000; /* já tentou há pouco: não entra em loop se o cache da hospedagem atrasar */
-   if(manual)await apply(L);
+   if(manual){MANUAL=1;QUIETO=0;await apply(L)}
    else if(L.m>VER){FORCED=1;forcada(L,!loop)}
-   else if(!loop)pagina(L,()=>apply(L));
+   else if(!loop)silencioso(L);
   }else if(manual){T('Você já está na versão mais recente (v'+VER+').');try{if(inApp()&&window.ResenhaApp.verificarAtualizacao)window.ResenhaApp.verificarAtualizacao()}catch(e){}}
  }catch(e){if(manual)T('Não consegui verificar agora. Tente de novo.')}
  finally{busy=0}
@@ -151,11 +163,11 @@ V10.update=update;V10.check=check;
 /* o app Android chama isto quando os arquivos novos já estão no aparelho */
 let otaT=0;
 window.__otaPronta=V10.otaPronta=()=>{OTA=1;if(FORCED)return apply(null);clearTimeout(otaT);
- (function tenta(){let ocupado=false;try{ocupado=!!INCALL||!!(q('#inp')&&q('#inp').value.trim())}catch(e){}
+ (function tenta(){let ocupado=false;ocupado=MANUAL?!safe():!parado();if(!ocupado){QUIETO=MANUAL?0:1}
   if(ocupado){otaT=setTimeout(tenta,3000);return}
   try{save()}catch(e){}otaT=setTimeout(()=>apply(null),700)})()};
 setTimeout(()=>check(1),2000);setTimeout(measure,2500);
-setInterval(()=>{if(!D.hidden)check(1)},60000);
+setInterval(()=>{if(!D.hidden)check(1)},30000);
 D.addEventListener('visibilitychange',()=>{if(!D.hidden)check(1)});addEventListener('online',()=>check(1));
 
 /* ---------- 4) PC: a call é uma PÁGINA (não uma camada por cima). Tocar em canal/menu troca na hora ---------- */

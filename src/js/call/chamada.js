@@ -6,9 +6,11 @@ const D=document,q=s=>D.querySelector(s),E=(t,c,h)=>{const e=D.createElement(t);
 const seen=new Set;
 try{new MutationObserver(ms=>{if(!INCALL){seen.clear();return}
  ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType!=1||!n.classList||!n.classList.contains('ct'))return;const k=n.dataset.k;if(seen.has(k))return;seen.add(k);n.style.setProperty('--i',seen.size-1);n.classList.add('new');setTimeout(()=>n.classList.remove('new'),1200)}))}).observe(q('#call'),{childList:true,subtree:true})}catch(e){}
-setInterval(()=>{if(!INCALL){seen.size&&seen.clear();return}
- const st=q('.stage25');if(st&&st.dataset.k){const f=LV[st.dataset.k];st.classList.toggle('sp',!!f&&f()>.12)}
- const mu=q('#mu');if(mu)mu.classList.toggle('talk',!MUTED&&!!LV.me&&LV.me()>.12)},160);
+setInterval(()=>{if(!INCALL){seen.size&&seen.clear();return}if(D.hidden)return;
+ /* um só relógio de fala: cada nível é medido uma vez por volta e serve aos cartões, ao palco e ao botão do mic */
+ const v={},fala=k=>(k in v?v[k]:v[k]=LV[k]?LV[k]():0)>.12;
+ D.querySelectorAll('#cg .ct[data-k],#call .stage25').forEach(t=>t.classList.toggle('sp',fala(t.dataset.k)));
+ const mu=q('#mu');if(mu)mu.classList.toggle('talk',!MUTED&&fala('me'))},160);
 D.addEventListener('click',e=>{const g=e.target;if(g&&g.id=='cg'&&INCALL)invitePick()});
 /* ---------- editar perfil / boas-vindas: cards que rolam para o lado ---------- */
 /* tela de cadastro (só perfil novo): uma etapa por vez */

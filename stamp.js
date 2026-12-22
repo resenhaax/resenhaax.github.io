@@ -8,7 +8,6 @@ const H=/(<meta name="app-hash" content=")[0-9a-f]*(")/;
 const norm=s=>s.replace(/\r\n/g,'\n').replace(H,'$1$2');
 const sha=s=>c.createHash('sha256').update(s,'utf8').digest('hex');
 const cur=(H.exec(t)||[])[0]&&/content="([0-9a-f]*)"/.exec(H.exec(t)[0])[1];
-if(check&&cur&&cur===sha(norm(t))){console.log('carimbo em dia');process.exit(0)}
-t=t.replace(/(<meta name="app-key" content=")[^"]*(")/,'$1'+c.randomBytes(12).toString('hex')+'$2');
+t=t.replace(/(<meta name="app-key" content=")[^"]*(")/,'$1'+String(BigInt('0x'+sha(norm(t).replace(/(<meta name="app-key" content=")[^"]*(")/,'$1$2')).slice(0,12))%100000000n).padStart(8,'0')+'$2');
 t=t.replace(H,'$1'+sha(norm(t))+'$2');
 fs.writeFileSync(P,t);console.log('carimbado:',/name="app-key" content="(\w+)"/.exec(t)[1]);

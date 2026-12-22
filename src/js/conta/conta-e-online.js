@@ -81,7 +81,7 @@ const el2=el;el=function(m,p){
   if(t)c.append(tagCv(t.id),Object.assign(document.createElement('b'),{textContent:t.nome}));b.replaceChildren(c)}
  return d};
 /* tags atuais também nas mensagens antigas */
-const tagsDe=u=>{if(S.p&&u==S.p.user)return S.p.tags;const q=(PEERS||[]).find(x=>x.presence&&x.presence.u==u);return (q&&q.presence.tags)||(U[u]&&U[u].tags)};
+const tagsDe=window.tagsDe=u=>{if(S.p&&u==S.p.user)return S.p.tags;const q=(PEERS||[]).find(x=>x.presence&&x.presence.u==u);return (q&&q.presence.tags)||(U[u]&&U[u].tags)};
 const el3=el;el=function(m,p){const t=tagsDe(m.u);return el3(t?{...m,tags:t.slice(0,1)}:m,p)};
 let sig='';setInterval(()=>{try{if(!S.p||document.hidden)return;const n=JSON.stringify([...new Set(S.m.map(m=>m.u))].map(u=>[u,tagsDe(u)]));
  if(sig&&n!=sig){const l=$('#list'),y=l.scrollTop,fim=l.scrollHeight-y-l.clientHeight<60;draw();l.scrollTop=fim?l.scrollHeight:y}sig=n}catch(e){}},2000);

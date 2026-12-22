@@ -26,8 +26,7 @@
 #call .stage25.sp .mid img{animation:avGlow27 1.3s ease-in-out infinite}
 @keyframes midIn27{from{opacity:0;transform:scale(.85)}}
 @keyframes avGlow27{0%,100%{box-shadow:0 0 0 4px #1f6bff66,0 0 0 4px #1f6bff66}50%{box-shadow:0 0 0 7px #1f6bff55,0 0 0 18px #1f6bff00}}
-#call .stage25 .mid:not(:has(.join)) b,#call .stage25.vid::after{position:absolute;left:16px;bottom:16px;max-width:calc(100% - 32px);padding:7px 13px;border-radius:12px;background:var(--bgc);border:1px solid var(--line);font-size:14px;font-weight:600;text-shadow:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f4f4f5}
-#call .stage25.vid::after{content:attr(data-n)}
+#call .stage25 .mid:not(:has(.join)) b,#call .stage25 .nm{position:absolute;left:16px;bottom:16px;max-width:calc(100% - 32px);padding:7px 13px;border-radius:12px;background:var(--bgc);border:1px solid var(--line);font-size:14px;font-weight:600;text-shadow:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f4f4f5}
 #call .stage25 .mid>b{animation:midIn27 .4s both}
 #call .stage25 .join{background:var(--ac);color:#fff;transition:transform .18s}
 #call .stage25 .join:hover{transform:translateY(-2px)}

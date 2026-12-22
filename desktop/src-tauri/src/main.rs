@@ -30,7 +30,7 @@ async function c(){try{const r=await fetch("https://api.github.com/repos/"+R+"/r
 const m=/Build #(\d+)/.exec((await r.json()).body||"");if(!m||+m[1]<=B||document.getElementById("rs-upd"))return;
 const a=document.createElement("a");a.id="rs-upd";a.href="https://github.com/"+R+"/releases/latest/download/Resenha-Setup.exe";
 a.textContent="Nova versão do Resenha disponível — clique para atualizar";
-a.style.cssText="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;background:#1f6bff;color:#fff;font:600 14px system-ui;padding:10px 16px;border-radius:12px;text-decoration:none;box-shadow:0 6px 24px #0008";
+a.style.cssText="position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:99999;background:#1f6bff;color:#fff;font:600 14px system-ui;padding:10px 16px;border-radius:12px;text-decoration:none;box-shadow:0 6px 24px #0008";
 a.onclick=()=>setTimeout(()=>a.remove(),800);document.body.appendChild(a);setTimeout(()=>a.remove(),120000)}catch(e){}}
 setTimeout(c,8000);setInterval(c,3*3600*1000)})();
 "#;

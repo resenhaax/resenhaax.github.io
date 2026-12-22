@@ -111,10 +111,13 @@ function pinta(){const c=q('#call');if(!c||!INCALL)return;const side=c.querySele
  const h=`<h2>Resenha</h2><section><h4>Geral</h4><button data-a="chat">${ic('hash',16)}chat</button><button data-a="rules">${ic('hash',16)}regras</button></section><section><h4>Salas de voz<button data-a="add" aria-label="Adicionar">+</button></h4><button class="${CM=='n'?'on':''}">${ic('phone',16)}Call</button>${ps.map(p=>`<div class="m"><img src="${pic(p.u)}">${p.me?'Você':esc(p.u)}${falsa&&p.u=='richard_wilson'?'<em>Ao vivo</em>':''}</div>`).join('')}<button data-a="prox" class="${CM=='p'?'on':''}">${ic('radar',16)}Proximidade</button></section>`;
  if(side._h!==h){side._h=h;side.innerHTML=h}
  const who=ps.find(p=>p.k==FOCO)||ps.find(p=>VS[p.pid])||ps.find(p=>!p.me)||ps[0];
- st.dataset.k=who?who.k:'';st.dataset.n=who?'@'+who.u+(who.me?' (você)':''):'';const stream=who&&(who.me?(VID.screen||VID.scr||VID.cam):VS[who.pid])||null,v=st.querySelector('video'),mid=st.querySelector('.mid');
+ st.dataset.k=who?who.k:'';const stream=who&&(who.me?(VID.screen||VID.scr||VID.cam):VS[who.pid])||null,v=st.querySelector('video'),mid=st.querySelector('.mid');
  if(v.srcObject!==stream){v.srcObject=stream;stream&&v.play().catch(()=>{})}st.classList.toggle('vid',!!stream);
  const live=!stream&&falsa&&falsa.stream;st.classList.toggle('game',!!(falsa&&!stream));
- const m=stream?'':live?`<i>${ic('screen',26)}</i><b>richard_wilson começou a transmitir</b><button class="join">Entrar</button>`:falsa?'<b>Assistindo richard_wilson (simulação)</b>':who?`<img src="${pic(who.u)}"><b>@${esc(who.u)}</b>`:'';
+ const m=stream?'':live?`<i>${ic('screen',26)}</i><b>richard_wilson começou a transmitir</b><button class="join">Entrar</button>`:falsa?'<b>Assistindo richard_wilson (simulação)</b>':who?`<img src="${pic(who.u)}">`:'';
+ /* nome, mudo e tag do cartão grande (com ou sem vídeo); só redesenha quando muda */
+ const nm=st.querySelector('.nm')||st.appendChild(el_('div','nm')),tg=who&&(tagsDe(who.u)||[])[0],nk=who&&!falsa?[who.u,who.me?1:0,who.mute?1:0,tg||''].join('|'):'';
+ if(nm._h!==nk){nm._h=nk;nm.hidden=!nk;nm.innerHTML=nk?(who.mute?ic('mute',14):'')+'<span>@'+esc(who.u)+(who.me?' (você)':'')+'</span>':'';const tc=nk&&tg&&tagCv(tg);tc&&nm.append(tc)}
  if(mid._h!==m){mid._h=m;mid.innerHTML=m;const j=mid.querySelector('.join');if(j)j.onclick=()=>{falsa.stream=0;pinta()}}
  c.querySelectorAll('#cg .ct').forEach(t=>{t.classList.toggle('foco',!!who&&t.dataset.k==who.k);t.onclick=()=>{FOCO=t.dataset.k;pinta()}})}
 const ui0=callUi;callUi=()=>{ui0();q('#cg')&&q('#cg').classList.remove('foc');pinta()};
@@ -125,7 +128,7 @@ setInterval(()=>{if(!S.p)return;const on=new Set(PEERS.map(p=>p.presence&&p.pres
  let chip=q('#on25');const top=q('#app>.top'),hdr=q('#hdr');if(!chip&&top&&hdr){chip=el_('button');chip.id='on25';chip.onclick=()=>moreAct({id:'members'});top.insertBefore(chip,hdr)}
  const h=`${stackAv([...on])}<span>${on.size}</span>`;if(chip&&chip._h!==h){chip._h=h;chip.innerHTML=h;chip.setAttribute('aria-label',on.size+' online')}
  const bar=q('#cbar');if(bar&&bar.classList.contains('on')&&!bar.querySelector('.stk')&&window.CBAR&&bar._k!='v'){const kk=window.CBAR,us=PEERS.filter(p=>p.presence&&p.presence.call==kk&&p.presence.u&&(kk!='p'||srvOn())).map(p=>p.presence.u);if(INCALL&&CM==kk)parts().forEach(p=>us.includes(p.u)||us.push(p.u));const b=bar.querySelector('b');b&&b.insertAdjacentHTML('beforebegin',stackAv(us))}
- if(INCALL)pinta();
+ if(INCALL&&falsa)pinta();
  if(!q('#app').hidden&&q('#tut').hidden)perguntar()},800);
 aplicaJogo();if(S.p&&S.p.tm=='system')aplicaTema();
 if(/[?&#]fake=1/.test(location.href)){const iv=setInterval(()=>{if(S.p&&!q('#app').hidden){clearInterval(iv);ligacaoFalsa()}},500)}

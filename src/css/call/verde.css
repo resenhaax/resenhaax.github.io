@@ -1,6 +1,6 @@
 
 body #call{--ac:#1f6bff;--surf:linear-gradient(180deg,#2a2a2a,#232323);--s1:#252525;background:linear-gradient(180deg,#242424,#1a1a1a)!important}
-body #call .stage25.sp,body #call .main25 #cg .ct.sp,body #call .main25 #cg .ct.foco{border-color:#1f6bff99}
+body #call .stage25.sp,body #call .main25 #cg .ct.sp{border-color:#1f6bff99}
 body #call .stage25.sp::before,body #call .main25 #cg .ct.sp::after,body #call .main25 #cg .ct::before,body #call .main25 .cb::before{content:none}
 body #call .stage25.sp .mid img,body #call .main25 #cg .ct.sp .cav{box-shadow:0 0 0 2px #1f6bff80}
 body #call .main25 .cb #mu.talk{box-shadow:0 0 0 2px #1f6bff80}
@@ -103,3 +103,11 @@ body #app .top,body #app .head{background:#2f2f37;border-bottom:1px solid #45454
 .oi{margin:8px auto;background:#252525;border:1px solid #38383f;border-radius:20px;padding:18px 30px}.oi img{border-radius:50%!important}
 html body #app>.top{background:#2f2f37!important;border-bottom:1px solid #45454f!important}
 #app>.top #sub{color:#d0d0da}.oi .rgbw{font-size:13px}
+
+/* azul = só quem está falando; o selecionado fica com borda branca discreta */
+body #call .main25 #cg .ct.foco{border-color:#ffffff55}
+body #call .stage25.sp,body #call .main25 #cg .ct.sp{border-color:#1f6bff;box-shadow:0 0 0 2px #1f6bff}
+#call .stage25 .nm{display:flex;align-items:center;gap:6px;z-index:3}
+#call .stage25 .nm[hidden]{display:none}
+#call .stage25 .nm span{overflow:hidden;text-overflow:ellipsis}
+#call .main25 #cg .ct .cn{flex-wrap:wrap;justify-content:center;max-width:calc(100% - 16px)}

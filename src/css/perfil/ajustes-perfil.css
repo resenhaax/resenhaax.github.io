@@ -1,5 +1,5 @@
 
-#pcs small:has(+[data-a=call]),#pcs [data-a=call],#pcs small:has(+.ou),#pcs .ou,#pcs small:has(+.ou)~.ou{display:none!important}
+#pcs small:has(+[data-a=call]),#pcs [data-a=call]:not([data-c=p]),#pcs small:has(+.ou),#pcs .ou,#pcs small:has(+.ou)~.ou{display:none!important}
 #pcs [data-a=members]{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px}
 #bar.recm{justify-content:center}
 #bar.recm>:not(#recv):not(#side){display:none!important}

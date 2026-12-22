@@ -18,11 +18,10 @@ c.querySelector('.cv-x').onclick=sair;
 addEventListener('appinstalled',sair);
 por();
 /* campo "Baixar o Resenha" do menu: continua ali mesmo depois do "Agora não" */
-window.baixarResenha=()=>{const w=document.createElement('div');w.className='baixar';
- const op=(t,d,href)=>`<a href="${href}" rel="noopener"><b>${t}</b><small>${d}</small></a>`;
- const iphone='<div><b>iPhone e iPad</b><small>No Safari, toque em Compartilhar e em “Adicionar à Tela de Início”.</small></div>';
- const and=op('Android','Arquivo APK. A call continua em segundo plano.',apk);
- const pc=op('Windows','Instalador. Fica na bandeja do PC.',exe)+op('Windows sem instalação','Use se o instalador não abrir.',portatil);
- w.innerHTML=ios?iphone+and+pc:win?pc+and+iphone:and+pc+iphone;
- sheet('Baixar o Resenha',w)};
+window.baixarResenha=()=>{document.getElementById('pgbx')?.remove();const w=document.createElement('div');w.id='pgbx';
+ const m=document.getElementById('pcs'),pc=innerWidth>=900&&m;w.style.left=(pc?m.getBoundingClientRect().right:0)+'px';
+ const card=(t,d,href)=>`<a href="${href}" rel="noopener"><b>${t}</b><small>${d}</small><i>Baixar</i></a>`;
+ w.innerHTML=`<header>Baixar o Resenha<button class="btn">Voltar</button></header><div class="pg"><p>O Resenha é o chat da galera do Minecraft: canal Geral, calls e avisos de quando o servidor liga. Escolha o seu aparelho.</p>${card('Android','Arquivo APK. A call continua com a tela apagada. Se o celular pedir, permita instalar desta fonte.',apk)}${card('Windows','Instalador. O app fica na bandeja do PC.',exe)}${card('Windows sem instalação','Use se o instalador não abrir.',portatil)}<div><b>iPhone e iPad</b><small>No Safari, toque em Compartilhar e em “Adicionar à Tela de Início”.</small></div></div>`;
+ w.querySelector('button').onclick=()=>w.remove();document.body.append(w)};
+addEventListener('click',e=>{if(e.target.closest('#pcs [data-a]:not([data-a=baixar])'))document.getElementById('pgbx')?.remove()},true);
 })();

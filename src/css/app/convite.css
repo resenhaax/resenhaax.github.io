@@ -38,3 +38,5 @@ html body #list .srv .oi-t b{font-size:16px;color:var(--tx)}
 html:root body #app#app>.top{background:#1b1b20!important}
 .msis .selo{font-size:11px!important;font-weight:700;line-height:1!important}
 html body #list .row .msis time{display:inline!important;visibility:visible!important;opacity:1!important;position:static!important}
+html body #pcs .ch.bx{flex-direction:row;align-items:center;background:none;color:var(--mu);font-weight:400}
+#pcs .ch.bx span{display:none}

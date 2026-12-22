@@ -7,8 +7,8 @@
 <meta name="claude:search" content="Resenha: chat em tempo real no estilo Discord para jogadores de Minecraft: canal Geral, presença online, calls de voz normal e por proximidade (MineHost), áudio, imagens e arquivos. Uma tag pixelada por usuário feita a partir dos emojis do aparelho e seletor com todos os emojis. Login opcional com usuário e senha para sincronizar entre aparelhos.">
 <meta name="app-version" content="26">
 <meta name="app-min" content="26">
-<meta name="app-key" content="31c9e9303f97e57ffd997959">
-<meta name="app-hash" content="e30a4f8d2a285d9bc385b50470464f12b5427607b68b96abc46b3c50d8fe7fbc">
+<meta name="app-key" content="d98b88a719e058d74c8f83b4">
+<meta name="app-hash" content="c74fa8164af537d4edfbae466b66e4f85a4da4130607bbe578112aca065e26e9">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <script>
 /* @@VIGIA — se o app não abrir 3 vezes seguidas, limpa só o CACHE do navegador (nunca os dados da conta) e recarrega uma vez */
@@ -1522,7 +1522,7 @@ const st1=start;start=(...a)=>{const r=st1(...a);setTimeout(()=>{try{if(!S.p)ret
 (()=>{const MK='\u2063SRV:',q=new URLSearchParams(location.search),K='mc_srv';
 const cfg=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return{}}};
 if(q.get('j')||q.get('b'))Guarda.gravar(K,JSON.stringify({n:q.get('n')||'Servidor',j:q.get('j')||'',b:q.get('b')||''}));
-const HOST=!!(q.get('prox')&&q.get('k'));Object.defineProperty(window,'SRV_ON',{get:()=>srvOn()?1:0,set(v){},configurable:true});
+const AUTO=q.get('ligou')=='1',HOST=AUTO||!!(q.get('prox')&&q.get('k'));Object.defineProperty(window,'SRV_ON',{get:()=>srvOn()?1:0,set(v){},configurable:true});
 const cp=(t,b)=>{navigator.clipboard?.writeText(t).then(()=>{toast('Copiado: '+t);if(b){const o=b.textContent;b.textContent='Copiado!';setTimeout(()=>b.textContent=o,1500)}})};
 const split=s=>{const m=String(s).trim().match(/^\[?([^\]]+?)\]?(?::(\d+))?$/);return m?[m[1],m[2]]:[s,'']};
 const MKO='\u2063SRVOFF:';
@@ -1531,13 +1531,13 @@ const srvRefresh=()=>document.querySelectorAll('#list .row.srvrow').forEach(d=>{
 const hasOpen=()=>{for(let j=S.m.length-1;j>=0;j--){const x=S.m[j];if(x.type=='text'&&typeof x.x=='string'){if(x.x.startsWith(MKO))return 0;if(x.x.startsWith(MK))return Date.now()-x.t<180000?1:0}}return 0};
 function card(d,m){const w=document.createElement('div');w.className='srvc';const si=srvInfo(m);
 if(si.ended){w.classList.add('end');w.innerHTML=`<div class="sb" style="background-image:url('${SRV_BANNER}')"><img src="${SRV_LOGO}"><div><b>${esc(d.n||'Servidor')} · encerrado</b><small>${si.t?'Ficou aberto de '+hm(m.t)+' até '+hm(si.t):'Servidor desligado'}</small></div></div><div class="sbd"><small class="mu">Esta sala já fechou, não dá mais para entrar por aqui. Quando o servidor ligar de novo, um aviso novo aparece no chat.</small></div>`;return w}
-w.innerHTML=`<div class="sb" style="background-image:url('${SRV_BANNER}')"><img src="${SRV_LOGO}"><div><b>${esc(d.n||'Servidor')} ligou!</b><small>Entrem — call por proximidade ativa</small></div></div><div class="sbd"></div>`;
+w.innerHTML=`<div class="sb" style="background-image:url('${SRV_BANNER}')"><img src="${SRV_LOGO}"><div><b>${esc(d.n||'Servidor')} ligou!</b><small>${esc(d.m||(d.px===0?'Entrem!':'Entrem — call por proximidade ativa'))}</small></div></div><div class="sbd"></div>`;
 const bd=w.querySelector('.sbd');
 const row=(lb,ip,add)=>{if(!ip)return;const r=document.createElement('div');r.className='sr';r.innerHTML=`<span><small>${lb}</small><code>${esc(ip)}</code></span>`;const c=document.createElement('button');c.className='btn';c.textContent='Copiar';c.onclick=e=>{e.stopPropagation();cp(ip,c)};r.append(c);
 if(add){const a=document.createElement('button');a.className='btn';a.textContent='Adicionar no jogo';a.onclick=e=>{e.stopPropagation();add()};r.append(a)}bd.append(r)};
 row('Java',d.j,()=>{cp(d.j);sheet('Adicionar no Java',Object.assign(document.createElement('div'),{innerHTML:`<p>O IP <b>${esc(d.j)}</b> foi copiado.</p><p class="mu">No Minecraft Java: Multijogador → Adicionar servidor → cole o endereço → Concluído.</p>`}))});
 row('Bedrock',d.b,()=>{const[ho,po]=split(d.b);location.href='minecraft://?addExternalServer='+encodeURIComponent(d.n||'Servidor')+'|'+ho+':'+(po||19132)});
-const go=document.createElement('button');go.className='btn pr';go.innerHTML=ic('radar',18)+' Entrar na call por proximidade';go.onclick=e=>{e.stopPropagation();callPick('p')};bd.append(go);return w}
+const go=document.createElement('button');go.className='btn pr';go.innerHTML=ic('radar',18)+' Entrar na call por proximidade';go.onclick=e=>{e.stopPropagation();callPick('p')};if(d.px!==0)bd.append(go);return w}
 const el2=el;
 window.srvRow=(m,c,nome)=>{const d=el2(Object.assign({},m,{type:'text',x:' ',tags:[],lp:null,re:null}),null),b=d.querySelector('.bub');d.classList.remove('me');
 const i=d.querySelector('img.av');i.removeAttribute('data-u');i.src=SRV_LOGO;d.querySelector('.nm span').textContent=nome||cfg().n||'Servidor';d.querySelector('.tgs').remove();
@@ -1600,13 +1600,15 @@ const pn=pres(pid).pn,k=pn&&pxk(PX.players,pn),o=k&&PX3.F.pl.find(p=>PX3.R.names
 const same=(PX3.R.worlds[o.w]||{}).n===(PX3.R.worlds[mi.w]||{}).n,d=same?Math.hypot(o.x-mi.x,o.y-mi.y,o.z-mi.z):1e9,lim=PX3.F.voice,now=Date.now();
 if(d<lim+3){pc._px3far=0;if(pc._px3g){pc._px3g=0;px3Snd(pc,true)}}else if(d>lim+6){pc._px3far=pc._px3far||now;if(!pc._px3g&&now-pc._px3far>1500){pc._px3g=1;px3Snd(pc,false)}}else if(!pc._px3g)pc._px3far=0})},500);
 const srvOff=why=>{PX=null;lastT=0;px3Reset();window._pxz='';if(typeof INCALL!='undefined'&&INCALL&&CM=='p'){try{hang()}catch(e){}toast(why||'Servidor desligado: call encerrada')}};
-const AK='srv_ann_'+(q.get('k')||''),announce=()=>{if(hasOpen())return;const s=cfg();send({type:'text',x:MK+JSON.stringify({n:s.n||'Servidor',j:s.j||'',b:s.b||''})})};
+const AK='srv_ann_'+(q.get('k')||''),announce=()=>{if(hasOpen())return;const s=cfg();send({type:'text',x:MK+JSON.stringify({n:s.n||'Servidor',j:s.j||'',b:s.b||'',...(AUTO?{px:0,m:(q.get('m')||'').slice(0,200)}:{})})})};
 let offT=0;const srvOffMark=on=>{if(!HOST)return;clearTimeout(offT);if(on)return;offT=setTimeout(()=>{if(window.SRVST&&!SRVST.on&&hasOpen())send({type:'text',x:MKO+JSON.stringify({n:cfg().n||'Servidor'})})},20000)};
-const setSrv=(on,emit)=>{const was=window.SRVST&&SRVST.on;if(!!was!==!!on)rlog(on?'servidor ligado':'servidor desligado');window.SRVST={on,since:(was===on&&SRVST.since)||Date.now(),at:Date.now()};try{document.body.classList.toggle('srv-on',!!on)}catch(e){}if(on&&HOST&&!was){window._annDone=1;setTimeout(announce,100)}if(emit&&RM)RM.emit('srv',{on,since:SRVST.since,pk:HOST?PK:''});if(was&&!on)srvOff();if(was!==on)srvRefresh();srvOffMark(on)};
+const setSrv=(on,emit)=>{const was=window.SRVST&&SRVST.on;if(!!was!==!!on)rlog(on?'servidor ligado':'servidor desligado');window.SRVST={on,since:(was===on&&SRVST.since)||Date.now(),at:Date.now()};try{document.body.classList.toggle('srv-on',!!on)}catch(e){}if(on&&HOST&&!was){window._annDone=1;setTimeout(announce,100)}if(emit&&RM)RM.emit('srv',{px:AUTO?0:1,on,since:SRVST.since,pk:HOST?PK:''});if(was&&!on)srvOff();if(was!==on)srvRefresh();srvOffMark(on)};
 const st2=start;start=(...a)=>{const r=st2(...a);Promise.resolve(NET).then(async()=>{
-const srvRx=window.srvRx=e=>{if(HOST||!e||e.isMe||!e.data)return;/* só o host (quem publica srvh) pode ligar/desligar o servidor para os outros */if(!(PEERS||[]).some(p=>p.peer==e.peer&&p.presence&&p.presence.srvh))return;try{const k=String(e.data.pk||'').trim();if(/^[\w-]{80,100}$/.test(k)&&k!==PK&&(!PK||badSig>=8)){PK=k;VK=null;badSig=0;lastT=0;localStorage.setItem('mc_pk',k)}}catch(x){}setSrv(!!e.data.on,0);const sn=+e.data.since;SRVST.since=Number.isFinite(sn)&&sn>0?sn:SRVST.since};RM&&RM.on('srv',srvRx);
+const srvRx=window.srvRx=e=>{if(HOST||!e||e.isMe||!e.data)return;/* só o host (quem publica srvh) pode ligar/desligar o servidor para os outros */if(!(PEERS||[]).some(p=>p.peer==e.peer&&p.presence&&p.presence.srvh))return;try{const k=String(e.data.pk||'').trim();if(/^[\w-]{80,100}$/.test(k)&&k!==PK&&(!PK||badSig>=8)){PK=k;VK=null;badSig=0;lastT=0;localStorage.setItem('mc_pk',k)}}catch(x){}document.body.classList.toggle('sem-px',e.data.px===0);setSrv(!!e.data.on,0);const sn=+e.data.since;SRVST.since=Number.isFinite(sn)&&sn>0?sn:SRVST.since};RM&&RM.on('srv',srvRx);
 RM&&RM.on('px',e=>{rxPx(e)});RM&&RM.presence({px3:PX3.on?1:0});RM&&RM.on('px3',e=>{rx3(e)});RM&&RM.on('pxr',e=>{rxr(e)});
 if(!HOST){/* host sumiu da sala (guia fechada/sem internet) = servidor fora */let miss=0;setInterval(()=>{if(!window.SRVST||!SRVST.on){miss=0;return}const h=(PEERS||[]).some(p=>!p.isMe&&p.presence&&p.presence.srvh);if(h){miss=0;SRVST.at=Date.now()}else if(++miss>=15)setSrv(false,0)},400);return}
+if(AUTO){const id='mc_auto_'+q.get('j')+'|'+q.get('b'),ligar=()=>{Guarda.gravar(id,'1');document.body.classList.add('sem-px');RM&&RM.presence({srvh:1,srvu:S.p.user});setTimeout(()=>{setSrv(true,1);setInterval(()=>setSrv(true,1),10000)},6000)};
+localStorage.getItem(id)?ligar():ask('Anunciar o servidor '+(q.get('j')||q.get('b'))+' no chat com a sua conta?',ligar);return}
 const c=mhCfg();if(!c||!c.porta)return;RM&&RM.presence({srvh:1,srvu:S.p.user});
 const src=`let b,k,on=1,go=0,who='',last='',fast=0,bad=0,pz=0,sse=0;const A={cache:'no-store',targetAddressSpace:'loopback'};onmessage=e=>{const d=e.data;if(d.stop){on=0;return}if('pause' in d)pz=d.pause;if('who' in d)who=d.who;if('fast' in d)fast=d.fast;if('sse' in d)sse=d.sse;if(d.b&&!go){go=1;b=d.b;k=d.k;loop();sp()}};
 async function loop(){if(!on)return;if(pz){setTimeout(loop,1000);return}try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),1500);let r;try{r=await fetch(b+'/prox?k='+k,Object.assign({signal:ac.signal},A))}finally{clearTimeout(tm)}if(r.status==401){postMessage({err:'Chave inválida'});setTimeout(loop,5000);return}if(r.status==429){bad=0;postMessage({alive:1});setTimeout(loop,150);return}if(!r.ok)throw 0;bad=0;const t=await r.text();if(t!==last){last=t;postMessage({t})}else postMessage({alive:1})}catch(e){if(++bad>=6)postMessage({down:1})}setTimeout(loop,bad>=3?Math.min(10000,600*2**(bad-3)):sse?1000:fast?80:bad?300:400)}
@@ -2121,6 +2123,8 @@ html body #list .srv .oi-t b{font-size:16px;color:var(--tx)}
 html:root body #app#app>.top{background:#1b1b20!important}
 .msis .selo{font-size:11px!important;font-weight:700;line-height:1!important}
 html body #list .row .msis time{display:inline!important;visibility:visible!important;opacity:1!important;position:static!important}
+html body #pcs .ch.bx{flex-direction:row;align-items:center;background:none;color:var(--mu);font-weight:400}
+#pcs .ch.bx span{display:none}
 </style>
 <script type="text/plain" class="app">
 /* Ao entrar pelo navegador, o chat mostra uma mensagem com os botões para baixar o app. */
@@ -2142,13 +2146,12 @@ c.querySelector('.cv-x').onclick=sair;
 addEventListener('appinstalled',sair);
 por();
 /* campo "Baixar o Resenha" do menu: continua ali mesmo depois do "Agora não" */
-window.baixarResenha=()=>{const w=document.createElement('div');w.className='baixar';
- const op=(t,d,href)=>`<a href="${href}" rel="noopener"><b>${t}</b><small>${d}</small></a>`;
- const iphone='<div><b>iPhone e iPad</b><small>No Safari, toque em Compartilhar e em “Adicionar à Tela de Início”.</small></div>';
- const and=op('Android','Arquivo APK. A call continua em segundo plano.',apk);
- const pc=op('Windows','Instalador. Fica na bandeja do PC.',exe)+op('Windows sem instalação','Use se o instalador não abrir.',portatil);
- w.innerHTML=ios?iphone+and+pc:win?pc+and+iphone:and+pc+iphone;
- sheet('Baixar o Resenha',w)};
+window.baixarResenha=()=>{document.getElementById('pgbx')?.remove();const w=document.createElement('div');w.id='pgbx';
+ const m=document.getElementById('pcs'),pc=innerWidth>=900&&m;w.style.left=(pc?m.getBoundingClientRect().right:0)+'px';
+ const card=(t,d,href)=>`<a href="${href}" rel="noopener"><b>${t}</b><small>${d}</small><i>Baixar</i></a>`;
+ w.innerHTML=`<header>Baixar o Resenha<button class="btn">Voltar</button></header><div class="pg"><p>O Resenha é o chat da galera do Minecraft: canal Geral, calls e avisos de quando o servidor liga. Escolha o seu aparelho.</p>${card('Android','Arquivo APK. A call continua com a tela apagada. Se o celular pedir, permita instalar desta fonte.',apk)}${card('Windows','Instalador. O app fica na bandeja do PC.',exe)}${card('Windows sem instalação','Use se o instalador não abrir.',portatil)}<div><b>iPhone e iPad</b><small>No Safari, toque em Compartilhar e em “Adicionar à Tela de Início”.</small></div></div>`;
+ w.querySelector('button').onclick=()=>w.remove();document.body.append(w)};
+addEventListener('click',e=>{if(e.target.closest('#pcs [data-a]:not([data-a=baixar])'))document.getElementById('pgbx')?.remove()},true);
 })();
 </script>
 <script>
@@ -3430,7 +3433,7 @@ html body #app>.top{background:#2f2f37!important;border-bottom:1px solid #45454f
 #app>.top #sub{color:#d0d0da}.oi .rgbw{font-size:13px}
 </style>
 <style id="v5">
-#pcs small:has(+[data-a=call]),#pcs [data-a=call],#pcs small:has(+.ou),#pcs .ou,#pcs small:has(+.ou)~.ou{display:none!important}
+#pcs small:has(+[data-a=call]),#pcs [data-a=call]:not([data-c=p]),#pcs small:has(+.ou),#pcs .ou,#pcs small:has(+.ou)~.ou{display:none!important}
 #pcs [data-a=members]{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px}
 #bar.recm{justify-content:center}
 #bar.recm>:not(#recv):not(#side){display:none!important}
@@ -3590,6 +3593,19 @@ html body #app#app>.top #on25,html body #app#app>.top #sub{display:none!importan
  html body #app{position:relative}
  html body #app #epn{position:absolute;left:12px;bottom:72px;z-index:40;width:340px;height:320px!important;border:1px solid #333336;border-radius:14px;background:#1a1a1a;box-shadow:0 12px 32px #0008!important}
 }
+/* rodapé sem faixas: termina na mesma cor, sem camada por baixo */
+html:root:not([data-theme=light]),html:root:not([data-theme=light]) body,html:root:not([data-theme=light]) body #app#app{background:#1a1a1a!important}
+html:root:not([data-theme=light]) body #app#app #bar{background:linear-gradient(180deg,var(--bg),#1a1a1a 70%)!important;border:0!important;box-shadow:none!important;margin:0!important}
+html,body,#app{overflow-x:hidden}
+body.sem-px .pxonly{display:none!important}
+#pgbx{position:fixed;top:0;right:0;bottom:0;z-index:30;display:flex;flex-direction:column;background:#1a1a1a;color:var(--tx)}
+#pgbx header{display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:linear-gradient(180deg,#222224,#1a1a1a);font-weight:700}
+#pgbx header button{margin-left:auto}
+#pgbx .pg{overflow:auto;padding:16px;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));align-content:start}
+#pgbx p{grid-column:1/-1;margin:0;color:var(--mu);line-height:1.5}
+#pgbx a,#pgbx .pg>div{display:flex;flex-direction:column;gap:6px;padding:16px;border:1px solid #333336;border-radius:14px;background:#222224;color:inherit;text-decoration:none}
+#pgbx a i{margin-top:auto;font-style:normal;font-weight:700;color:#5b93ff}
+#pgbx small{color:var(--mu);line-height:1.4}
 </style>
 <script type="text/plain" class="app">/* @@JS_FX — onda ao tocar (botões, tags, menus, linhas) e "pulinho" no avatar ao receber foto nova. Só visual. */
 (()=>{

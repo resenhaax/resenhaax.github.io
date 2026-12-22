@@ -55,17 +55,17 @@ function badge(){const t=CHN=='mc'?unG:un;document.querySelectorAll('.mcb').forE
 /* o menu (o mesmo no PC e no celular) */
 function render(force){if(!aside)return;
   const on=(PEERS||[]).filter(x=>x.presence&&x.presence.u).map(x=>x.presence.u);if(S.p&&S.p.teste=='1')BOTS.forEach(b=>on.push(b.u));
-  const s=[CHN,to,un,unG,online.join(),on.map(u=>u+av(u).length).join('|'),hasHost(),srvOn()].join('~');if(!force&&aside._s===s)return;aside._s=s;
+  const s=[CHN,to,un,unG,online.join(),on.map(u=>u+av(u).length).join('|'),hasHost(),srvOn(),!!window.baixarResenha].join('~');if(!force&&aside._s===s)return;aside._s=s;
   const G=CFG.ui.grupo||'Geral',n=(c,v)=>v?' data-n="'+Math.min(v,99)+'"':'';
   aside.innerHTML=`<div class="br">${logo(26)}<b>Resenha</b></div><small>CANAIS</small>
 <button class="ch${CHN=='g'?' on':''}" data-a="g"${n(0,unG)}>${ic('hash',18)} ${esc(G)}</button>
 <button class="ch chsrv${CHN=='mc'&&!to?' on':''}${srvOn()?'':' off'}" data-a="mc"${n(0,un)}${srvOn()?'':' disabled aria-disabled="true" title="Servidor desligado"'}>${ic('cube',18)} Servidor</button>
 <small>VOZ</small><button class="ch" data-a="call" data-c="n">${ic('phone',18)} Call</button><button class="ch pxonly" data-a="call" data-c="p">${ic('radar',18)} Proximidade</button>
 <button class="ch" data-a="members"><span>${new Set([S.p.user,...on]).size} ${new Set([S.p.user,...on]).size==1?'pessoa':'pessoas'} online</span>${window.stackAv?stackAv([...new Set([S.p.user,...on])].slice(0,4)):''}</button>
-<small>NO JOGO — ${online.length}</small>${online.map(u=>`<button class="ch${CHN=='mc'&&to==u?' on':''}${srvOn()?'':' off'}" data-a="pm" data-v="${esc(u)}"${srvOn()?'':' disabled'}><img class="av" style="width:24px;height:24px" src="https://mc-heads.net/avatar/${encodeURIComponent(u)}/32" onerror="this.style.visibility='hidden'"> ${esc(u)}</button>`).join('')||'<div class="ou mu">Ninguém no jogo</div>'}`}
+<small>NO JOGO — ${online.length}</small>${online.map(u=>`<button class="ch${CHN=='mc'&&to==u?' on':''}${srvOn()?'':' off'}" data-a="pm" data-v="${esc(u)}"${srvOn()?'':' disabled'}><img class="av" style="width:24px;height:24px" src="https://mc-heads.net/avatar/${encodeURIComponent(u)}/32" onerror="this.style.visibility='hidden'"> ${esc(u)}</button>`).join('')||'<div class="ou mu">Ninguém no jogo</div>'}${window.baixarResenha?`<button class="ch bx" data-a="baixar">Baixar o Resenha<span>Android e Windows</span></button>`:''}`}
 function montar(){if(montado)return true;const top=document.querySelector('#app .top');if(!top)return false;montado=1;
   aside=document.createElement('aside');aside.id='pcs';back=h('div');back.id='mcbk';back.hidden=true;back.onclick=()=>gaveta(false);document.body.append(aside,back);
-  aside.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(a=='members'){gaveta(false);moreAct({id:'members'})}else if(a=='g')canal('g');else if(a=='mc')canal('mc','');else if(a=='pm')canal('mc',b.dataset.v);else if(a=='call'){if(!pcw())gaveta(false);callPick(b.dataset.c)}};
+  aside.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(a=='baixar'){gaveta(false);baixarResenha()}else if(a=='members'){gaveta(false);moreAct({id:'members'})}else if(a=='g')canal('g');else if(a=='mc')canal('mc','');else if(a=='pm')canal('mc',b.dataset.v);else if(a=='call'){if(!pcw())gaveta(false);callPick(b.dataset.c)}};
   const bt=h('button','mcb','☰');bt.setAttribute('aria-label','Menu');bt.onclick=()=>gaveta(true);top.prepend(bt);
   let x0=null;addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX<28?t.clientX:null},{passive:true});addEventListener('touchend',e=>{if(x0!=null&&e.changedTouches[0].clientX-x0>60&&!pcw())gaveta(true);x0=null},{passive:true});
   render(true);return true}

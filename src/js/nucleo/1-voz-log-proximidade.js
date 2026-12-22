@@ -10,25 +10,7 @@ for(const k of['warn','error']){const o=console[k].bind(console);console[k]=(...
 // e reamostrava microfone + cada voz: som arrastado (lento) e com buracos (picotado).
 const novoAC=()=>{try{return new AudioContext({latencyHint:'balanced',sampleRate:48000})}catch(e){return new AudioContext()}};
 const MOB=(()=>{try{const u=navigator.userAgent||'';return /Android|iPhone|iPad|iPod|Mobile|Silk/i.test(u)||(navigator.maxTouchPoints>1&&/Macintosh/.test(u))||(matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches)}catch(e){return false}})();
-function nsMain(){class NS extends AudioWorkletProcessor{
- constructor(){super();this.on=true;this.lv=1;this.fl=.002;this.g=1;this.op=false;this.h=0;this.f0=0;this.b=new Float32Array(2048);this.cc=new Float32Array(1100);this.bi=0;this.pn=0;this.pk=0;this.s=[0,0,0,0];
-  this.ca=1-Math.exp(-1/(sampleRate*.006));this.cr=1-Math.exp(-1/(sampleRate*.25));this.setF(100,7500);
-  this.port.onmessage=e=>{if('on' in e.data)this.on=e.data.on;if('lv' in e.data)this.lv=e.data.lv}}
- setF(hp,lp){const q=(t,f)=>{const w=2*Math.PI*f/sampleRate,sn=Math.sin(w),c=Math.cos(w),al=sn/1.414,a0=1+al,k=(t?1+c:1-c)/2;return[k/a0,(t?-(1+c):1-c)/a0,k/a0,-2*c/a0,(1-al)/a0]};this.c=[q(1,hp),q(0,lp)]}
- pitch(){const b=this.b,N=2048,lo=Math.floor(sampleRate/400),hi=Math.min(Math.floor(sampleRate/70),1000),M=N-hi,c=this.cc;let r0=0,best=0;for(let i=0;i<M;i+=2)r0+=b[i]*b[i];if(r0<1e-6)return;
-  for(let l=lo-1;l<=hi+1;l++){let s=0,q=0;for(let i=0;i<M;i+=2){s+=b[i]*b[i+l];q+=b[i+l]*b[i+l]}c[l]=s/Math.sqrt(r0*q+1e-9);if(l>=lo&&l<=hi&&c[l]>best)best=c[l]}
-  if(best<.55)return;let L=0;for(let l=lo;l<=hi;l++)if(c[l]>=best*.9&&c[l]>=c[l-1]&&c[l]>=c[l+1]){L=l;break}if(!L)return;
-  const f=sampleRate/L;this.f0=this.f0?this.f0+(f-this.f0)*(Math.abs(f/this.f0-1)<.3?.2:.04):f;
-  this.setF(Math.min(160,Math.max(60,this.f0*.6)),Math.min(9500,Math.max(5500,this.f0*35)))}
- process(I,O){const x=I[0][0],y=O[0][0];if(!x)return true;if(!this.on){y.set(x);return true}const n=x.length;let e=0;for(let i=0;i<n;i++)e+=x[i]*x[i];const r=Math.sqrt(e/n),L=this.lv;
-  this.fl+=(r-this.fl)*(r<this.fl?.05:.0003);if(this.fl<1e-4)this.fl=1e-4;
-  const th=Math.max(this.fl*[2,2.5,3.5][L],.0015),t0=[.5,.3,.12][L];
-  if(r>(this.op?th*.6:th)){this.op=true;this.h=sampleRate*.5}else if(this.op&&(this.h-=n)<=0)this.op=false;
-  const t=this.op?1:t0,h=this.c[0],l=this.c[1],s=this.s;let g=this.g;
-  for(let i=0;i<n;i++){let v=x[i],o=h[0]*v+s[0];s[0]=h[1]*v-h[3]*o+s[1];s[1]=h[2]*v-h[4]*o;v=o;o=l[0]*v+s[2];s[2]=l[1]*v-l[3]*o+s[3];s[3]=l[2]*v-l[4]*o;g+=(t-g)*(t>g?this.ca:this.cr);y[i]=o*g;this.b[this.bi+i]=x[i]}
-  this.g=g;this.bi+=n;if(this.bi>=2048){this.bi=0;if(this.op&&r>th&&(this.pk^=1))this.pitch()}
-  if((this.pn+=n)>=sampleRate/4){this.pn=0;this.port.postMessage({f:this.f0,o:this.op})}return true}}
- registerProcessor('ns',NS)}
+
 
 const OPUS=s=>{try{const m=/a=rtpmap:(\d+) opus\/48000/i.exec(s);if(!m)return s;const pt=m[1],want={useinbandfec:'1',usedtx:'0',stereo:'0','sprop-stereo':'0',cbr:'0',maxaveragebitrate:'64000',maxplaybackrate:'48000','sprop-maxcapturerate':'48000'};
  return s.replace(new RegExp('a=fmtp:'+pt+' ([^\\r\\n]*)'),(_,p)=>{const o={};p.split(';').forEach(x=>{const [k,v]=x.split('=');if(k)o[k.trim()]=v});Object.assign(o,want);return 'a=fmtp:'+pt+' '+Object.entries(o).map(([k,v])=>v===undefined?k:k+'='+v).join(';')})}catch(e){return s}};
@@ -45,8 +27,17 @@ const VENTO = `registerProcessor('vento',class extends AudioWorkletProcessor{
   const t=this.el>2e-4&&this.el>5*this.eh?1:0;this.a+=(t>this.a?this.up:this.dn)*(t-this.a);
   const y=this.b*(x-2*this.x1+this.x2)-this.a1*this.y1-this.a2*this.y2;this.x2=this.x1;this.x1=x;this.y2=this.y1;this.y1=y;
   o[n]=x+(y*.6-x)*this.a}return true}})`;
+/* foco na voz: aprende o ruído de fundo do lugar e só abre o microfone quando o som passa bem dele */
+const FOCO = `registerProcessor('foco',class extends AudioWorkletProcessor{
+ constructor(){super();this.piso=.003;this.g=1;this.seg=0}
+ process(I,O){const i=I[0][0],o=O[0][0];if(!i)return true;let s=0;for(let n=0;n<i.length;n++)s+=i[n]*i[n];const r=Math.sqrt(s/i.length),dt=i.length/sampleRate;
+  const voz=r>Math.max(.004,this.piso*(this.seg>0?2:3));
+  this.piso+=(r-this.piso)*Math.min(1,dt/(r<this.piso?.1:voz?6:2));
+  this.seg=voz?.35:this.seg-dt;const alvo=this.seg>0?1:.08,k=1-Math.exp(-1/(sampleRate*(alvo>this.g?.004:.12)));
+  for(let n=0;n<i.length;n++){this.g+=(alvo-this.g)*k;o[n]=i[n]*this.g}return true}})`;
 async function criarMicrofone(ac, { reduzirRuido = true, nivel = 1 } = {}) {
-  const cons = { audio: { echoCancellation: { ideal: true }, noiseSuppression: { ideal: true }, autoGainControl: { ideal: true }, channelCount: 1, sampleRate: { ideal: 48000 } } };
+  let pro = false; try { pro = reduzirRuido && localStorage.getItem('mc_vozpro') != '0' } catch (e) {}
+  const cons = { audio: { voiceIsolation: { ideal: pro }, echoCancellation: { ideal: true }, noiseSuppression: { ideal: true }, autoGainControl: { ideal: true }, channelCount: 1, sampleRate: { ideal: 48000 } } };
   let bruto = (window._preMic && window._preMic.getAudioTracks().some(t => t.readyState == 'live')) ? window._preMic : await navigator.mediaDevices.getUserMedia(cons); window._preMic = null; let src = null, entrada = null, mm = false, fim = false;
   await ac.resume();
   const saida = ac.createMediaStreamDestination();
@@ -54,10 +45,23 @@ async function criarMicrofone(ac, { reduzirRuido = true, nivel = 1 } = {}) {
   const cad = [src, entrada];
   cad.push(new BiquadFilterNode(ac, { type: 'highpass', frequency: 90, Q: .7 })); // tira o ronco grave (PC e celular)
   try { const u = URL.createObjectURL(new Blob([VENTO], { type: 'text/javascript' })); if (!ac._vento) { await ac.audioWorklet.addModule(u); ac._vento = 1 } URL.revokeObjectURL(u); cad.push(new AudioWorkletNode(ac, 'vento', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], channelCount: 1, channelCountMode: 'explicit' })) } catch (e) { console.warn('anti-sopro', e) }
+  if (pro && ac.sampleRate == 48000) try { if (!ac._rn) { await ac.audioWorklet.addModule('rnnoise/workletProcessor.js'); const r = await fetch('rnnoise/rnnoise.wasm'); if (!r.ok) throw new Error(r.status); ac._rn = await r.arrayBuffer() } cad.push(new AudioWorkletNode(ac, '@sapphi-red/web-noise-suppressor/rnnoise', { channelCount: 1, channelCountMode: 'explicit', outputChannelCount: [1], processorOptions: { maxChannels: 1, wasmBinary: ac._rn } })) } catch (e) { console.warn('rede neural', e) }
+  if (pro) try { const u = URL.createObjectURL(new Blob([FOCO], { type: 'text/javascript' })); if (!ac._foco) { await ac.audioWorklet.addModule(u); ac._foco = 1 } URL.revokeObjectURL(u); cad.push(new AudioWorkletNode(ac, 'foco', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], channelCount: 1, channelCountMode: 'explicit' })) } catch (e) { console.warn('foco na voz', e) }
+  // tratamento de voz: menos abafado, mais clareza e volume mais parelho
+  if (pro) cad.push(
+    new BiquadFilterNode(ac, { type: 'peaking', frequency: 300, Q: 1, gain: -3 }),
+    new BiquadFilterNode(ac, { type: 'peaking', frequency: 3200, Q: .9, gain: 3 }),
+    new BiquadFilterNode(ac, { type: 'highshelf', frequency: 8000, gain: -2 }),
+    new DynamicsCompressorNode(ac, { threshold: -24, knee: 18, ratio: 3, attack: .008, release: .18 }));
   cad.push(new DynamicsCompressorNode(ac, { threshold: -6, knee: 12, ratio: 6, attack: .004, release: .2 })); // limitador SUAVE: protege contra pico sem esmagar a voz
   const fimCad = cad[cad.length - 1]; cad.reduce((x, y) => (x.connect(y), y));
   const filtro = window.filtroVoz ? window.filtroVoz(ac, fimCad, saida) : (fimCad.connect(saida), null);
   let stream = saida.stream;
+  // proteção: se o tratamento engolir a voz ou travar, volta sozinho para o microfone simples
+  if (pro) { const a = new AnalyserNode(ac), b = new AnalyserNode(ac), d = new Float32Array(a.fftSize), rms = n => { n.getFloatTimeDomainData(d); return Math.sqrt(d.reduce((t, x) => t + x * x, 0) / d.length) }; let ruim = 0, vigia = 0;
+    const simples = motivo => { clearInterval(vigia); console.warn('tratamento desligado:', motivo); try { cad[1].disconnect(); cad[1].connect(fimCad); toast('O tratamento de voz falhou. Usando o microfone simples.') } catch (e) {} };
+    entrada.connect(a); fimCad.connect(b); cad.forEach(n => { if (n.parameters && n.port) n.onprocessorerror = () => simples('erro') });
+    vigia = setInterval(() => { if (fim) return clearInterval(vigia); ruim = rms(a) > .08 && rms(b) < .002 ? ruim + 1 : 0; if (ruim >= 6) simples('sem áudio') }, 500) }
   // o Android/iOS pode derrubar o microfone quando outro app (o jogo) abre: religa sozinho ao voltar
   const vivo = () => bruto.getAudioTracks().some(t => t.readyState == 'live');
   let rel = false; const religar = async () => { if (rel || fim || !entrada || vivo()) return; rel = true; try { const nb = await navigator.mediaDevices.getUserMedia(cons); if (fim) { nb.getTracks().forEach(t => t.stop()); return } try { src.disconnect() } catch (e) {} bruto.getTracks().forEach(t => t.stop()); bruto = nb; src = ac.createMediaStreamSource(nb); src.connect(entrada); nb.getTracks().forEach(t => t.enabled = !mm) } catch (e) { console.warn('microfone', e && e.name) } finally { rel = false } };

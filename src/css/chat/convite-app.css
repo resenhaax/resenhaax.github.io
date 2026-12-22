@@ -1,12 +1,40 @@
-
+/* topo mais escuro */
+html body #app>.top{background:#1b1b20!important;border-bottom-color:#2b2b33!important}
+/* mensagens do Resenha (app) e do Servidor (avisos): mesmo desenho */
+.msis{display:flex;align-items:center;gap:7px;margin-bottom:5px;line-height:1.3}
+.msis b{font-size:15px!important;color:var(--tx)}
+.msis .selo{font:700 11px/1 inherit;font-style:normal;padding:3px 6px;border-radius:5px;background:#1f6bff;color:#fff}
+.msis time{font-size:12px;color:var(--mu)}
 .convite{display:flex;gap:10px;align-items:flex-start;margin:14px 10px 4px;flex:none}
-.convite>img{width:40px;height:40px;border-radius:12px;flex:none}
-.convite>div{min-width:0;max-width:460px}
-.convite p{margin:2px 0 10px;line-height:1.45}
-.convite .cv-a{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.convite .cv-b{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #1f6bff;background:#1f6bff;color:#fff;font:700 14px/1 inherit;font-family:inherit;text-decoration:none;cursor:pointer}
+.convite>img,.srv-ic{width:40px;height:40px;border-radius:12px;flex:none}
+.convite>div{flex:1;min-width:0;max-width:420px}
+.cv-card{display:flex;flex-direction:column;gap:10px;padding:14px;background:var(--sf);border:1px solid var(--bd);border-radius:4px 16px 16px 16px}
+.cv-card strong{font-size:16px}
+.convite p{margin:-6px 0 0;line-height:1.45;color:var(--mu)}
+.convite .cv-a{display:flex;flex-direction:column;gap:8px}
+.convite .cv-b{display:flex;justify-content:center;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #1f6bff;background:#1f6bff;color:#fff;font-family:inherit;font-size:14px;font-weight:700;text-decoration:none;cursor:pointer}
 .convite .cv-b.sec{background:transparent;color:var(--tx);border-color:var(--bd)}
 .convite .cv-b[hidden]{display:none}
-.convite .cv-x{min-height:44px;padding:0 10px;border:0;background:none;color:var(--mu);font:inherit;cursor:pointer}
-.convite small{display:block;margin-top:8px;color:var(--mu);line-height:1.4}
+.convite .cv-x{align-self:center;min-height:36px;padding:0 12px;border:0;background:none;color:var(--mu);font:inherit;cursor:pointer}
+.convite small{color:var(--mu);line-height:1.4}
 .convite small a{color:inherit;text-decoration:underline}
+html body #list [data-id]:has(.srv){justify-content:flex-start!important;padding-inline:10px!important}
+html body #list .row .bub:has(.srv){flex:1!important;width:auto!important;max-width:470px!important;margin:6px 0 0!important}
+.srv{display:block;position:relative;padding-left:50px}
+.srv-ic{position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:center;background:#2f9e6b;color:#fff}
+html body #list .srv .oi{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:8px 12px;text-align:left;margin:0;padding:14px;background:var(--sf)!important;border:1px solid var(--bd)!important;border-radius:4px 16px 16px 16px!important}
+html body #list .srv .oi img{width:44px;height:44px;border-width:2px}
+.oi-t{display:flex;flex-direction:column;min-width:0;line-height:1.3}
+html body #list .srv .oi-t b{font-size:16px;color:var(--tx)}
+.srv .rgbw{grid-column:1/-1;padding-top:8px;border-top:1px solid var(--bd)}
+/* menu: baixar o app */
+#pcs .ch.bx{flex-direction:column;align-items:flex-start;gap:2px;margin-top:auto;flex:none;padding:12px;background:#1f6bff;color:#fff;font-weight:700}
+#pcs .ch.bx:hover{background:#1a5ce0;color:#fff}
+#pcs .ch.bx span{font-size:12px;font-weight:400}
+.baixar{display:flex;flex-direction:column;gap:8px}
+.baixar>*{display:block;padding:12px 14px;border:1px solid var(--bd);border-radius:12px;color:var(--tx);text-decoration:none}
+.baixar small{display:block;margin-top:3px;color:var(--mu);line-height:1.4}
+/* reforço: regras antigas venciam o topo, o selo e o horário */
+html:root body #app#app>.top{background:#1b1b20!important}
+.msis .selo{font-size:11px!important;font-weight:700;line-height:1!important}
+html body #list .row .msis time{display:inline!important;visibility:visible!important;opacity:1!important;position:static!important}

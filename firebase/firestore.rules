@@ -89,6 +89,14 @@ service cloud.firestore {
         && request.resource.data.d is string && request.resource.data.d.size() < 900000;
     }
 
+    // ---------- denúncias: quem tem conta cria; só o dono lê pelo console ----------
+    match /denuncias/{d} {
+      allow create: if request.auth != null && request.resource.data.keys().hasOnly(['uid','alvo','texto','t'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.alvo is string && request.resource.data.alvo.size() <= 40
+        && request.resource.data.texto is string && request.resource.data.texto.size() <= 500;
+    }
+
     // ---------- todo o resto: negado ----------
     match /{outro=**} {
       allow read, write: if false;

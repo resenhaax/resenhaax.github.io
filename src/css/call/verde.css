@@ -82,3 +82,24 @@ body #ced{background:#333;border:1px solid transparent;outline:0;box-shadow:none
 .bv-perfil img{width:96px;height:96px;border-radius:50%;object-fit:cover}.bv-perfil strong{font-size:22px}.bv-perfil small{color:#9a9aa5}
 .bv-tag{display:flex;justify-content:center;padding:10px;zoom:2}
 @media(prefers-reduced-motion:reduce){.tag{animation:none}}
+#list img.av{cursor:pointer}
+.mod{position:fixed;inset:0;z-index:10002;display:grid;place-items:end center;padding:16px;background:#000a}
+.mod div{display:flex;flex-direction:column;gap:8px;width:min(340px,100%);padding:16px;border-radius:18px;background:#252525;text-align:center}
+.mod button{padding:14px;border:0;border-radius:12px;background:#333;color:#f4f4f4;font:inherit}
+/* avisos do app e do servidor com um visual só */
+#list .sysmsg,#list .sys.srvoff{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;width:fit-content;max-width:90%;margin:12px auto;padding:8px 14px;border-radius:14px;background:#252525;border:1px solid #333338;color:#c9c9d1;font-size:13.5px;line-height:1.45;text-align:center}
+#list .sysmsg b{color:#f4f4f4}#list .bub{line-height:1.5;overflow-wrap:anywhere}
+/* entrada de alguém */
+#list [data-id]:has(.oi)>.av,#list [data-id]:has(.oi) .nm{display:none}#list [data-id]:has(.oi){justify-content:center}
+#list .bub:has(.oi){margin:8px auto;background:#252525;border:1px solid #38383f;border-radius:20px;padding:18px 28px}
+.oi{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}.oi img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid #1f6bff}.oi b{font-size:18px}.oi small{color:#9a9aa5}
+/* topo mais claro */
+body #app .top,body #app .head{background:#2f2f37;border-bottom:1px solid #45454f}.top h1{color:#fff;font-size:19px}.top #sub{color:#c4c4cf}
+/* chamada */
+#call{background:#1e1e1e}#call #cg{gap:12px;padding:12px}
+#call .ct{background:#2a2a31!important;border:2px solid #3a3a43;border-radius:22px;transition:border-color .15s}
+#call .ct.talk{border-color:#1f6bff}#call .cav{border-radius:50%;box-shadow:none}
+#call .cbtn{width:56px;height:56px;border-radius:50%;border:0;background:#34343d}#call .cbtn.on{background:#1f6bff}
+.oi{margin:8px auto;background:#252525;border:1px solid #38383f;border-radius:20px;padding:18px 30px}.oi img{border-radius:50%!important}
+html body #app>.top{background:#2f2f37!important;border-bottom:1px solid #45454f!important}
+#app>.top #sub{color:#d0d0da}.oi .rgbw{font-size:13px}

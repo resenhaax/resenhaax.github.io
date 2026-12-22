@@ -77,3 +77,11 @@ e o Android recusa instalar por cima.
 3. Firestore Database > crie o banco > aba Regras > cole `firebase/firestore.rules` e publique.
 4. Configurações do projeto > copie a **Chave de API da Web** e o **ID do projeto** para `src/dados/nuvem.json`.
 5. Envie para o GitHub (o Actions monta o app). Sem as duas chaves o app funciona como antes, sem login.
+
+## Como colocar no ar
+1. Envie o conteúdo desta pasta para a raiz do repositório e deixe o GitHub Pages servindo `/docs`.
+2. No Firebase: ative o login por e-mail/senha e publique `firebase/firestore.rules`.
+3. Nos Secrets do GitHub: `KEYSTORE_B64` e `KEYSTORE_PASSWORD` (assinatura do APK).
+4. Troque `[SEU E-MAIL]` em `docs/privacidade.html`.
+
+Depois de editar `src/`: `node tools/montar.js`.

@@ -71,11 +71,11 @@ const el2=el;el=function(m,p){
  if(m&&m.type=='text'&&typeof m.x=='string'&&m.x.startsWith(MKG)){
   const [tg,on,who]=m.x.slice(MKG.length).split('|'),t=CFG.tags.find(x=>x.id==tg);
   const d=document.createElement('div');d.className='sysmsg';d.dataset.id=m.id;
-  d.style.cssText='display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px auto;padding:8px 14px;border-radius:14px;background:var(--bg2,rgba(31,107,255,.12));font-size:14px;max-width:90%;text-align:center';
+  
   const a=new Image(28,28);a.src=av(who||m.u);a.style.cssText='border-radius:50%;object-fit:cover';
-  const s=document.createElement('span');s.innerHTML=on=='1'?`<b>@${esc(who||'?')}</b> recebeu a tag `:`<b>@${esc(who||'?')}</b> perdeu a tag `;d.append(a,s);
+  const s=document.createElement('span');s.innerHTML=on=='1'?`<b>@${esc(who||'?')}</b> recebeu a tag `:`<b>@${esc(who||'?')}</b> não tem mais a tag `;d.append(a,s);
   if(t){d.append(tagCv(t.id),Object.assign(document.createElement('b'),{textContent:t.nome}))}
-  const f=document.createElement('span');f.innerHTML=on=='1'?` de <b>@${esc(m.u||'?')}</b>`:` (removida por <b>@${esc(m.u||'?')}</b>)`;d.append(f);
+  const f=document.createElement('span');f.innerHTML=on=='1'?` · dada por <b>@${esc(m.u||'?')}</b>`:` · removida por <b>@${esc(m.u||'?')}</b>`;d.append(f);
   return d}
  return el2(m,p)};
 function announce(list){

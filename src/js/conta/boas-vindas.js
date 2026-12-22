@@ -14,7 +14,7 @@ tut=function(){if(S.p&&S.p.user)return antigo.apply(this,arguments);if(document.
  const link=(txt,fn)=>{const b=document.createElement('button');b.type='button';b.className='bv-l';b.textContent=txt;b.onclick=fn;q('.bv-c').append(b)};
  const campos=ent=>`<input class="bv-i" id="be" type="${ent?'text':'email'}" placeholder="${ent?'E-mail ou usuário':'Seu e-mail'}" autocomplete="username" required><input class="bv-i" id="bs" type="password" placeholder="Senha (6 ou mais)" minlength="6" required>`;
  const entrar=criar=>C.entrar(q('#be').value.trim().toLowerCase(),q('#bs').value,criar);
- function login(){pag(0,'Bem-vindo de volta','Seu perfil volta junto com a conta.',campos(true),'Entrar',async()=>{await entrar(false);for(let i=0;i<20&&!(S.p&&S.p.user);i++)await new Promise(r=>setTimeout(r,200));if(S.p&&S.p.user){v.remove();start()}else nome()},nome)}
+ function login(){pag(0,'Bem-vindo de volta','Seu perfil volta junto com a conta.',campos(true),'Entrar',async()=>{await entrar(false);for(let i=0;i<20&&!(S.p&&S.p.user);i++)await new Promise(r=>setTimeout(r,200));if(S.p&&S.p.user){localStorage.removeItem(K);v.remove();start()}else nome()},nome)}
  function conta(){if(!C.on||C.ses)return presente();pag(5,'Qual é o seu e-mail?','A mesma conta vale no PC e no celular.',campos(),'Continuar',async()=>{await entrar(true);d.novo=1;await C.enviar().catch(()=>{});verificar()},arroba);link('Continuar sem conta',presente)}
  function verificar(){pag(6,'Verifique seu e-mail','Abra a mensagem que enviamos e toque no link. Olhe também o spam.','<div class="bv-big">✉️</div><div class="bv-spin">Verificando…</div>','Já verifiquei',
    async()=>{if(!await C.verificado())throw new Error('Ainda não foi verificado.');presente()});
@@ -36,4 +36,6 @@ tut=function(){if(S.p&&S.p.user)return antigo.apply(this,arguments);if(document.
 /* mensagem de boas-vindas em RGB: só vale se o @ do texto for o de quem enviou */
 window.boasVindas=()=>send({x:`🎉 ${S.p.nome||S.p.user} (@${S.p.user}) entrou no Resenha!`});
 window.msgRGB=m=>{const x=m.x||'';if(!x.startsWith('🎉 ')||!x.endsWith(`(@${m.u}) entrou no Resenha!`))return'';
- return`<span class="rgbw">${x.split(' ').map((w,i)=>`<span style="--i:${i}">${esc(w)}</span>`).join(' ')}</span>`};
+ const nome=x.slice(3,x.lastIndexOf(' (@'));
+ const hora=new Date(m.t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+ return`<span class="srv"><span class="srv-ic">${ic('cube',22)}</span><span class="msis"><b>Servidor</b><i class="selo">aviso</i><time>${hora}</time></span><span class="oi"><img src="${esc(av(m.u))}" alt=""><span class="oi-t"><b>${esc(nome)}</b><small>@${esc(m.u)}</small></span><span class="rgbw">${'Acabou de entrar no Resenha! 🎉'.split(' ').map((w,i)=>`<span style="--i:${i}">${w}</span>`).join(' ')}</span></span></span>`};

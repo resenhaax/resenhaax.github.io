@@ -31,8 +31,11 @@ function pagina(box){
  if(S.p.btn=='acima'){S.p.btn='lado';ui();save()}
  if(aba=='conta'){sec(box,'Sua conta','@'+esc(S.p.user));const C=window.Conta;
   if(C&&C.on){if(C.ses){linha(box,'Alterar senha','Trocar a senha de acesso',null,mais('senha'));linha(box,'Sair da conta','Neste aparelho',null,mais('sair'))}else linha(box,'Criar conta ou entrar','Use o mesmo perfil no PC e no celular',null,mais('conta'))}
+  linha(box,'Desbloquear todos','Pessoas bloqueadas neste perfil: '+((S.p.blk||[]).length),null,()=>{desbloquearTodos();re()});
+  linha(box,'Política de privacidade','Que dados o app usa',null,()=>window.open('https://resenhaax.github.io/privacidade.html','_blank'));
   linha(box,'Apagar conta','Remove @, nome e dados para sempre',null,()=>confirma(box,'Apagar a conta para sempre? Não dá para desfazer.',()=>window.apagarConta&&apagarConta()))}
- if(aba=='chat'){sec(box,'Mensagens');linha(box,'Filtro inteligente','Esconde xingamentos e bullying neste aparelho',S.p.filtro!='0',()=>{S.p.filtro=S.p.filtro=='0'?'1':'0';draw();save();re()})}
+ if(aba=='chat'){const on=localStorage.getItem('mc_vozpro')!='0';
+  linha(box,'Tratamento de voz: '+(on?'ligado':'desligado'),'Tira ruído e melhora a voz. Vale na próxima chamada. Se a voz falhar, desligue.',null,()=>{Guarda.gravar('mc_vozpro',on?'0':'1');re()});sec(box,'Mensagens');linha(box,'Filtro inteligente','Esconde xingamentos e bullying neste aparelho',S.p.filtro!='0',()=>{S.p.filtro=S.p.filtro=='0'?'1':'0';draw();save();re()})}
  if(aba=='call'){sec(box,'Chamadas');linha(box,'Sons do app','Mensagens e chamadas',S.p.sons!='0',()=>{S.p.sons=S.p.sons=='0'?'1':'0';save();re()});}
  if(aba=='mc'){sec(box,'Jogo');linha(box,'Conectar o chat do jogo','Mostra o canal Servidor',LS_('rs_chatjogo')!='0',()=>{setJogo('rs_chatjogo',LS_('rs_chatjogo')=='0');re()});linha(box,'Jogadores de fora falam com os de dentro','Vale na call por proximidade',LS_('rs_fora')=='1',()=>{setJogo('rs_fora',LS_('rs_fora')!='1');re()});
   if(window.ResenhaApp&&window.mcBtnSet)linha(box,'Botão do Minecraft','Atalho flutuante e botão na notificação',window.mcBtnOn(),()=>{mcBtnSet(!mcBtnOn());re()})}

@@ -65,6 +65,8 @@ function telaSenha(){if(document.getElementById('pwd'))return;const d=document.c
   catch(x){const m=x.message;msg(/INVALID|WRONG|PASSWORD|CREDENTIAL/.test(m)&&!/WEAK/.test(m)?'Senha atual incorreta':/WEAK/.test(m)?'Senha fraca demais':/TOO_MANY/.test(m)?'Muitas tentativas. Espere um pouco':'Não consegui alterar agora')}}}
 const U_=op=>`https://identitytoolkit.googleapis.com/v1/accounts:${op}?key=${C.apiKey}`;
 window.Conta={on:NUVEM,get ses(){return ses},
+ async denunciar(alvo,texto){if(!NUVEM||!ses)throw new Error('SEM_CONTA');const t=await token(),s=v=>({stringValue:v});
+  const r=await fetch(`https://firestore.googleapis.com/v1/projects/${C.projectId}/databases/(default)/documents/denuncias`,{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({fields:{uid:s(ses.id),alvo:s(alvo),texto:s(texto),t:{integerValue:String(Date.now())}}})});if(!r.ok)throw new Error('FALHOU')},
  async entrar(x,p,criar){const em=x.includes('@')?x:x+'@resenha.app',j=await api(U_(criar?'signUp':'signInWithPassword'),post({email:em,password:p,returnSecureToken:true}));
   tok=j.idToken;exp=Date.now()+3e6;ses={id:j.localId,r:j.refreshToken,u:em.split('@')[0],em};LS.removeItem('mc_t');LS.removeItem('mc_h');LS.removeItem('mc_skip');LS.setItem('mc_s',JSON.stringify(ses));if(!criar)await sync()},
  async enviar(){await api(U_('sendOobCode'),post({requestType:'VERIFY_EMAIL',idToken:await token()}))},

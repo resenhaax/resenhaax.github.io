@@ -36,9 +36,9 @@ node tools/montar.js && node tools/check-js.js && node stamp.js check
 | `js/chat/` | mensagens: mídia, sugestões, toque longo, responder, agrupar, limpeza de 24 h, tags, foto quebrada |
 | `js/call/` | call: barra, ligação, silenciar, chamada, servidor e proximidade |
 | `js/conta/` | perfil e conta: identidade, chaves, admin, conta reservada, online, entrada sem login |
-| `js/minehost/` | ponte com o MineHost: conectar, parear, chat e microfone do jogo |
+| `js/servidor/` | servidor de Minecraft: aviso com IP, proximidade, conectar, parear, chat e microfone do jogo |
 | `js/sons/` | sons do app, sons personalizados, sons do jogo |
-| `js/atualizacao/` | verificação de versão e integridade |
+| `js/app/`, `css/app/` | o app Resenha: boas-vindas, convite para baixar, atualização e visual do topo/menu |
 | `css/` | mesma divisão: `base/`, `chat/`, `call/`, `perfil/`, `tutorial/`, `admin/` |
 | `dados/` | ícones, menus, tutorial, configurações, logo pixelado, emojis (JSON) |
 

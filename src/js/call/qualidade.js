@@ -1,8 +1,10 @@
 /* @@JS_QUALIDADE — modos de qualidade, luz na borda ao compartilhar a tela e modo leve automático */
 (()=>{
-const ler_=()=>{try{return localStorage.getItem('rs_qual')||'auto'}catch(e){return'auto'}};
-let modo=ler_(),fraco=(navigator.hardwareConcurrency||8)<=4&&(navigator.deviceMemory||8)<=4,ruins=0,trilha=null,aplicado='';
-const nivel=()=>window.ECO?'leve':modo!='auto'?modo:fraco?'leve':'alta';
+const ler_=()=>{try{const v=localStorage.getItem('rs_qual');return v=='media'||v=='leve'?v:'alta'}catch(e){return'alta'}};
+/* desempenho automático: opcional, começa desligado */
+window.AUTODES=(()=>{try{return localStorage.getItem('rs_autodes')=='1'}catch(e){return false}})();
+let modo=ler_(),fraco=false,ruins=0,trilha=null,aplicado='';
+const nivel=()=>window.ECO?'leve':window.AUTODES&&fraco?'leve':modo;
 const TELA={alta:[1920,1080,30],media:[1280,720,30],leve:[1280,720,15]};
 document.head.insertAdjacentHTML('beforeend',`<style>
 #luz{position:fixed;inset:0;z-index:2147483000;pointer-events:none;--a:#1f6bffcc;--b:#9b5cffcc;
@@ -21,8 +23,9 @@ function aplicar(){const n=nivel(),s=VID.scr,t=s&&s.getVideoTracks()[0];
  if(t&&!s._nat&&(t!==trilha||n!=aplicado)){trilha=t;aplicado=n;const[w,h,f]=TELA[n];t.applyConstraints({width:{max:w},height:{max:h},frameRate:{max:f}}).catch(()=>{})}}
 setInterval(aplicar,500);aplicar();
 /* automático: duas medições seguidas abaixo de 40 quadros por segundo ligam o modo leve até fechar o app */
-setInterval(()=>{if(modo!='auto'||fraco||document.hidden)return;let n=0;const t0=performance.now();
- const q=t=>{n++;if(t-t0<2000)return requestAnimationFrame(q);if(document.hidden||t-t0>4000)return;ruins=n*1000/(t-t0)<40?ruins+1:0;
+setInterval(()=>{if(!window.AUTODES||fraco||modo=='leve'||document.hidden)return;let n=0;const t0=performance.now();
+ const q=t=>{n++;if(t-t0<2000)return requestAnimationFrame(q);if(!window.AUTODES||document.hidden||t-t0>4000)return;ruins=n*1000/(t-t0)<40?ruins+1:0;
   if(ruins>=2){fraco=true;aplicar();toast('Modo leve ligado para o app rodar melhor')}};requestAnimationFrame(q)},8000);
-window.QUAL={get:()=>modo,set:v=>{modo=v;ruins=0;try{localStorage.setItem('rs_qual',v)}catch(e){}aplicar()}};
+window.QUAL={get:()=>modo,set:v=>{modo=v;ruins=0;fraco=false;try{localStorage.setItem('rs_qual',v)}catch(e){}aplicar()},
+ auto:v=>{window.AUTODES=!!v;ruins=0;fraco=false;try{localStorage.setItem('rs_autodes',v?'1':'0')}catch(e){}aplicar()}};
 })();

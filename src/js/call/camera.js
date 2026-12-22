@@ -3,7 +3,7 @@
 const md=navigator.mediaDevices;if(!md||!md.getUserMedia)return;
 const g0=md.getUserMedia.bind(md);
 const LG=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},LS_=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const C=Object.assign({facing:'user',id:null,h:720,mir:true,set:false},LG('rs_cam',{})),save=()=>LS_('rs_cam',C);
+const C=Object.assign({facing:'user',id:null,h:720,mir:true,set:false,forca:.6},LG('rs_cam',{})),save=()=>LS_('rs_cam',C);
 const DIM={360:[640,360],720:[1280,720],1080:[1920,1080]};
 const vc=()=>{const[w,h]=DIM[C.h]||DIM[720];return{width:{ideal:w},height:{ideal:h},frameRate:{ideal:30},...(C.id?{deviceId:{exact:C.id}}:{facingMode:{ideal:C.facing}})}};
 /* a câmera que o usuário escolheu da última vez já abre certa na próxima call */
@@ -23,14 +23,13 @@ async function trocar(extra){
  catch(e){Object.assign(C,prev);try{await por();mirror();refresh(s)}catch(x){try{stopVid('cam')}catch(y){}}toast('Não consegui trocar a câmera');return 0}}
 /* Melhorar imagem: processa no próprio aparelho (WebGL), nada sai dele além do vídeo já tratado */
 const usar=(s,de,para)=>{Object.values(PC).forEach(pc=>pc.getSenders().forEach(se=>{if(se.track===de)se.replaceTrack(para).catch(()=>{})}));s.removeTrack(de);s.addTrack(para);refresh(s)};
-const FS=`precision mediump float;varying vec2 v;uniform sampler2D a,b;uniform vec2 px;uniform vec3 wb;uniform float lo,hi,g,dn,sh,k;
+const FS=`precision mediump float;varying vec2 v;uniform sampler2D a,b;uniform vec2 px;uniform vec3 wb;uniform float lo,hi,g,dn,sh,sat,k;
 vec3 t(vec2 o){return texture2D(a,v+o*px).rgb;}
 void main(){vec3 c=t(vec2(0.));vec3 m=(t(vec2(1.,0.))+t(vec2(-1.,0.))+t(vec2(0.,1.))+t(vec2(0.,-1.)))*.25;
-vec3 w=(t(vec2(6.,6.))+t(vec2(-6.,6.))+t(vec2(6.,-6.))+t(vec2(-6.,-6.)))*.25;
 float e=length(c-m);vec3 r=mix(c,m,dn*(1.-smoothstep(.02,.09,e)));
-r+=(c-m)*sh*smoothstep(.008,.05,e)+(c-w)*.22;
+r+=clamp((c-m)*sh*smoothstep(.012,.06,e),-.035,.035);
 r=clamp((r*wb-lo)/(hi-lo),0.,1.);r=pow(r,vec3(g));
-r=clamp(mix(vec3(dot(r,vec3(.299,.587,.114))),r,1.14),0.,1.);
+r=clamp(mix(vec3(dot(r,vec3(.299,.587,.114))),r,sat),0.,1.);
 vec3 p=texture2D(b,v).rgb;r=mix(r,p,k*dn*(1.-smoothstep(.03,.1,distance(r,p))));gl_FragColor=vec4(r,1.);}`;
 async function hdOn(){const s=VID.cam;if(!s||H)return;const raw=s.getVideoTracks()[0],h=H={s,raw,on:1};
  try{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.srcObject=new MediaStream([raw]);await v.play();if(H!==h)return;
@@ -41,16 +40,13 @@ async function hdOn(){const s=VID.cam;if(!s||H)return;const raw=s.getVideoTracks
   const U_=n=>gl.getUniformLocation(P,n),tex=i=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(q=>gl.texParameteri(gl.TEXTURE_2D,q,gl.CLAMP_TO_EDGE));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,1,1,0,gl.RGB,gl.UNSIGNED_BYTE,null);return t};
   tex(0);tex(1);gl.uniform1i(U_('a'),0);gl.uniform1i(U_('b'),1);gl.uniform2f(U_('px'),1/W,1/Y);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
   const sm=document.createElement('canvas');sm.width=64;sm.height=36;const x=sm.getContext('2d',{willReadFrequently:true});
-  let n=0,lento=0,last=-1,cur={lo:0,hi:1,g:1,dn:.15,sh:.7,r:1,g2:1,b:1},alvo={...cur};
-  const medir=()=>{x.drawImage(v,0,0,64,36);const d=x.getImageData(0,0,64,36).data,ys=[];let r=0,g=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2];ys.push((.299*d[i]+.587*d[i+1]+.114*d[i+2])/255)}
-   ys.sort((p,q)=>p-q);const q=ys.length*255;r/=q;g/=q;b/=q;const lim=(a,i,f)=>Math.min(f,Math.max(i,a));
-   const L=Math.max(.02,.299*r+.587*g+.114*b),lo=lim(ys[Math.floor(ys.length*.02)]*.92,0,.24),hi=lim(ys[Math.floor(ys.length*.98)]*1.02,.68,1),med=lim((L-lo)/(hi-lo),.05,.9),dn=lim((.45-L)*1.5,.12,.6),wb=c=>lim(1+(L/Math.max(c,.02)-1)*.55,.86,1.16);
-   alvo={lo,hi,g:lim(Math.log(.5)/Math.log(med),.65,1.15),dn,sh:1.1-dn,r:wb(r),g2:wb(g),b:wb(b)};if(!n)Object.assign(cur,alvo)};
-  const passo=()=>{if(v.currentTime===last)return;last=v.currentTime;const t0=performance.now();if(document.body.classList.contains('q-leve')){if(h.out&&s.getTracks().includes(h.out)){h.pausa=1;usar(s,h.out,raw)}return}if(h.pausa){h.pausa=0;usar(s,raw,h.out)}if(n%15==0)medir();for(const q in cur)cur[q]+=(alvo[q]-cur[q])*.08;
+  let n=0,lento=0,last=-1,cur={lo:0,hi:1,g:1,dn:0,sh:0,sat:1,r:1,g2:1,b:1},alvo={...cur};
+  const medir=()=>{x.drawImage(v,0,0,64,36);const d=x.getImageData(0,0,64,36).data;alvo=ADAPTA(d,C.forca);if(!n)Object.assign(cur,alvo)};
+  const passo=()=>{if(v.currentTime===last)return;last=v.currentTime;const t0=performance.now();if(document.body.classList.contains('q-leve')){if(h.out&&s.getTracks().includes(h.out)){h.pausa=1;usar(s,h.out,raw)}return}if(h.pausa){h.pausa=0;usar(s,raw,h.out)}if(n%15==0)medir();for(const q in cur)cur[q]+=(alvo[q]-cur[q])*.04;
    gl.viewport(0,0,W,Y);gl.activeTexture(gl.TEXTURE0);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,v);
-   gl.uniform1f(U_('lo'),cur.lo);gl.uniform1f(U_('hi'),cur.hi);gl.uniform1f(U_('g'),cur.g);gl.uniform1f(U_('dn'),cur.dn);gl.uniform1f(U_('sh'),cur.sh);gl.uniform3f(U_('wb'),cur.r,cur.g2,cur.b);gl.uniform1f(U_('k'),n?1:0);gl.drawArrays(gl.TRIANGLES,0,3);
+   gl.uniform1f(U_('lo'),cur.lo);gl.uniform1f(U_('hi'),cur.hi);gl.uniform1f(U_('g'),cur.g);gl.uniform1f(U_('dn'),cur.dn);gl.uniform1f(U_('sh'),cur.sh);gl.uniform1f(U_('sat'),cur.sat);gl.uniform3f(U_('wb'),cur.r,cur.g2,cur.b);gl.uniform1f(U_('k'),n?1:0);gl.drawArrays(gl.TRIANGLES,0,3);
    gl.activeTexture(gl.TEXTURE1);gl.copyTexImage2D(gl.TEXTURE_2D,0,gl.RGB,0,0,W,Y,0);n++;
-   lento=performance.now()-t0>28?lento+1:Math.max(0,lento-1);if(lento>45){C.hd=false;save();hdOff();toast('Melhoria desligada: este aparelho ficou lento');desenhar()}};
+   lento=performance.now()-t0>28?lento+1:Math.max(0,lento-1);if(lento>45&&window.AUTODES){C.hd=false;save();hdOff();toast('Melhoria desligada: este aparelho ficou lento');desenhar()}};
   passo();const out=cv.captureStream(30).getVideoTracks()[0];try{out.contentHint='motion'}catch(e){}
   Object.assign(h,{v,out,gl,t:setInterval(passo,33)});if(!document.hidden)usar(s,raw,out)}
  catch(e){if(H===h)H=null;C.hd=false;save();toast('Este aparelho não consegue melhorar a imagem')}}
@@ -71,6 +67,7 @@ function desenhar(){
  b('Qualidade: '+C.h+'p (toque para mudar)',`<b>${C.h}p</b>`,()=>depois(trocar({h:C.h==360?720:C.h==720?1080:360})));
  b('Espelhar minha imagem','mir',()=>{C.mir=!C.mir;save();mirror();desenhar()},C.mir);
  b('Melhorar imagem','hd',async()=>{C.hd=!C.hd;save();if(C.hd){await hdOn();if(C.hd)toast('Imagem melhorada neste aparelho')}else hdOff();desenhar()},!!C.hd);
+ if(C.hd){const r=document.createElement('input');r.type='range';r.min=.2;r.max=1;r.step=.1;r.value=C.forca;r.title='Força da melhoria';r.setAttribute('aria-label',r.title);r.oninput=()=>{C.forca=+r.value;save()};bar.append(r)}
  if(cap.torch)b('Lanterna','luz',async()=>{try{await tr.applyConstraints({advanced:[{torch:!luz}]});luz=!luz;desenhar()}catch(e){toast('Lanterna indisponível')}},luz);
  if(cap.zoom&&cap.zoom.max>cap.zoom.min){b('Zoom','zoom',()=>{zoom=!zoom;desenhar()},zoom);if(zoom){const r=document.createElement('input');r.type='range';r.setAttribute('aria-label','Nível de zoom');r.min=cap.zoom.min;r.max=cap.zoom.max;r.step=cap.zoom.step||.1;r.value=st.zoom||cap.zoom.min;r.oninput=()=>tr.applyConstraints({advanced:[{zoom:+r.value}]}).catch(()=>{});bar.append(r)}}
 }

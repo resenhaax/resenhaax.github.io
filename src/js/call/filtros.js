@@ -22,7 +22,8 @@ window.abrirFiltros=()=>{const w=document.createElement('div');w.className='cpk'
  titulo('Filtro de voz');
  VOZES.forEach(([k,n,d])=>opcao(n,d,k==window.VOZ,()=>{window.VOZ=k;gravar('rs_voz',k);MIC&&MIC.filtro&&MIC.filtro(k);$('#sheet').hidden=true;toast('Voz: '+n)}));
  titulo('Qualidade');
- [['auto','Automática','Liga o modo leve se o aparelho ficar lento'],['alta','Alta','Todos os efeitos, tela em até 1080p'],['media','Média','Luz parada, tela em até 720p'],['leve','Desempenho','Sem efeitos, tela em 720p a 15 quadros']].forEach(([k,n,d])=>opcao(n,d,window.QUAL&&k==QUAL.get(),()=>{QUAL.set(k);$('#sheet').hidden=true;toast('Qualidade: '+n)}));
+ [['alta','Alta','Todos os efeitos, tela em até 1080p'],['media','Média','Luz parada, tela em até 720p'],['leve','Desempenho','Sem efeitos, tela em 720p a 15 quadros']].forEach(([k,n,d])=>opcao(n,d,window.QUAL&&k==QUAL.get(),()=>{QUAL.set(k);$('#sheet').hidden=true;toast('Qualidade: '+n)}));
+ opcao('Desempenho automático: '+(window.AUTODES?'ligado':'desligado'),'Opcional. Se o aparelho ficar lento, reduz a qualidade e desliga melhorias de imagem.',window.AUTODES,()=>{const v=!window.AUTODES;QUAL.auto(v);$('#sheet').hidden=true;toast('Desempenho automático '+(v?'ligado':'desligado'))});
  titulo('Internet');
  opcao('Economia de dados: '+(window.ECO?'ligada':'desligada'),'Envia áudio e vídeo mais leves. A câmera perde qualidade.',window.ECO,()=>{window.ECO=!window.ECO;gravar('rs_eco',window.ECO?'1':'0');window.ajustaEnvio&&ajustaEnvio();$('#sheet').hidden=true;toast('Economia de dados '+(window.ECO?'ligada':'desligada'))});
  sheet('Filtros',w)};

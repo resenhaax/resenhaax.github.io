@@ -1,7 +1,7 @@
 /* @@JS_MEDIA */
 function pick(e){const f=e.target.files[0];if(!f)return;if(f.type.startsWith('image/')&&e.target.dataset.k=='img')shrink(f,600,s=>s.length>LM.mb?shrink(f,360,x=>send({type:'img',src:x}),.6):send({type:'img',src:s}));else{if(f.size>LM.mb*.74)return toast('Arquivo acima de '+LM.mb/1e3+' KB');const r=new FileReader();r.onload=()=>send({type:'file',fn:f.name.slice(0,60),sz:Math.ceil(f.size/1e3)+' KB',src:r.result});r.readAsDataURL(f)}}
-async function rec(){if(window.CHN=='mc')return;const b=$('#side');if(R){R.stop();return}let s;try{s=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){return toast('Microfone indisponível')}
-const c=[];R=new MediaRecorder(s,{audioBitsPerSecond:16000});R.ondataavailable=e=>c.push(e.data);R.onstop=()=>{const no=R&&R._no;s.getTracks().forEach(t=>t.stop());const bl=new Blob(c,{type:R.mimeType});R=null;b.classList.remove('rec');ui();if(no)return;const r=new FileReader();r.onload=()=>send({type:'audio',src:r.result});r.readAsDataURL(bl)};R.start();b.classList.add('rec');b.innerHTML=ic('stop',22)}
+async function rec(){if(window.CHN=='mc')return;const b=$('#side');if(R){R.stop();return}let s;try{s=await navigator.mediaDevices.getUserMedia(vozCons())}catch(e){return toast('Microfone indisponível')}
+const c=[];R=new MediaRecorder(s,{audioBitsPerSecond:24000});R.ondataavailable=e=>c.push(e.data);R.onstop=()=>{const no=R&&R._no;s.getTracks().forEach(t=>t.stop());const bl=new Blob(c,{type:R.mimeType});R=null;b.classList.remove('rec');ui();if(no)return;const r=new FileReader();r.onload=()=>send({type:'audio',src:r.result});r.readAsDataURL(bl)};R.start();const atual=R;setTimeout(()=>{if(R===atual&&R.state=='recording'){toast('Limite do áudio atingido');R.stop()}},Math.max(10,Math.floor(LM.mb/4300))*1000);b.classList.add('rec');b.innerHTML=ic('stop',22)}
 
 /* @@JS_CALL */
 const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}],iceCandidatePoolSize:2,bundlePolicy:'max-bundle'},COL=['#3b4a6b','#5b3b6b','#2f6b4f','#6b4a2f','#6b2f3f','#2f5f6b'];
@@ -16,7 +16,7 @@ const nivelRx=r=>()=>Math.min(1,((r.getSynchronizationSources()[0]||{}).audioLev
 function level(s){if(LEVE)return()=>window._meuNivel||0;try{AC=AC||novoAC();const an=AC.createAnalyser();an.fftSize=256;const so=AC.createMediaStreamSource(s);so.connect(an);const b=new Uint8Array(an.fftSize),f=()=>{an.getByteTimeDomainData(b);let m=0;for(const v of b)m+=(v-128)**2;return Math.min(1,Math.sqrt(m/b.length)/30)};f.stop=()=>{try{so.disconnect()}catch(e){}};return f}catch(e){return()=>0}}
 /* anti-corte: RED manda uma cópia do áudio anterior junto (cobre pacote perdido); 160 ms de folga no receptor cobre a oscilação da rede */
 function usaRed(pc){try{const c=RTCRtpReceiver.getCapabilities('audio').codecs,red=c.filter(x=>/\/red$/i.test(x.mimeType));if(!red.length)return;const ord=[...red,...c.filter(x=>!red.includes(x))];pc.getTransceivers().forEach(t=>{if(t.sender.track&&t.sender.track.kind=='audio'&&t.setCodecPreferences)t.setCodecPreferences(ord)})}catch(e){}}
-function folga(r,ms=80){try{if(r._ms===ms)return;r._ms=ms;if('jitterBufferTarget'in r)r.jitterBufferTarget=ms;else r.playoutDelayHint=ms/1000}catch(e){}}
+function folga(r,ms=120){try{if(r._ms===ms)return;r._ms=ms;if('jitterBufferTarget'in r)r.jitterBufferTarget=ms;else r.playoutDelayHint=ms/1000}catch(e){}}
 /* rota DIRETA primeiro: a ligação nasce só com STUN; o servidor de retransmissão (TURN) só entra se em 6 s não conectar direto */
 const semRelay=()=>({...ICE,iceServers:ICE.iceServers.filter(s=>![].concat(s.urls).some(u=>/^turns?:/i.test(u)))});
 function liberaRelay(pc){if(pc._tr||pc.connectionState=='connected'||pc.signalingState=='closed')return;pc._tr=1;try{pc.setConfiguration(ICE);if(pc._i)pc.restartIce()}catch(e){console.warn('relay',e)}}
@@ -29,7 +29,7 @@ const RQ={},PC0={},flush=async pc=>{const q=pc._q.splice(0);for(const c of q)awa
 function dropPC(k){VR[k]&&(VR[k].parar(),delete VR[k]);try{PC[k]&&PC[k].close()}catch(e){}delete PC[k];delete VS[k];LV[k]&&LV[k].stop&&LV[k].stop();delete LV[k];const e=document.getElementById('a'+k);e&&e.remove()}
 /* some da sala (troca de host, queda curta): espera 8 s antes de derrubar; saiu da call de verdade: derruba na hora */
 function cleanPC(){Object.keys(PC).forEach(k=>{if(sameCall(k)){PC[k]._gone=0;return}if(!PEERS.some(p=>p.peer==k&&!p.isMe)){const pc=PC[k];pc._gone=pc._gone||Date.now();if(Date.now()-pc._gone<8000)return}dropPC(k)})}
-function watch(){if(!INCALL)return;try{if(podeLigar()&&AC&&AC.state!='running')AC.resume().catch(()=>{})}catch(e){}cleanPC();PEERS.forEach(p=>{if(p.isMe||!sameCall(p.peer))return;const k=p.peer,pc=PC[k];if(!pc){PC0[k]=PC0[k]||Date.now();if(Date.now()-PC0[k]>4000){delete PC0[k];mkpc(k,true).catch(()=>{})}return}delete PC0[k];if(pc.connectionState=='failed'){pc._f=pc._f||Date.now();if(Date.now()-pc._f>6000){dropPC(k);mkpc(k,true).catch(()=>{})}}vigia(k,pc)})}
+function watch(){if(!INCALL)return;try{if(podeLigar()&&AC&&AC.state!='running')AC.resume().catch(()=>{})}catch(e){}cleanPC();document.querySelectorAll('audio[id^=a]').forEach(a=>{if(a.srcObject&&a.paused)a.play().catch(()=>{})});PEERS.forEach(p=>{if(p.isMe||!sameCall(p.peer))return;const k=p.peer,pc=PC[k];if(!pc){PC0[k]=PC0[k]||Date.now();if(Date.now()-PC0[k]>4000){delete PC0[k];mkpc(k,true).catch(()=>{})}return}delete PC0[k];if(pc.connectionState=='failed'){pc._f=pc._f||Date.now();if(Date.now()-pc._f>6000){dropPC(k);mkpc(k,true).catch(()=>{})}}vigia(k,pc)})}
 /* v5.2.13 — VIGIA DA VOZ: antes, se a rota ficava lenta (relay) ou a conexão travava, só sair e entrar na call resolvia.
    Agora, a cada 2 s, cada ligação é conferida (estado, pacotes chegando, atraso do buffer, ida e volta). Problema por ~6 s =
    1º tenta renegociar a rota (restartIce); se voltar, recria a ligação sozinha (o outro lado é avisado por 'reset'). Tudo vai para o Log do MineHost. */
@@ -53,7 +53,7 @@ function medeSinal(pc,q,s){let perda=s.ol||0;
  /* entra no modo leve após 2 medições ruins e só sai após 5 boas, para não ficar alternando */
  if((s.ol||0)>.06||rtt>.4){q.boa=0;if((q.ruim=(q.ruim||0)+1)>=2)pc._fraca=1}else{q.ruim=0;if((q.boa=(q.boa||0)+1)>=5)pc._fraca=0}
  /* rede boa = pouco atraso; perdendo pacote = mais folga (sobe na hora, desce aos poucos) */
- const quer=pc._fraca?200:perda>.03?130:80;q.alvo=quer>=(q.alvo||80)?quer:Math.max(quer,q.alvo-10);
+ const quer=pc._fraca?200:perda>.03?150:100;q.alvo=quer>=(q.alvo||100)?quer:Math.max(quer,q.alvo-10);
  pc.getReceivers().forEach(r=>{if(r.track&&r.track.kind=='audio')folga(r,q.alvo)})}
 function pintaSinal(){if(!INCALL||document.hidden)return;
  const vivas=Object.values(PC).filter(p=>p.connectionState=='connected'&&p._ms!=null).sort((x,y)=>x._ms-y._ms),meio=vivas[vivas.length>>1];
@@ -74,6 +74,7 @@ async function vigia(k,pc){const n=Date.now(),cs=pc.connectionState,u=pres(k).u|
  if(cs!=pc._cs){pc._cs=cs;pc._cst=n}const dt=n-(pc._cst||n);
  if((cs=='new'||cs=='connecting')&&dt>15000)return recria(k,'não conectou em 15 s');
  if(cs=='disconnected'&&dt>8000)return cura(k,pc,'conexão caiu');
+ if(pc.signalingState=='have-local-offer'){pc._of=pc._of||n;if(n-pc._of>8000){pc._of=n;sig(k,'offer',pc.localDescription)}}else pc._of=0;
  if(cs!='connected'||pc._q2)return;pc._q2=1;
  try{const s=await qStats(pc);if(pc!==PC[k])return;const q=pc._qs||(pc._qs={bad:0,dead:0,log:0});
   if(s.je!=null&&q.je!=null&&s.je>q.je)q.ms=(s.jd-q.jd)/(s.je-q.je)*1000;if(s.je!=null){q.jd=s.jd;q.je=s.je}

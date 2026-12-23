@@ -90,7 +90,7 @@ function pagina(L,fn){
  if(q('#v10up')||Date.now()<depois)return;let c=0;try{c=!!INCALL}catch(e){}if(c)return bar('Nova versão disponível.',fn);
  const o=D.createElement('div');o.id='v10up';o.setAttribute('role','dialog');o.style.padding='24px';let lg='';try{lg=logo(64)}catch(e){}
  o.innerHTML=lg+'<b>Tem versão nova do Resenha</b><small>'+(L&&L.v>VER?'Versão '+VER+' → '+L.v:'Melhorias prontas para instalar')+'</small><small>1. Toque em Atualizar agora<br>2. Espere alguns segundos<br>3. O app abre sozinho, com sua conta salva</small><button class="btn pr">Atualizar agora</button><button class="btn">Depois</button>';
- D.body.append(o);const b=o.querySelectorAll('button');b[0].onclick=()=>{o.remove();fn()};b[1].onclick=()=>{depois=Date.now()+6e5;o.remove()};
+ D.body.append(o);const b=o.querySelectorAll('button');b[0].onclick=()=>{MANUAL=1;o.remove();fn()};b[1].onclick=()=>{depois=Date.now()+6e5;o.remove()};
 }
 /* ATUALIZAÇÃO OBRIGATÓRIA: quando app-min (no index) é maior que a versão desta cópia, não há botão "Depois".
    Tela cheia, contagem de 6 s e atualiza sozinho (sai da call e volta depois). Para exigir uma versão no futuro, suba o app-min em src/pagina.html. */
@@ -103,8 +103,7 @@ function forcada(L,auto){
  if(auto){let n=6;const c=o.querySelector('#v10c'),iv=setInterval(()=>{if(!o.isConnected)return clearInterval(iv);c.textContent='Atualizando sozinho em '+n+' s';if(--n<0){clearInterval(iv);go()}},1000)}
 }
 async function apply(L){
- /* Silencia e guarda a call também no caminho Android, antes de iniciar o download nativo. */
- if(inApp()&&!OTA&&INCALL)sairDaCall();
+ /* a call só é encerrada quando os arquivos novos já chegaram: se o download falhar, ninguém fica fora dela */
  /* APK: o app nativo baixa os arquivos novos e avisa (__otaPronta); aí reinicia já trocado. Sem a ponte nova, cai no download do APK */
  if(inApp()&&!OTA){
   try{sessionStorage.setItem('v10t',JSON.stringify({v:L?L.v:0,k:L?L.k:'',t:Date.now()}))}catch(e){}
@@ -162,10 +161,10 @@ function update(manual){return check(1,!!manual)}
 V10.update=update;V10.check=check;
 /* o app Android chama isto quando os arquivos novos já estão no aparelho */
 let otaT=0;
-window.__otaPronta=V10.otaPronta=()=>{OTA=1;if(FORCED)return apply(null);clearTimeout(otaT);
- (function tenta(){let ocupado=false;ocupado=MANUAL?!safe():!parado();if(!ocupado){QUIETO=MANUAL?0:1}
+window.__otaPronta=V10.otaPronta=()=>{OTA=1;if(FORCED)return apply(V10.latest);clearTimeout(otaT);
+ (function tenta(){let ocupado=false;ocupado=!MANUAL&&!parado();if(!ocupado){QUIETO=MANUAL?0:1}
   if(ocupado){otaT=setTimeout(tenta,3000);return}
-  try{save()}catch(e){}otaT=setTimeout(()=>apply(null),700)})()};
+  try{save()}catch(e){}otaT=setTimeout(()=>apply(V10.latest),700)})()};
 setTimeout(()=>check(1),2000);setTimeout(measure,2500);
 setInterval(()=>{if(!D.hidden)check(1)},30000);
 D.addEventListener('visibilitychange',()=>{if(!D.hidden)check(1)});addEventListener('online',()=>check(1));
@@ -233,14 +232,14 @@ function tune(){
    const tr=se.track;if(!tr)return;
    const p=se.getParameters(),video=tr.kind=='video',fraca=!!pc._fraca;
    if(!video){ /* voz: prioridade máxima; teto menor na economia ou com a rede ruim */
-    const e=p.encodings&&p.encodings[0],teto=eco?32000:fraca||pc._nivel==1?40000:128000; /* o teto inclui a cópia anti-corte (RED), que dobra o tamanho */if(!e||(se._voz&&e.maxBitrate==teto))return;se._voz=1;e.priority=e.networkPriority='high';
+    const e=p.encodings&&p.encodings[0],teto=eco?32000:fraca||pc._nivel==1?56000:128000; /* o teto inclui a cópia anti-corte (RED), que dobra o tamanho */if(!e||(se._voz&&e.maxBitrate==teto))return;se._voz=1;e.priority=e.networkPriority='high';
     if(teto)e.maxBitrate=teto;else delete e.maxBitrate;se.setParameters(p).catch(()=>{});return}
    if(!XS.some(s=>s.getTracks().includes(tr)))return;
    const cam=!!(VID.cam&&VID.cam.getTracks().includes(tr)); /* câmera: movimento fluido; tela: texto nítido */
    try{tr.contentHint=cam?'motion':'detail'}catch(e){}
    if(!p.encodings||!p.encodings.length)p.encodings=[{}];
    const e=p.encodings[0];
-   const total=cam?(mobile?2e6:4e6):(mobile?4e6:1e7),max=cam?15e5:(mobile?3e6:6e6);
+   const total=cam?(mobile?15e5:3e6):(mobile?25e5:6e6),max=cam?(mobile?1e6:15e5):(mobile?2e6:35e5);
    let taxa=Math.round(Math.max(cam?25e4:6e5,Math.min(max,total/n)));
    if(eco)taxa=Math.min(taxa,6e5);else if(fraca)taxa=Math.min(taxa,cam?35e4:9e5);
    const pref=eco||fraca?'balanced':cam?'maintain-framerate':'maintain-resolution',escala=eco?2:fraca?1.5:1;

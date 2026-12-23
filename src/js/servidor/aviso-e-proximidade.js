@@ -4,16 +4,23 @@
 const cfg=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return{}}};
 if(q.get('j')||q.get('b'))Guarda.gravar(K,JSON.stringify({n:q.get('n')||'Servidor',j:q.get('j')||'',b:q.get('b')||''}));
 const AUTO=q.get('ligou')=='1',HOST=AUTO||!!(q.get('prox')&&q.get('k'));Object.defineProperty(window,'SRV_ON',{get:()=>srvOn()?1:0,set(v){},configurable:true});
+/*ASSIN*/
+const FIXA=(()=>{try{const k=String(JSON.parse(document.getElementById('cfg-rede').textContent).chaveServidor||'').trim();return/^[\w-]{80,100}$/.test(k)?k:''}catch(e){return''}})();
+const assin=new Map,chv=m=>PK+'|'+m.sg+'|'+m.x;
+const conferir=async m=>{const c=chv(m);if(assin.has(c))return assin.get(c);let ok=false;try{const k=await vkey();if(k&&m.sg)ok=await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},k,b64u(m.sg),new TextEncoder().encode('SRV|'+m.x))}catch(e){}assin.set(c,ok);if(ok&&(FIXA||localStorage.getItem('mc_pk_link')===PK))try{localStorage.setItem('mc_pk_ok',PK)}catch(e){}return ok};
+const estrito=()=>!!FIXA||(!!PK&&localStorage.getItem('mc_pk_ok')===PK);
+setTimeout(()=>{if(HOST)return;const dentro=incoming;incoming=m=>{if(isSrvMsg(m)){const v=assin.get(chv(m));if(v===undefined){conferir(m).then(()=>incoming(m));return}if(!v&&estrito())return}dentro(m)}},0);
+/*FIM-ASSIN*/
 const cp=(t,b)=>{navigator.clipboard?.writeText(t).then(()=>{toast('Copiado: '+t);if(b){const o=b.textContent;b.textContent='Copiado!';setTimeout(()=>b.textContent=o,1500)}})};
 const split=s=>{const m=String(s).trim().match(/^\[?([^\]]+?)\]?(?::(\d+))?$/);return m?[m[1],m[2]]:[s,'']};
 const MKO='\u2063SRVOFF:';
 const srvInfo=m=>{const i=S.m.indexOf(m);for(let j=i+1;j<S.m.length;j++){const x=S.m[j];if(x.type=='text'&&typeof x.x=='string'&&x.x!==m.x&&(x.x.startsWith(MK)||x.x.startsWith(MKO)))return{ended:1,t:x.t}}return window.SRVST&&SRVST.on?{ended:0}:{ended:1,t:0}};
 const srvRefresh=()=>document.querySelectorAll('#list .row.srvrow').forEach(d=>{const m=S.m.find(x=>x.id==d.dataset.id);if(!m)return;const i=S.m.indexOf(m);d.replaceWith(el(m,S.m[i-1]))});
 const hasOpen=()=>{for(let j=S.m.length-1;j>=0;j--){const x=S.m[j];if(x.type=='text'&&typeof x.x=='string'){if(x.x.startsWith(MKO))return 0;if(x.x.startsWith(MK))return Date.now()-x.t<180000?1:0}}return 0};
-function card(d,m){const w=document.createElement('div');w.className='srvc';const si=srvInfo(m),nome=esc(d.n||'Servidor');
+function card(d,m){if(!HOST&&!assin.has(chv(m)))conferir(m).then(()=>srvRefresh());const w=document.createElement('div');w.className='srvc';const si=srvInfo(m),nome=esc(d.n||'Servidor');
 const head=(sub,st)=>`<div class="srv-hd"><img src="${SRV_LOGO}" alt=""><div><b>${nome}</b><small>${sub}</small></div><span class="st">${st}</span></div>`;
 if(si.ended){w.classList.add('end');w.innerHTML=head(si.t?'Aberto de '+hm(m.t)+' até '+hm(si.t):'Aviso das '+hm(m.t),'Offline');return w}
-w.innerHTML=head(esc(d.m||'Servidor aberto, pode entrar'),'Online')+'<div class="sbd"></div><div class="sf"></div>';
+w.innerHTML=head(esc(d.m||'Servidor aberto, pode entrar')+(HOST||assin.get(chv(m))?'':' · não verificado'),'Online')+'<div class="sbd"></div><div class="sf"></div>';
 w.querySelector('.sf').dataset.t=m.t;const bd=w.querySelector('.sbd');
 const row=(lb,ip,add)=>{if(!ip)return;const r=document.createElement('div');r.className='sr';const c=document.createElement('button');c.className='ip';c.title='Copiar endereço';c.innerHTML=`<small>${lb}</small><code>${esc(ip)}</code><em>Copiar</em>`;
 c.onclick=e=>{e.stopPropagation();const t=c.querySelector('em');navigator.clipboard?.writeText(ip).then(()=>{t.textContent='Copiado ✓';setTimeout(()=>t.textContent='Copiar',1500)},()=>toast(ip))};r.append(c);
@@ -51,7 +58,7 @@ catch(e){tm=setTimeout(tryIt,e&&e.lna?2000:Math.max(1500,LNA.wait()))}}
 LNA.on(()=>{if(!ok){clearTimeout(tm);tryIt()}});tryIt()});
 /* host: liga a call ao MineHost; servidor caiu = call cai na hora */
 /* chave pública do MineHost (vem no link #sala~~~~CHAVE): pacote de posição sem assinatura válida é ignorado */
-let PK=(()=>{const h=(location.hash.split('~~~~')[1]||'').trim();try{if(/^[\w-]{80,100}$/.test(h)){localStorage.setItem('mc_pk',h);return h}return localStorage.getItem('mc_pk')||''}catch(e){return h}})();
+let PK=(()=>{if(FIXA)return FIXA;const h=(location.hash.split('~~~~')[1]||'').trim();try{if(/^[\w-]{80,100}$/.test(h)){localStorage.setItem('mc_pk',h);localStorage.setItem('mc_pk_link',h);return h}return localStorage.getItem('mc_pk')||''}catch(e){return h}})();
 const b64u=s=>{s=String(s).replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
 let VK=null,lastT=0,badSig=0;const vkey=()=>VK||(VK=PK&&crypto.subtle?crypto.subtle.importKey('raw',b64u(PK),{name:'ECDSA',namedCurve:'P-256'},false,['verify']).catch(()=>null):Promise.resolve(null));
 async function rxPx0(e){if(HOST||!e||!e.data||px3Live())return;const d=e.data,host=(PEERS||[]).some(p=>p.peer==e.peer&&p.presence&&p.presence.srvh);
@@ -88,11 +95,13 @@ const pn=pres(pid).pn,k=pn&&pxk(PX.players,pn),o=k&&PX3.F.pl.find(p=>PX3.R.names
 const same=(PX3.R.worlds[o.w]||{}).n===(PX3.R.worlds[mi.w]||{}).n,d=same?Math.hypot(o.x-mi.x,o.y-mi.y,o.z-mi.z):1e9,lim=PX3.F.voice,now=Date.now();
 if(d<lim+3){pc._px3far=0;if(pc._px3g){pc._px3g=0;px3Snd(pc,true)}}else if(d>lim+6){pc._px3far=pc._px3far||now;if(!pc._px3g&&now-pc._px3far>1500){pc._px3g=1;px3Snd(pc,false)}}else if(!pc._px3g)pc._px3far=0})},500);
 const srvOff=why=>{PX=null;lastT=0;px3Reset();window._pxz='';if(typeof INCALL!='undefined'&&INCALL&&CM=='p'){try{hang()}catch(e){}toast(why||'Servidor desligado: call encerrada')}};
-const AK='srv_ann_'+(q.get('k')||''),announce=()=>{if(hasOpen())return;const s=cfg();send({type:'text',x:MK+JSON.stringify({n:s.n||'Servidor',j:s.j||'',b:s.b||'',...(AUTO?{px:0,m:(q.get('m')||'').slice(0,200)}:{})})})};
-let offT=0;const srvOffMark=on=>{if(!HOST)return;clearTimeout(offT);if(on)return;offT=setTimeout(()=>{if(window.SRVST&&!SRVST.on&&hasOpen())send({type:'text',x:MKO+JSON.stringify({n:cfg().n||'Servidor'})})},20000)};
+const assinar=async x=>{try{const c=mhCfg(),r=await LNA.fetch('http://127.0.0.1:'+c.porta+'/api/sign?k='+encodeURIComponent(c.chave)+'&x='+encodeURIComponent(x),{cache:'no-store',signal:AbortSignal.timeout(3000)});return(await r.json()).sg||''}catch(e){return''}};
+let indo=0;const publicar=async x=>{if(indo)return;indo=1;try{const sg=await assinar(x);send({type:'text',x,...(sg?{sg}:{})})}finally{indo=0}};
+const AK='srv_ann_'+(q.get('k')||''),announce=()=>{if(hasOpen())return;const s=cfg();publicar(MK+JSON.stringify({n:s.n||'Servidor',j:s.j||'',b:s.b||'',...(AUTO?{px:0,m:(q.get('m')||'').slice(0,200)}:{})}))};
+let offT=0;const srvOffMark=on=>{if(!HOST)return;clearTimeout(offT);if(on)return;offT=setTimeout(()=>{if(window.SRVST&&!SRVST.on&&hasOpen())publicar(MKO+JSON.stringify({n:cfg().n||'Servidor'}))},20000)};
 const setSrv=(on,emit)=>{const was=window.SRVST&&SRVST.on;if(!!was!==!!on)rlog(on?'servidor ligado':'servidor desligado');window.SRVST={on,since:(was===on&&SRVST.since)||Date.now(),at:Date.now()};try{document.body.classList.toggle('srv-on',!!on)}catch(e){}if(on&&HOST&&!was){window._annDone=1;setTimeout(announce,100)}if(emit&&RM)RM.emit('srv',{px:AUTO?0:1,on,since:SRVST.since,pk:HOST?PK:''});if(was&&!on)srvOff();if(was!==on)srvRefresh();srvOffMark(on)};
 const st2=start;start=(...a)=>{const r=st2(...a);Promise.resolve(NET).then(async()=>{
-const srvRx=window.srvRx=e=>{if(HOST||!e||e.isMe||!e.data)return;/* só o host (quem publica srvh) pode ligar/desligar o servidor para os outros */if(!(PEERS||[]).some(p=>p.peer==e.peer&&p.presence&&p.presence.srvh))return;try{const k=String(e.data.pk||'').trim();if(/^[\w-]{80,100}$/.test(k)&&k!==PK&&(!PK||badSig>=8)){PK=k;VK=null;badSig=0;lastT=0;localStorage.setItem('mc_pk',k)}}catch(x){}document.body.classList.toggle('sem-px',e.data.px===0);setSrv(!!e.data.on,0);const sn=+e.data.since;SRVST.since=Number.isFinite(sn)&&sn>0?sn:SRVST.since};RM&&RM.on('srv',srvRx);
+const srvRx=window.srvRx=e=>{if(HOST||!e||e.isMe||!e.data)return;/* só o host (quem publica srvh) pode ligar/desligar o servidor para os outros */if(!(PEERS||[]).some(p=>p.peer==e.peer&&p.presence&&p.presence.srvh))return;try{const k=String(e.data.pk||'').trim();if(/^[\w-]{80,100}$/.test(k)&&k!==PK&&!FIXA&&(!PK||(badSig>=8&&localStorage.getItem('mc_pk_ok')!==PK))){PK=k;VK=null;badSig=0;lastT=0;localStorage.setItem('mc_pk',k)}}catch(x){}document.body.classList.toggle('sem-px',e.data.px===0);setSrv(!!e.data.on,0);const sn=+e.data.since;SRVST.since=Number.isFinite(sn)&&sn>0?sn:SRVST.since};RM&&RM.on('srv',srvRx);
 RM&&RM.on('px',e=>{rxPx(e)});RM&&RM.presence({px3:PX3.on?1:0});RM&&RM.on('px3',e=>{rx3(e)});RM&&RM.on('pxr',e=>{rxr(e)});
 if(!HOST){/* host sumiu da sala (guia fechada/sem internet) = servidor fora */let miss=0;setInterval(()=>{if(!window.SRVST||!SRVST.on){miss=0;return}const h=(PEERS||[]).some(p=>!p.isMe&&p.presence&&p.presence.srvh);if(h){miss=0;SRVST.at=Date.now()}else if(++miss>=15)setSrv(false,0)},400);return}
 if(AUTO){const id='mc_auto_'+q.get('j')+'|'+q.get('b'),ligar=()=>{Guarda.gravar(id,'1');document.body.classList.add('sem-px');RM&&RM.presence({srvh:1,srvu:S.p.user});setTimeout(()=>{setSrv(true,1);setInterval(()=>setSrv(true,1),10000)},6000)};

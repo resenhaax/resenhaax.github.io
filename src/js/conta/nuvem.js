@@ -9,11 +9,11 @@ let C={};try{C=JSON.parse(document.getElementById('cfg-nuvem').textContent)}catc
 if(/[?&]prox=/.test(location.search))return;
 const NUVEM=!!(C.apiKey&&C.projectId);
 const J=(k,d)=>{try{return JSON.parse(LS.getItem(k))||d}catch(e){return d}};
-let ses=J('mc_s',null);if(ses&&NUVEM==!!ses.local)ses=null;let tok='',exp=0,busy=0;
+let ses=J('mc_s',null);if(ses&&NUVEM==!!ses.local)ses=null;let tok='',exp=0,busy=0,env=0;
 const api=async(u,o)=>{const r=await fetch(u,o),j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error((j.error&&j.error.message)||r.status);e.st=r.status;throw e}return j};
 const post=b=>({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
 async function token(){if(tok&&Date.now()<exp)return tok;const j=await api('https://securetoken.googleapis.com/v1/token?key='+C.apiKey,post({grant_type:'refresh_token',refresh_token:ses.r}));exp=Date.now()+3e6;return tok=j.id_token}
-const doc=async o=>api(`https://firestore.googleapis.com/v1/projects/${C.projectId}/databases/(default)/documents/contas/${ses.id}`,{...o,headers:{Authorization:'Bearer '+await token(),'Content-Type':'application/json'}});
+const doc=async(o,q='')=>api(`https://firestore.googleapis.com/v1/projects/${C.projectId}/databases/(default)/documents/contas/${ses.id}${q}`,{...o,headers:{Authorization:'Bearer '+await token(),'Content-Type':'application/json'}});
 const slim=m=>m.src&&m.src.length>3e4?{...m,src:null}:m;
 const order=a=>a.filter(m=>m&&m.id&&!m.bot&&m.t>+(LS.getItem('mc_clr')||0)).sort((a,b)=>a.t-b.t||(a.id<b.id?-1:1)).slice(-100);
 function pack(){const d={p:S.p,id:LS.getItem('mc_id'),g:J('mc_g',[]),seed:SEED,m:order(S.m).map(slim)};let s=JSON.stringify(d);while(s.length>7e5&&d.m.length){d.m.splice(0,5);s=JSON.stringify(d)}return s}
@@ -22,13 +22,13 @@ async function apply(d){const novo=!S.p||d.id!==LS.getItem('mc_id');S.p=d.p;
  const g=new Map();for(const x of [...J('mc_g',[]),...d.g]){const k=x.to+'|'+x.tag,a=g.get(k);if(!a||x.ts>a.ts)g.set(k,x)}LS.setItem('mc_g',JSON.stringify([...g.values()]));
  LS.setItem('mc_id',d.id);LS.setItem('mc_p',JSON.stringify(S.p));save();
  if(novo)return 1;theme(S.p.theme);window._sync&&_sync();window.refRows&&refRows()}
-async function sync(){if(!NUVEM||!ses||busy)return;busy=1;try{
- let r=null;try{r=await doc({})}catch(e){if(e.st!=404)throw e}
- const t=r?+r.fields.t.integerValue:0;
- if(t>+(LS.getItem('mc_t')||0)){const s=r.fields.d.stringValue,reload=await apply(JSON.parse(s));LS.setItem('mc_t',t);LS.setItem('mc_h',s);if(reload){await flushAll();location.reload()}}
- else if(S.p){const s=pack();if(s!==LS.getItem('mc_h')){const n=Date.now();await doc({method:'PATCH',body:JSON.stringify({fields:{d:{stringValue:s},t:{integerValue:String(n)}}})});LS.setItem('mc_t',n);LS.setItem('mc_h',s)}}
+async function sync(forca){if(!NUVEM||!ses||busy)return;busy=1;try{
+ let r=null;try{r=await doc({},'?mask.fieldPaths=t')}catch(e){if(e.st!=404)throw e}
+ let t=r&&r.fields&&r.fields.t?+r.fields.t.integerValue:0;
+ if(t>+(LS.getItem('mc_t')||0)){const f=await doc({});t=+f.fields.t.integerValue;const s=f.fields.d.stringValue,reload=await apply(JSON.parse(s));LS.setItem('mc_t',t);LS.setItem('mc_h',s);if(reload){await flushAll();location.reload()}}
+ else if(S.p&&(forca||(!(typeof INCALL!='undefined'&&INCALL)&&Date.now()-env>60000))){const s=pack();if(s!==LS.getItem('mc_h')){const n=Date.now();await doc({method:'PATCH',body:JSON.stringify({fields:{d:{stringValue:s},t:{integerValue:String(n)}}})});LS.setItem('mc_t',n);LS.setItem('mc_h',s);env=n}}
 }catch(e){console.warn('nuvem',e.message)}finally{busy=0}}
-async function sair(){if(!NUVEM){LS.removeItem('mc_s');return location.reload()}await sync();ses=null;S.p=null;S.m=[];clearTimeout(st);['mc_s','mc_t','mc_h','mc_clr','mc_id','mc_p','mc_g','mc_u','mc2','mc_draft'].forEach(k=>LS.removeItem(k));document.cookie='mc_pc=; max-age=0; path=/';try{indexedDB.deleteDatabase('resenha-conta')}catch(e){}location.reload()}
+async function sair(){if(!NUVEM){LS.removeItem('mc_s');return location.reload()}while(busy)await new Promise(r=>setTimeout(r,200));await sync(1);ses=null;S.p=null;S.m=[];clearTimeout(st);['mc_s','mc_t','mc_h','mc_clr','mc_id','mc_p','mc_g','mc_u','mc2','mc_draft'].forEach(k=>LS.removeItem(k));document.cookie='mc_pc=; max-age=0; path=/';try{indexedDB.deleteDatabase('resenha-conta')}catch(e){}location.reload()}
 const m0=moreAct;moreAct=i=>{if(i.id=='senha')return ses?telaSenha():toast('Crie uma conta ou entre primeiro');if(i.id=='conta')return ses?toast('Você já está na conta @'+ses.u):tela();if(i.id=='sair')return ask('Sair da conta neste aparelho?',sair);if(i.id=='clear')LS.setItem('mc_clr',Date.now());return m0(i)};
 async function local(u,p,criar){let a=J('mc_conta',null);if(criar&&a&&a.u===u)throw new Error('EXISTS');if(criar)a=null;const s=a?a.s:Math.random().toString(36).slice(2),h=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s+u+':'+p)))).join('.');
  if(!a)LS.setItem('mc_conta',JSON.stringify({u,h,s}));else if(a.u!==u||a.h!==h)throw new Error('INVALID');return{local:1,u}}
@@ -72,5 +72,5 @@ window.Conta={on:NUVEM,get ses(){return ses},
  async enviar(){await api(U_('sendOobCode'),post({requestType:'VERIFY_EMAIL',idToken:await token()}))},
  async verificado(){const j=await api(U_('lookup'),post({idToken:await token()}));const ok=!!(j.users&&j.users[0].emailVerified);if(ok)exp=0;return ok}};
 if(ses)sync();else setTimeout(()=>{if(S.p&&!LS.getItem('mc_skip')&&!document.getElementById('bv'))tela()},2500);
-setInterval(()=>{if(!document.hidden)sync()},20000);document.addEventListener('visibilitychange',()=>sync());
+setInterval(()=>{if(!document.hidden)sync()},20000);document.addEventListener('visibilitychange',()=>sync(document.hidden&&!(typeof INCALL!='undefined'&&INCALL)));
 })();

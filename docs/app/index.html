@@ -7,8 +7,8 @@
 <meta name="claude:search" content="Resenha: chat em tempo real no estilo Discord para jogadores de Minecraft: canal Geral, presença online, calls de voz normal e por proximidade (MineHost), áudio, imagens e arquivos. Uma tag pixelada por usuário feita a partir dos emojis do aparelho e seletor com todos os emojis. Login opcional com usuário e senha para sincronizar entre aparelhos.">
 <meta name="app-version" content="28">
 <meta name="app-min" content="26">
-<meta name="app-key" content="03565625">
-<meta name="app-hash" content="53fd42230bb6f84201ed536d5e6bf0cff0c2ccd72c320d9ce5d2b0f065108be0">
+<meta name="app-key" content="55533542">
+<meta name="app-hash" content="17c7e8d2856b1e2ef294d4b244b4d7d1a3c9f370d0077ab9d59c5af0c556c3f5">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <script>
 /* @@VIGIA — se o app não abrir 3 vezes seguidas, limpa só o CACHE do navegador (nunca os dados da conta) e recarrega uma vez */
@@ -1613,7 +1613,7 @@ const FIXA=(()=>{try{const k=String(JSON.parse(document.getElementById('cfg-rede
 const assin=new Map,chv=m=>PK+'|'+m.sg+'|'+m.x;
 const conferir=async m=>{const c=chv(m);if(assin.has(c))return assin.get(c);let ok=false;try{const k=await vkey();if(k&&m.sg)ok=await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},k,b64u(m.sg),new TextEncoder().encode('SRV|'+m.x))}catch(e){}assin.set(c,ok);if(ok&&(FIXA||localStorage.getItem('mc_pk_link')===PK))try{localStorage.setItem('mc_pk_ok',PK)}catch(e){}return ok};
 const estrito=()=>!!FIXA||(!!PK&&localStorage.getItem('mc_pk_ok')===PK);
-setTimeout(()=>{if(HOST)return;const dentro=incoming;incoming=m=>{if(isSrvMsg(m)){const v=assin.get(chv(m));if(v===undefined){conferir(m).then(()=>incoming(m));return}if(!v&&estrito())return}dentro(m)}},0);
+setTimeout(()=>{if(HOST)return;const dentro=incoming;incoming=m=>{if(isSrvMsg(m)){if(m.x.startsWith(MK+'ST|'))return;const v=assin.get(chv(m));if(v===undefined){conferir(m).then(()=>incoming(m));return}if(!v&&estrito())return}dentro(m)}},0);
 /*FIM-ASSIN*/
 const cp=(t,b)=>{navigator.clipboard?.writeText(t).then(()=>{toast('Copiado: '+t);if(b){const o=b.textContent;b.textContent='Copiado!';setTimeout(()=>b.textContent=o,1500)}})};
 const split=s=>{const m=String(s).trim().match(/^\[?([^\]]+?)\]?(?::(\d+))?$/);return m?[m[1],m[2]]:[s,'']};
@@ -1703,9 +1703,15 @@ const assinar=async x=>{try{const c=mhCfg(),r=await LNA.fetch('http://127.0.0.1:
 let indo=0;const publicar=async x=>{if(indo)return;indo=1;try{const sg=await assinar(x);send({type:'text',x,...(sg?{sg}:{})})}finally{indo=0}};
 const AK='srv_ann_'+(q.get('k')||''),announce=()=>{if(hasOpen())return;const s=cfg();publicar(MK+JSON.stringify({n:s.n||'Servidor',j:s.j||'',b:s.b||'',...(AUTO?{px:0,m:(q.get('m')||'').slice(0,200)}:{})}))};
 let offT=0;const srvOffMark=on=>{if(!HOST)return;clearTimeout(offT);if(on)return;offT=setTimeout(()=>{if(window.SRVST&&!SRVST.on&&hasOpen())publicar(MKO+JSON.stringify({n:cfg().n||'Servidor'}))},20000)};
-const setSrv=(on,emit)=>{const was=window.SRVST&&SRVST.on;if(!!was!==!!on)rlog(on?'servidor ligado':'servidor desligado');window.SRVST={on,since:(was===on&&SRVST.since)||Date.now(),at:Date.now()};try{document.body.classList.toggle('srv-on',!!on)}catch(e){}if(on&&HOST&&!was){window._annDone=1;setTimeout(announce,100)}if(emit&&RM)RM.emit('srv',{px:AUTO?0:1,on,since:SRVST.since,pk:HOST?PK:''});if(was&&!on)srvOff();if(was!==on)srvRefresh();srvOffMark(on)};
+/*ESTADO*/
+/* o "desligado" é assinado já quando o servidor liga: continua válido mesmo se o MineHost for fechado */
+const prontas={};let refOn=0;
+const assinaSt=async x=>{if(prontas[x])return prontas[x];const s=await assinar(x);return prontas[x]=prontas[x]||s};
+const emiteSrv=async()=>{const on=!!SRVST.on,since=SRVST.since,px=AUTO?0:1;if(on)refOn=since;const ref=refOn,st=v=>MK+'ST|'+v+'|'+ref+'|'+px,sg=await assinaSt(st(on?1:0));if(on)assinaSt(st(0));if(RM)RM.emit('srv',{px,on,since,ref,sg,pk:HOST?PK:''})};
+/*FIM-ESTADO*/
+const setSrv=(on,emit)=>{const was=window.SRVST&&SRVST.on;if(!!was!==!!on)rlog(on?'servidor ligado':'servidor desligado');window.SRVST={on,since:(was===on&&SRVST.since)||Date.now(),at:Date.now()};try{document.body.classList.toggle('srv-on',!!on)}catch(e){}if(on&&HOST&&!was){window._annDone=1;setTimeout(announce,100)}if(emit)emiteSrv();if(was&&!on)srvOff();if(was!==on)srvRefresh();srvOffMark(on)};
 const st2=start;start=(...a)=>{const r=st2(...a);Promise.resolve(NET).then(async()=>{
-const srvRx=window.srvRx=e=>{if(HOST||!e||e.isMe||!e.data)return;/* só o host (quem publica srvh) pode ligar/desligar o servidor para os outros */if(!(PEERS||[]).some(p=>p.peer==e.peer&&p.presence&&p.presence.srvh))return;try{const k=String(e.data.pk||'').trim();if(/^[\w-]{80,100}$/.test(k)&&k!==PK&&!FIXA&&(!PK||(badSig>=8&&localStorage.getItem('mc_pk_ok')!==PK))){PK=k;VK=null;badSig=0;lastT=0;localStorage.setItem('mc_pk',k)}}catch(x){}document.body.classList.toggle('sem-px',e.data.px===0);setSrv(!!e.data.on,0);const sn=+e.data.since;SRVST.since=Number.isFinite(sn)&&sn>0?sn:SRVST.since};RM&&RM.on('srv',srvRx);
+let visto=0;const srvRx=window.srvRx=async e=>{if(HOST||!e||e.isMe||!e.data)return;/* só o host (quem publica srvh) pode ligar/desligar o servidor para os outros */if(!(PEERS||[]).some(p=>p.peer==e.peer&&p.presence&&p.presence.srvh))return;try{const k=String(e.data.pk||'').trim();if(/^[\w-]{80,100}$/.test(k)&&k!==PK&&!FIXA&&(!PK||(badSig>=8&&localStorage.getItem('mc_pk_ok')!==PK))){PK=k;VK=null;badSig=0;lastT=0;localStorage.setItem('mc_pk',k)}}catch(x){}if(estrito()){const r=+e.data.ref||0;if(r<visto||!await conferir({sg:e.data.sg,x:MK+'ST|'+(e.data.on?1:0)+'|'+r+'|'+(e.data.px===0?0:1)}))return;visto=r}document.body.classList.toggle('sem-px',e.data.px===0);setSrv(!!e.data.on,0);const sn=+e.data.since;SRVST.since=Number.isFinite(sn)&&sn>0?sn:SRVST.since};RM&&RM.on('srv',srvRx);
 RM&&RM.on('px',e=>{rxPx(e)});RM&&RM.presence({px3:PX3.on?1:0});RM&&RM.on('px3',e=>{rx3(e)});RM&&RM.on('pxr',e=>{rxr(e)});
 if(!HOST){/* host sumiu da sala (guia fechada/sem internet) = servidor fora */let miss=0;setInterval(()=>{if(!window.SRVST||!SRVST.on){miss=0;return}const h=(PEERS||[]).some(p=>!p.isMe&&p.presence&&p.presence.srvh);if(h){miss=0;SRVST.at=Date.now()}else if(++miss>=15)setSrv(false,0)},400);return}
 if(AUTO){const id='mc_auto_'+q.get('j')+'|'+q.get('b'),ligar=()=>{Guarda.gravar(id,'1');document.body.classList.add('sem-px');RM&&RM.presence({srvh:1,srvu:S.p.user});setTimeout(()=>{setSrv(true,1);setInterval(()=>setSrv(true,1),10000)},6000)};
@@ -1745,7 +1751,7 @@ w.onmessage=e=>onW(e.data);w.onerror=()=>tryMain();
 w.postMessage({b:B,k:KK});LNA.on(st=>{try{w.postMessage({pause:st=='denied'?1:0})}catch(e){}});
 let np=0;setInterval(()=>{const n=proxPeers(),inc=typeof INCALL!='undefined'&&INCALL&&CM=='p';w.postMessage({fast:n||inc?1:0,who:inc&&LV.me&&LV.me()>.12?PN:''});
 if(n>np&&PX)send1();/* alguém entrou: manda o quadro atual na hora */np=n},150);
-setInterval(()=>{if(window.SRVST&&RM)RM.emit('srv',{on:SRVST.on,since:SRVST.since,pk:HOST?PK:''});if(PX&&proxPeers()&&Date.now()-(window._pxl||0)>2000)send1()},2000);
+setInterval(()=>{if(window.SRVST)emiteSrv();if(PX&&proxPeers()&&Date.now()-(window._pxl||0)>2000)send1()},2000);
 })
 ;return r};
 const t0=toast;toast=(...a)=>{rlog(a[0]);return t0(...a)};

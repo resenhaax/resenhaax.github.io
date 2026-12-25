@@ -67,7 +67,7 @@ try:
     else:ok('botão de imagem nítida aparece',False)
     P="document.querySelector('#jgc p')?.textContent"
     botao=lambda q,n:q.evaluate("n=>[...document.querySelectorAll('#jgc button')].find(x=>x.textContent==n).click()",n)
-    b.evaluate("document.querySelector('#jg').click()");espera(2000)
+    b.evaluate("document.querySelector('#jg').click();[...document.querySelectorAll('#sheet button')].find(x=>x.textContent=='Perguntas').click()");espera(2000)
     ok('os outros recebem o convite antes de qualquer pergunta',all('perguntas' in (q.evaluate(P) or '') for q in (a,c)),[q.evaluate(P) for q in pg.values()])
     botao(a,'Agora não');botao(c,'Quero jogar');espera(5000)
     ok('quem topou vê a mesma pergunta',bool(b.evaluate(P)) and b.evaluate(P)==c.evaluate(P),[b.evaluate(P),c.evaluate(P)])
@@ -75,8 +75,44 @@ try:
     ok('cartão no lugar do vídeo principal',c.evaluate("!!document.querySelector('#call .stage25 > #jgc')"))
     c.evaluate("(()=>{let e=document.elementFromPoint(640,240);while(e.parentElement&&e.parentElement!==document.body)e=e.parentElement;if(e.id!='call')e.remove()})()");espera(1500)
     c.screenshot(path='/home/claude/t/jogo.png')
+    tem="[...document.querySelectorAll('#jgc button')].some(x=>x.textContent=='Próxima')"
+    vez=lambda q:q.evaluate("document.querySelector('#jgc small').textContent").startswith('Sua vez')
+    for r in (1,2):
+        quem,outro=(b,c) if vez(b) else (c,b)
+        ok(f'rodada {r}: só a outra pessoa pode passar',vez(quem) and not quem.evaluate(tem) and outro.evaluate(tem))
+        antes=outro.evaluate(P);botao(outro,'Próxima');espera(4000)
+        ok(f'rodada {r}: a vez troca',vez(outro) and outro.evaluate(P)!=antes and quem.evaluate(P)==outro.evaluate(P))
+    tem="!![...document.querySelectorAll('#jgc button')].find(x=>x.textContent=='Próxima')"
+    vez=lambda q:q.evaluate("document.querySelector('#jgc small').textContent").startswith('Sua vez')
+    resp,outro=(b,c) if vez(b) else (c,b)
+    ok('só a outra pessoa pode passar',not resp.evaluate(tem) and outro.evaluate(tem))
+    S="parseInt(document.querySelector('#jgc b').textContent)"
+    s1=resp.evaluate(S);espera(3000);s2=resp.evaluate(S)
+    ok('contagem de 60 segundos corre',0<s2<s1<=60,[s1,s2])
+    antes=b.evaluate(P);botao(outro,'Próxima');espera(5000)
+    ok('próxima troca a vez e reinicia o tempo',b.evaluate(P)!=antes and b.evaluate(P)==c.evaluate(P) and vez(outro) and b.evaluate(S)>=50,[b.evaluate(P),b.evaluate(S)])
+    resp,outro=(b,c) if vez(b) else (c,b)
+    antes=outro.evaluate(P);botao(resp,'Trocar pergunta');espera(5000)
+    ok('quem responde troca a pergunta sem perder a vez',vez(resp) and outro.evaluate(P)!=antes and outro.evaluate(P)==resp.evaluate(P))
     botao(b,'Encerrar');espera(2000)
     ok('encerrar fecha para quem estava jogando',not any(q.evaluate("!!document.querySelector('#jgc')") for q in pg.values()))
+    menu=lambda n:b.evaluate("n=>{document.querySelector('#jg').click();[...document.querySelectorAll('#sheet button')].find(x=>x.textContent==n).click();const p=[...document.querySelectorAll('#sheet:not([hidden]) .cpk button')].find(x=>x.textContent=='@cris');p&&p.click()}",n)
+    bt2=lambda q,n:q.evaluate("n=>[...document.querySelectorAll('#jg2 .ac button')].find(x=>x.textContent==n).click()",n)
+    ok('um preview só',b.evaluate("[...document.querySelectorAll('#cg .ct.foco video')].every(v=>getComputedStyle(v).display=='none')"))
+    menu('Dama');espera(1500);bt2(c,'Quero jogar');espera(1500)
+    mover="(()=>{for(let n=0;n<14;n++){const a=document.querySelector('#jg2 .tb .al');if(!a)return;const sel=document.querySelector('#jg2 .tb .se');if(!sel){const t=[...document.querySelectorAll('#jg2 .tb button')].find(x=>{if(!x.querySelector('i'))return 0;x.click();return document.querySelector('#jg2 .tb .al')&&document.querySelector('#jg2 .tb .se')});if(!t)return}else a.click()}})()"
+    mapa="[...document.querySelectorAll('#jg2 .tb button')].sort((x,y)=>x.dataset.i-y.dataset.i).map(x=>x.querySelector('i')?.className||'.').join()"
+    ini=b.evaluate(mapa)
+    c.evaluate(mover);espera(1500);m1=b.evaluate(mapa);ok('dama: jogada dela chega em você',m1!=ini and m1==c.evaluate(mapa))
+    b.evaluate(mover);espera(1500);ok('dama: sua jogada chega nela',b.evaluate(mapa)!=m1 and b.evaluate(mapa)==c.evaluate(mapa))
+    c.set_viewport_size({'width':390,'height':780});espera(1500);c.screenshot(path='/home/claude/t/dama_cel.png')
+    ok('dama cabe no celular',c.evaluate("(()=>{const r=document.querySelector('#jg2 .tb').getBoundingClientRect();return r.width>300&&r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight})()"))
+    bt2(b,'Sair');espera(1500)
+    menu('Sintonia');espera(1500);bt2(c,'Quero jogar');espera(1500)
+    for q,i in ((b,0),(c,0)):q.evaluate("i=>document.querySelector('#jg2 .ac').children[i].click()",i);espera(1200)
+    ok('sintonia revela e conta',all('Combinou' in q.evaluate("document.querySelector('#jg2').textContent") for q in (b,c)))
+    bt2(c,'Próxima');espera(1500);ok('sintonia avança nos dois',all('2 de 16' in q.evaluate("document.querySelector('#jg2').textContent") for q in (b,c)))
+    bt2(b,'Sair');espera(1500)
     # o centro cai: os outros dois precisam se reencontrar
     a.close();b.wait_for_timeout(25000)
     b.evaluate("()=>{}");c.evaluate("()=>{window.__z=0;RM.on('m',e=>{if(e.data.x=='voltou')window.__z++})}")

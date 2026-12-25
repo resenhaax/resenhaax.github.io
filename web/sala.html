@@ -1,0 +1,39 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sala privada</title>
+<style>body{margin:0;min-height:100vh;background:#111318;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+#fotos{display:flex;gap:28px}img,.ini{width:96px;height:96px;border-radius:50%;object-fit:cover;background:#3a4050;font-size:48px;line-height:96px}
+button{border:0;border-radius:24px;padding:12px 24px;font-size:16px;background:#3a4050;color:#fff}</style>
+<div id="fotos"></div><h2 id="st">Permita o microfone…</h2><audio id="som" autoplay></audio>
+<button id="mudo">Silenciar microfone</button><button id="ouvir" hidden>Tocar áudio</button><button id="sair">Sair da sala</button>
+<script src="/jogos.js"></script>
+<script>
+const q=new URLSearchParams(location.search),$=i=>document.getElementById(i);
+let ws,pc,mic,fim=false,fila=Promise.resolve();
+const volta=()=>location.href=(q.get('volta')||'http://'+location.hostname+':8765')+'/?auto=1';
+const pessoa=p=>{const e=document.createElement(p.foto?'img':'div');if(p.foto)e.src=p.foto;else{e.className='ini';e.textContent=p.nome[0]}$('fotos').append(e)};
+const encerrar=t=>{fim=true;$('st').textContent=t;mic?.getTracks().forEach(x=>x.stop());pc?.close();ws?.close();setTimeout(volta,2500)};
+const sinal=d=>ws.send(JSON.stringify({t:'sinal',...d}));
+async function receber(m){
+ if(fim)return;
+ if(m.t=='chamando'){pessoa(m.eu);$('st').textContent='Chamando '+m.nome+'…';setTimeout(()=>{if(!pc)encerrar('Sem resposta')},45000)}
+ if(m.t=='par'){pessoa(m);$('st').textContent='Conectando com '+m.nome+'…';
+  pc=new RTCPeerConnection({iceServers:[]});mic.getTracks().forEach(x=>pc.addTrack(x,mic));
+  const cj=pc.createDataChannel('jogos',{negotiated:true,id:0});cj.onopen=()=>iniciarJogos(cj,m.oferta,m.eu,m);
+  pc.onicecandidate=e=>e.candidate&&sinal({ice:e.candidate});
+  pc.ontrack=e=>{$('som').srcObject=e.streams[0];$('som').play().catch(()=>$('ouvir').hidden=false)};
+  pc.onconnectionstatechange=()=>{if(pc.connectionState=='connected')$('st').textContent='🔒 Em chamada com '+m.nome;if(pc.connectionState=='failed')encerrar('Não foi possível conectar')};
+  if(m.oferta){await pc.setLocalDescription(await pc.createOffer());sinal({sdp:pc.localDescription})}}
+ if(m.sdp){await pc.setRemoteDescription(m.sdp);if(m.sdp.type=='offer'){await pc.setLocalDescription(await pc.createAnswer());sinal({sdp:pc.localDescription})}}
+ if(m.ice)await pc.addIceCandidate(m.ice);
+ if(m.t=='recusou')encerrar('O convite foi recusado');
+ if(m.t=='indisponivel')encerrar('Pessoa indisponível ou sala ocupada');
+ if(m.t=='fim')encerrar('A chamada terminou');
+}
+$('sair').onclick=()=>encerrar('Saindo…');
+$('ouvir').onclick=()=>{$('som').play();$('ouvir').hidden=true};
+$('mudo').onclick=()=>{const t=mic?.getAudioTracks()[0];if(t){t.enabled=!t.enabled;$('mudo').textContent=t.enabled?'Silenciar microfone':'Ativar microfone'}};
+navigator.mediaDevices.getUserMedia({audio:true}).then(s=>{mic=s;$('st').textContent='Entrando…';
+ ws=new WebSocket(`wss://${location.host}/sala?s=${q.get('s')}&c=${encodeURIComponent(q.get('c'))}`);
+ ws.onmessage=e=>{fila=fila.then(()=>receber(JSON.parse(e.data))).catch(console.error)};
+ ws.onclose=()=>{fila=fila.then(()=>{if(!fim)encerrar('Conexão encerrada')})};
+}).catch(()=>encerrar('Sem acesso ao microfone'));
+</script>

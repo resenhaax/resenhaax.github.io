@@ -3,7 +3,7 @@
 const md=navigator.mediaDevices;if(!md||!md.getUserMedia)return;
 const g0=md.getUserMedia.bind(md);
 const LG=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},LS_=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const C=Object.assign({facing:'user',id:null,h:720,mir:true,set:false,forca:.6},LG('rs_cam',{})),save=()=>LS_('rs_cam',C);
+const C=Object.assign({facing:'user',id:null,h:720,mir:true,set:false,forca:.7,hd:!/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)},LG('rs_cam',{})),save=()=>LS_('rs_cam',C);
 const DIM={360:[640,360],720:[1280,720],1080:[1920,1080]};
 const vc=()=>{const[w,h]=DIM[C.h]||DIM[720];return{width:{ideal:w},height:{ideal:h},frameRate:{ideal:30},...(C.id?{deviceId:{exact:C.id}}:{facingMode:{ideal:C.facing}})}};
 /* a câmera que o usuário escolheu da última vez já abre certa na próxima call */
@@ -23,36 +23,70 @@ async function trocar(extra){
  catch(e){Object.assign(C,prev);try{await por();mirror();refresh(s)}catch(x){try{stopVid('cam')}catch(y){}}toast('Não consegui trocar a câmera');return 0}}
 /* Melhorar imagem: processa no próprio aparelho (WebGL), nada sai dele além do vídeo já tratado */
 const usar=(s,de,para)=>{Object.values(PC).forEach(pc=>pc.getSenders().forEach(se=>{if(se.track===de)se.replaceTrack(para).catch(()=>{})}));s.removeTrack(de);s.addTrack(para);refresh(s)};
-const FS=`precision mediump float;varying vec2 v;uniform sampler2D a,b;uniform vec2 px;uniform vec3 wb;uniform float lo,hi,g,dn,sh,sat,k;
-vec3 t(vec2 o){return texture2D(a,v+o*px).rgb;}
-void main(){vec3 c=t(vec2(0.));vec3 m=(t(vec2(1.,0.))+t(vec2(-1.,0.))+t(vec2(0.,1.))+t(vec2(0.,-1.)))*.25;
-float e=length(c-m);vec3 r=mix(c,m,dn*(1.-smoothstep(.02,.09,e)));
-r+=clamp((c-m)*sh*smoothstep(.012,.06,e),-.035,.035);
-r=clamp((r*wb-lo)/(hi-lo),0.,1.);r=pow(r,vec3(g));
-r=clamp(mix(vec3(dot(r,vec3(.299,.587,.114))),r,sat),0.,1.);
-vec3 p=texture2D(b,v).rgb;r=mix(r,p,k*dn*(1.-smoothstep(.03,.1,distance(r,p))));gl_FragColor=vec4(r,1.);}`;
+/* 2 passadas: 0 = tira o granulado (vizinhos parecidos + quadro anterior); 1 = devolve nitidez só onde há contorno.
+   Não mexe em brilho nem em cor: o escuro continua escuro. */
+const FS=`precision mediump float;varying vec2 v;uniform sampler2D a,b;uniform vec2 px;uniform float nr,f,sh,k,fase,fino;
+const vec3 L=vec3(.299,.587,.114);
+vec3 S,C;float W,WC,y0;
+void soma(vec2 o,float peso){vec3 s=texture2D(a,v+o*px).rgb;float y=dot(s,L),d=(y-y0)/(nr*2.2),w=peso*exp(-d*d);S+=s*w;W+=w;
+ float dc=(y-y0)/(nr*5.),wc=peso*exp(-dc*dc);C+=(s-y)*wc;WC+=wc;}
+void main(){
+if(fase>.5){vec3 c=texture2D(b,v).rgb;float y=dot(c,L);
+ float m=(dot(texture2D(b,v+vec2(px.x,0.)).rgb,L)+dot(texture2D(b,v-vec2(px.x,0.)).rgb,L)+dot(texture2D(b,v+vec2(0.,px.y)).rgb,L)+dot(texture2D(b,v-vec2(0.,px.y)).rgb,L))*.25;
+ float d=y-m;d=sign(d)*max(abs(d)-nr*.25,0.);gl_FragColor=vec4(clamp(c+clamp(d*sh,-.07,.07),0.,1.),1.);return;}
+vec3 c=texture2D(a,v).rgb;y0=dot(c,L)*.4;
+y0+=(dot(texture2D(a,v+vec2(px.x,0.)).rgb,L)+dot(texture2D(a,v-vec2(px.x,0.)).rgb,L)+dot(texture2D(a,v+vec2(0.,px.y)).rgb,L)+dot(texture2D(a,v-vec2(0.,px.y)).rgb,L))*.15;
+S=c;W=1.;C=c-dot(c,L);WC=1.;
+soma(vec2(1,0),.9);soma(vec2(-1,0),.9);soma(vec2(0,1),.9);soma(vec2(0,-1),.9);soma(vec2(1,1),.7);soma(vec2(-1,1),.7);soma(vec2(1,-1),.7);soma(vec2(-1,-1),.7);
+if(fino>.5){soma(vec2(3,1),.5);soma(vec2(-1,3),.5);soma(vec2(-3,-1),.5);soma(vec2(1,-3),.5);soma(vec2(5,-3),.35);soma(vec2(3,5),.35);soma(vec2(-5,3),.35);soma(vec2(-3,-5),.35);}
+float y=mix(dot(c,L),dot(S/W,L),f);vec3 r=y+mix(c-dot(c,L),C/WC,min(1.,f*1.3));
+vec3 p=texture2D(b,v).rgb;float mov=abs(dot(r-p,L))+length((r-dot(r,L))-(p-dot(p,L)))*.5;
+r=mix(r,p,k*f*.75*(1.-smoothstep(nr*1.2,nr*3.5,mov)));gl_FragColor=vec4(r,1.);}`;
+/* mede o granulado em recortes no tamanho real: a mediana ignora contornos */
+const RUIDO=(x,src,W,Y)=>{const d=[];for(const[a,b]of[[.12,.15],[.75,.2],[.45,.5],[.15,.75],[.75,.75]]){x.drawImage(src,W*a,Y*b,48,48,0,0,48,48);const p=x.getImageData(0,0,48,48).data,l=i=>(.299*p[i]+.587*p[i+1]+.114*p[i+2])/255;
+  for(let i=0;i<p.length-8;i+=8)d.push(Math.abs(l(i)-l(i+4)))}
+ d.sort((a,b)=>a-b);return Math.min(.06,Math.max(.012,d[d.length>>1]*1.8))};
 async function hdOn(){const s=VID.cam;if(!s||H)return;const raw=s.getVideoTracks()[0],h=H={s,raw,on:1};
- try{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.srcObject=new MediaStream([raw]);await v.play();if(H!==h)return;
-  const cv=document.createElement('canvas'),W=cv.width=v.videoWidth,Y=cv.height=v.videoHeight,gl=cv.getContext('webgl',{alpha:false,antialias:false});if(!gl||!cv.captureStream)throw Error('sem WebGL');
+ /* no PC os quadros vêm direto da câmera (não dependem de timer), então a melhoria continua com a janela escondida */
+ const direto=!!(window.MediaStreamTrackProcessor&&window.MediaStreamTrackGenerator&&window.VideoFrame)&&!/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+ try{let v=null,W,Y;
+  if(direto){const st=raw.getSettings();W=st.width||1280;Y=st.height||720}
+  else{v=document.createElement('video');v.muted=true;v.playsInline=true;v.srcObject=new MediaStream([raw]);await v.play();if(H!==h)return;W=v.videoWidth;Y=v.videoHeight}
+  const cv=document.createElement('canvas'),gl=cv.getContext('webgl',{alpha:false,antialias:false});if(!gl||(!direto&&!cv.captureStream))throw Error('sem WebGL');
   const P=gl.createProgram();[[gl.VERTEX_SHADER,'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}'],[gl.FRAGMENT_SHADER,FS]].forEach(([t,src])=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);gl.attachShader(P,o)});
   gl.linkProgram(P);if(!gl.getProgramParameter(P,gl.LINK_STATUS))throw Error('shader');gl.useProgram(P);
   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
   const U_=n=>gl.getUniformLocation(P,n),tex=i=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(q=>gl.texParameteri(gl.TEXTURE_2D,q,gl.CLAMP_TO_EDGE));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,1,1,0,gl.RGB,gl.UNSIGNED_BYTE,null);return t};
-  tex(0);tex(1);gl.uniform1i(U_('a'),0);gl.uniform1i(U_('b'),1);gl.uniform2f(U_('px'),1/W,1/Y);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
-  const sm=document.createElement('canvas');sm.width=64;sm.height=36;const x=sm.getContext('2d',{willReadFrequently:true});
-  let n=0,lento=0,last=-1,cur={lo:0,hi:1,g:1,dn:0,sh:0,sat:1,r:1,g2:1,b:1},alvo={...cur};
-  const medir=()=>{x.drawImage(v,0,0,64,36);const d=x.getImageData(0,0,64,36).data;alvo=ADAPTA(d,C.forca);if(!n)Object.assign(cur,alvo)};
-  const passo=()=>{if(v.currentTime===last)return;last=v.currentTime;const t0=performance.now();if(document.body.classList.contains('q-leve')){if(h.out&&s.getTracks().includes(h.out)){h.pausa=1;usar(s,h.out,raw)}return}if(h.pausa){h.pausa=0;usar(s,raw,h.out)}if(n%15==0)medir();for(const q in cur)cur[q]+=(alvo[q]-cur[q])*.04;
-   gl.viewport(0,0,W,Y);gl.activeTexture(gl.TEXTURE0);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,v);
-   gl.uniform1f(U_('lo'),cur.lo);gl.uniform1f(U_('hi'),cur.hi);gl.uniform1f(U_('g'),cur.g);gl.uniform1f(U_('dn'),cur.dn);gl.uniform1f(U_('sh'),cur.sh);gl.uniform1f(U_('sat'),cur.sat);gl.uniform3f(U_('wb'),cur.r,cur.g2,cur.b);gl.uniform1f(U_('k'),n?1:0);gl.drawArrays(gl.TRIANGLES,0,3);
-   gl.activeTexture(gl.TEXTURE1);gl.copyTexImage2D(gl.TEXTURE_2D,0,gl.RGB,0,0,W,Y,0);n++;
-   lento=performance.now()-t0>28?lento+1:Math.max(0,lento-1);if(lento>45&&window.AUTODES){C.hd=false;save();hdOff();toast('Melhoria desligada: este aparelho ficou lento');desenhar()}};
-  passo();const out=cv.captureStream(30).getVideoTracks()[0];try{out.contentHint='motion'}catch(e){}
-  Object.assign(h,{v,out,gl,t:setInterval(passo,33)});if(!document.hidden)usar(s,raw,out)}
+  tex(0);tex(1);gl.uniform1i(U_('a'),0);gl.uniform1i(U_('b'),1);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+  const tamanho=(w,y)=>{cv.width=W=w;cv.height=Y=y;gl.uniform2f(U_('px'),1/w,1/y)};tamanho(W,Y);
+  const sm=document.createElement('canvas');sm.width=48;sm.height=48;const x=sm.getContext('2d',{willReadFrequently:true});
+  let n=0,q=0,lento=0,last=-1,nr=.02,alvo=.02,fino=1;
+  const medir=src=>{alvo=RUIDO(x,src,W,Y);if(!n)nr=alvo};
+  const leve=()=>{if(document.body.classList.contains('q-leve')){if(h.out&&s.getTracks().includes(h.out)){h.pausa=1;usar(s,h.out,raw)}return true}if(h.pausa){h.pausa=0;usar(s,raw,h.out)}return false};
+  const pintar=src=>{const t0=performance.now();if(q++%30==0)medir(src);nr+=(alvo-nr)*.05;
+   gl.viewport(0,0,W,Y);gl.activeTexture(gl.TEXTURE0);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,src);
+   const F=C.forca,ruim=Math.min(1,Math.max(0,(nr-.025)/.035));
+   gl.uniform1f(U_('nr'),nr);gl.uniform1f(U_('f'),Math.min(1,.35+F*.8));gl.uniform1f(U_('sh'),(.5+F*1.3)*(1-.4*ruim));gl.uniform1f(U_('fino'),fino);gl.uniform1f(U_('k'),n?1:0);
+   gl.uniform1f(U_('fase'),0);gl.drawArrays(gl.TRIANGLES,0,3);
+   gl.activeTexture(gl.TEXTURE1);gl.copyTexImage2D(gl.TEXTURE_2D,0,gl.RGB,0,0,W,Y,0);n++; /* guarda sem a nitidez, para ela não se acumular */
+   gl.uniform1f(U_('fase'),1);gl.drawArrays(gl.TRIANGLES,0,3);
+   /* aparelho apertado: primeiro usa o filtro mais curto */
+   lento=performance.now()-t0>28?lento+1:Math.max(0,lento-1);if(lento>20)fino=0;if(lento>45&&window.AUTODES){C.hd=false;save();hdOff();toast('Melhoria desligada: este aparelho ficou lento');desenhar()}};
+  let out;
+  if(direto){const leitor=new MediaStreamTrackProcessor({track:raw}).readable.getReader(),gen=new MediaStreamTrackGenerator({kind:'video'}),saida=gen.writable.getWriter();out=gen;
+   Object.assign(h,{out,gl,leitor,direto});
+   (async()=>{let livre=0;for(;;){const{value:f,done}=await leitor.read();if(done)break;
+     try{if(H!==h)break;const t0=performance.now();if(t0<livre||leve())continue;if(f.displayWidth!=W||f.displayHeight!=Y){tamanho(f.displayWidth,f.displayHeight);n=0}pintar(f);if(H===h)saida.write(new VideoFrame(cv,{timestamp:f.timestamp})).catch(()=>{});
+      const t1=performance.now();livre=t1+Math.max(0,t1-t0-8)} /* PC fraco: pula quadros em vez de travar o app */
+     finally{f.close()}}})().catch(e=>{console.warn('melhoria',e);if(H===h){hdOff();toast('A melhoria parou; enviando a câmera normal')}})}
+  else{const passo=()=>{if(v.currentTime===last)return;last=v.currentTime;if(!leve())pintar(v)};
+   passo();out=cv.captureStream(30).getVideoTracks()[0];Object.assign(h,{v,out,gl,t:setInterval(passo,33)})}
+  try{out.contentHint='motion'}catch(e){}
+  if(direto||!document.hidden)usar(s,raw,out)}
  catch(e){if(H===h)H=null;C.hd=false;save();toast('Este aparelho não consegue melhorar a imagem')}}
-function hdOff(){const h=H;if(!h)return;H=null;clearInterval(h.t);if(h.out){if(h.s.getTracks().includes(h.out))usar(h.s,h.out,h.raw);h.out.stop();h.gl.getExtension('WEBGL_lose_context')?.loseContext();h.v.srcObject=null}}
-/* aba escondida: o navegador freia o processamento, então manda a câmera pura */
-document.addEventListener('visibilitychange',()=>{const h=H;if(h&&h.out)document.hidden?usar(h.s,h.out,h.raw):usar(h.s,h.raw,h.out)});
+function hdOff(){const h=H;if(!h)return;H=null;clearInterval(h.t);h.leitor&&h.leitor.cancel().catch(()=>{});if(h.out){if(h.s.getTracks().includes(h.out))usar(h.s,h.out,h.raw);h.out.stop();h.gl.getExtension('WEBGL_lose_context')?.loseContext();if(h.v)h.v.srcObject=null}}
+/* sem leitura direta (celular, Firefox, Safari) o navegador freia o processamento com a aba escondida: aí manda a câmera pura */
+document.addEventListener('visibilitychange',()=>{const h=H;if(h&&h.out&&!h.direto)document.hidden?usar(h.s,h.out,h.raw):usar(h.s,h.raw,h.out)});
 /* barra de ícones */
 const I={girar:'M4 8h3l2-3h6l2 3h3v11H4zM9 13a3 3 0 0 1 5-2m1 2a3 3 0 0 1-5 2M14 9v2h-2M10 17v-2h2',lista:'M3 7h12v10H3zM15 11l6-3v8l-6-3',mir:'M12 3v18M9 7l-6 10h6zM15 7l6 10h-6z',hd:'M11 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16v5M16.5 18.5h5',luz:'M13 2L4 14h7l-1 8 9-12h-7z',zoom:'M10 4a6 6 0 1 0 0 12 6 6 0 0 0 0-12M15 15l5 5M7 10h6M10 7v6',off:'M3 3l18 18M3 7h9M15 11l6-3v8M15 14v3H3V7'};
 const bar=document.createElement('div');bar.id='camb';bar.hidden=true;document.body.append(bar);let devs=[],luz=false,zoom=false;

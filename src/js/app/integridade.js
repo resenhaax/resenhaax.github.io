@@ -239,7 +239,7 @@ function tune(){
    try{tr.contentHint=cam?'motion':'detail'}catch(e){}
    if(!p.encodings||!p.encodings.length)p.encodings=[{}];
    const e=p.encodings[0];
-   const total=cam?(mobile?15e5:3e6):(mobile?25e5:6e6),max=cam?(mobile?1e6:15e5):(mobile?2e6:35e5);
+   const total=cam?(mobile?25e5:6e6):(mobile?25e5:6e6),max=cam?(mobile?18e5:35e5):(mobile?2e6:35e5);
    let taxa=Math.round(Math.max(cam?25e4:6e5,Math.min(max,total/n)));
    if(eco)taxa=Math.min(taxa,6e5);else if(fraca)taxa=Math.min(taxa,cam?35e4:9e5);
    const pref=eco||fraca?'balanced':cam?'maintain-framerate':'maintain-resolution',escala=eco?2:fraca?1.5:1;

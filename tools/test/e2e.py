@@ -63,9 +63,20 @@ try:
     ok('trocar redução de ruído no meio da call',a.evaluate("LS.getAudioTracks()[0].readyState=='live'&&LS.getAudioTracks()[0].getSettings().noiseSuppression===false"))
     b.evaluate("vid('cam')");espera(6000)
     if c.evaluate("!!document.querySelector('#nit-bt')"):
-        c.evaluate("document.querySelector('#nit-bt').click()");espera(4000)
-        ok('imagem nítida aplica filtro no vídeo',c.evaluate("document.querySelector('#call .stage25 video').style.filter.includes('contrast')"))
+        ok('ultra nitidez desenha o vídeo ampliado',c.evaluate("(()=>{const k=document.querySelector('#call .stage25 .nitc'),v=document.querySelector('#call .stage25 video');return !!k&&!k.hidden&&k.width>=v.videoWidth*.7&&k.offsetWidth==v.offsetWidth})()"))
     else:ok('botão de imagem nítida aparece',False)
+    P="document.querySelector('#jgc p')?.textContent"
+    botao=lambda q,n:q.evaluate("n=>[...document.querySelectorAll('#jgc button')].find(x=>x.textContent==n).click()",n)
+    b.evaluate("document.querySelector('#jg').click()");espera(2000)
+    ok('os outros recebem o convite antes de qualquer pergunta',all('perguntas' in (q.evaluate(P) or '') for q in (a,c)),[q.evaluate(P) for q in pg.values()])
+    botao(a,'Agora não');botao(c,'Quero jogar');espera(5000)
+    ok('quem topou vê a mesma pergunta',bool(b.evaluate(P)) and b.evaluate(P)==c.evaluate(P),[b.evaluate(P),c.evaluate(P)])
+    ok('quem não topou não vê o cartão',not a.evaluate("!!document.querySelector('#jgc')"))
+    ok('cartão no lugar do vídeo principal',c.evaluate("!!document.querySelector('#call .stage25 > #jgc')"))
+    c.evaluate("(()=>{let e=document.elementFromPoint(640,240);while(e.parentElement&&e.parentElement!==document.body)e=e.parentElement;if(e.id!='call')e.remove()})()");espera(1500)
+    c.screenshot(path='/home/claude/t/jogo.png')
+    botao(b,'Encerrar');espera(2000)
+    ok('encerrar fecha para quem estava jogando',not any(q.evaluate("!!document.querySelector('#jgc')") for q in pg.values()))
     # o centro cai: os outros dois precisam se reencontrar
     a.close();b.wait_for_timeout(25000)
     b.evaluate("()=>{}");c.evaluate("()=>{window.__z=0;RM.on('m',e=>{if(e.data.x=='voltou')window.__z++})}")

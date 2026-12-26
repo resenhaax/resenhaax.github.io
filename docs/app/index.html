@@ -7,8 +7,8 @@
 <meta name="claude:search" content="Resenha: chat em tempo real no estilo Discord para jogadores de Minecraft: canal Geral, presença online, calls de voz normal e por proximidade (MineHost), áudio, imagens e arquivos. Uma tag pixelada por usuário feita a partir dos emojis do aparelho e seletor com todos os emojis. Login opcional com usuário e senha para sincronizar entre aparelhos.">
 <meta name="app-version" content="28">
 <meta name="app-min" content="26">
-<meta name="app-key" content="23118510">
-<meta name="app-hash" content="e7e60da23af5e8b91138a27028e39f2ef3b898455836f0e5b3bd5262f88870a0">
+<meta name="app-key" content="57861507">
+<meta name="app-hash" content="ede03e437e9b0a91130f412064821b881d850a8895024add02a199fcc176ab1f">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <script>
 /* @@VIGIA — se o app não abrir 3 vezes seguidas, limpa só o CACHE do navegador (nunca os dados da conta) e recarrega uma vez */
@@ -3866,7 +3866,7 @@ const relogioTxt=()=>`⏱ ${Math.floor(restam()/60)}:${String(restam()%60).padSt
 const envia=()=>{const g=s.g,k=JSON.stringify([g.t,g.vez,g.b,g.p,g.r]);if(k!==s.k){s.k=k;s.ate=Date.now()+60000}g.tempo=restam();manda({g});desenha()};
 /* acabou o minuto: passa a vez (na Sintonia, pula a pergunta) */
 function esgotou(){const g=s.g;if(g.t=='sint'){g.r++;g.e=[null,null]}else{g.vez=1-g.vez;if(g.t=='dama'){g.sel=[];if(!DAMA.jogadas(g.b,g.vez+1).length)g.venc=1-g.vez}if(g.t=='ludo')g.d=0}envia()}
-function cronometro(){const g=s.g;if(!g||g.t=='menu'||g.venc!==null||(g.t=='sint'&&g.r>=PARES.length))return;const e=card?.querySelector('.tmp');if(e)e.textContent=relogioTxt();if(s.eu==0&&!restam())esgotou()}
+function cronometro(){const g=s.g;if(!g||g.t=='menu'||g.venc!==null||(g.t=='sint'&&g.r>=PARES.length))return;const e=card?.querySelector('.tmp');if(e)e.textContent=relogioTxt();const r=restam();if(g.vez==s.eu&&r>0&&r<=5&&r!=s.bip){s.bip=r;nota(1200,0,.08)}if(s.eu==0&&!restam())esgotou()}
 const agir=a=>s.eu==0?acao(0,a):manda({a});
 function votar(q,t){if(!NOMES[t])return;const g=s.g;g.votos[q]=t;
  if(!rel){g.seg=15;rel=setInterval(()=>{const g=s.g;if(--g.seg<=0){clearInterval(rel);rel=null;const v=g.votos.filter(Boolean);s.g=novo(v[Math.random()*v.length|0])}envia()},1000)}envia()}
@@ -3898,7 +3898,18 @@ function acao(q,a){const g=s.g;if(!g||!a)return;
 const RING='61 62 63 64 65 56 46 36 26 16 06 07 08 18 28 38 48 58 69 6a 6b 6c 6d 6e 7e 8e 8d 8c 8b 8a 89 98 a8 b8 c8 d8 e8 e7 e6 d6 c6 b6 a6 96 85 84 83 82 81 80 70 60'.split(' ').map(x=>parseInt(x[0],15)*15+parseInt(x[1],15));
 const RETA=[[106,107,108,109,110],[118,117,116,115,114]],BASE=[[32,34,62,64],[160,162,190,192]];
 const grade=(n,w)=>{const d=el('div','','tb');d.style.gridTemplateColumns=`repeat(${w},1fr)`;for(let i=0;i<n;i++)d.append(el('button','','',()=>{}));return d};
-function desenha(){if(!s||!s.g)return;const g=s.g,eu=s.eu,nk=eu==0?[S.p.user,nome(s.par)]:[nome(s.par),S.p.user],curto=q=>nk[q].slice(0,6);
+/* sons feitos na hora, sem arquivo: compara com o que estava na tela para saber o que aconteceu */
+function nota(f,ini=0,dur=.12,tipo='sine',vol=.18){try{if(!AC)return;const t=AC.currentTime+ini,o=AC.createOscillator(),v=AC.createGain();o.type=tipo;o.frequency.value=f;v.gain.setValueAtTime(vol,t);v.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(v);v.connect(AC.destination);o.start(t);o.stop(t+dur)}catch(e){}}
+function sons(){const g=s.g,a=s.antes,cheias=b=>(b||[]).filter(x=>g.t=='dama'?x:x>=0).length;s.antes=JSON.parse(JSON.stringify(g));if(!a)return;
+ if(g.t!=a.t)return g.t!='menu'&&[392,523,659].forEach((f,i)=>nota(f,i*.09));
+ if(g.t=='menu'){if(String(g.votos)!=String(a.votos))nota(700,0,.07);return}
+ if(g.venc!==null&&a.venc===null)return(g.venc==s.eu?[523,659,784,1047]:g.venc<0?[440,440]:[392,330,262]).forEach((f,i)=>nota(f,i*.14,.2,'triangle'));
+ if(g.t=='sint'){if(String(g.e)!=String(a.e))g.e.includes(null)?nota(600):g.e[0]===g.e[1]?[659,988].forEach((f,i)=>nota(f,i*.1)):nota(300,0,.2);return}
+ if(g.t=='ludo'){if(g.ult!=a.ult||(g.d&&!a.d))for(let i=0;i<5;i++)nota(200+Math.random()*500,i*.05,.04,'square',.08)}
+ if(String(g.b||g.p)!=String(a.b||a.p)){if(g.t=='dama'&&cheias(g.b)<cheias(a.b)){nota(180,0,.15,'square');nota(120,.08,.18,'square')}else nota(g.t=='lig4'?260:420,0,.09,'triangle',.25)}
+ else if(String(g.sel)!=String(a.sel))nota(880,0,.05);
+ if(g.vez!=a.vez&&g.vez==s.eu&&g.venc===null)nota(988,.22,.15)}
+function desenha(){if(!s||!s.g)return;sons();const g=s.g,eu=s.eu,nk=eu==0?[S.p.user,nome(s.par)]:[nome(s.par),S.p.user],curto=q=>nk[q].slice(0,6);
  if(g.t=='menu')return tela(el('h2',g.seg?`Começa em ${g.seg}s`:'Escolham o jogo'),botoes(Object.entries(NOMES).map(([k,n])=>{const v=nk.filter((_,q)=>g.votos[q]==k);return[n+(v.length?' · @'+v.join(' @'):''),()=>agir({voto:k}),g.votos[eu]==k]})));
  const outro=botoes([['Trocar de jogo',()=>agir({menu:1})]]);
  if(g.t=='sint'){if(g.r>=PARES.length)return tela(el('h2',`Vocês combinaram ${g.pts} de ${PARES.length} ✨`),outro);
@@ -3995,6 +4006,28 @@ function carrossel(){
 const tut27=tut;tut=(...a)=>{const r=tut27(...a);try{carrossel()}catch(e){console.warn('carrossel',e)}return r};
 })();
 </script>
+<script type="text/plain" class="app">/* @@JS_EXTRAS — me ouvir, borda animada em quem fala, aviso de chamada privada. */
+(()=>{
+const CAD='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+window.CADEADO=CAD;
+document.head.insertAdjacentHTML('beforeend',`<style>@property --giro{syntax:'<angle>';inherits:false;initial-value:0deg}@keyframes falaGira{to{--giro:360deg}}
+#cg .ct.falando::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:4px;pointer-events:none;z-index:5;background:conic-gradient(from var(--giro),#00e58a,#7a4dff,#21c8ff,#00e58a);animation:falaGira 1.2s linear infinite;
+-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.cx-call{position:fixed;left:10px;z-index:64;display:none;gap:6px;align-items:center;border:0;border-radius:20px;padding:9px 13px;font:700 13px inherit;font-family:inherit;color:#fff;background:#000a}
+@media(prefers-reduced-motion:reduce){#cg .ct.falando::after{animation:none}}</style>`);
+const cria=(tag,topo)=>{const e=document.createElement(tag);e.className='cx-call';e.style.top=`calc(${topo}px + env(safe-area-inset-top,0px))`;document.body.append(e);return e};
+const ouvir=cria('button',64),selo=cria('div',108);ouvir.type='button';selo.innerHTML=CAD+'<span>Chamada privada</span>';selo.style.background='#7a4dff';
+let no=null,de=null,ligado=false;const fala={};
+function desliga(){try{no&&no.disconnect()}catch(e){}no=de=null}
+function liga(){if(de===LS&&no)return;desliga();if(!LS||!LS.getAudioTracks().length||!AC)return;try{no=AC.createMediaStreamSource(LS);no.connect(AC.destination);de=LS}catch(e){toast('Não consegui tocar o seu microfone')}}
+const texto=()=>{ouvir.textContent=ligado?'🎧 Me ouvindo · tocar para parar':'🎧 Me ouvir'};
+ouvir.onclick=()=>{ligado=!ligado;if(ligado){toast('Use fone de ouvido para não dar microfonia');liga()}else desliga();texto()};texto();
+setInterval(()=>{try{const c=document.getElementById('call'),na=INCALL&&c&&!c.hidden&&!c.classList.contains('out');
+ ouvir.style.display=na?'flex':'none';selo.style.display=na&&window.PRIV?'flex':'none';
+ if(!INCALL){if(ligado){ligado=false;desliga();texto()}return}if(ligado)liga();
+ document.querySelectorAll('#cg .ct[data-k]').forEach(t=>{const k=t.dataset.k,n=LV[k]?LV[k]():0;if(n>.12)fala[k]=Date.now();t.classList.toggle('falando',Date.now()-(fala[k]||0)<400)})}catch(e){}},120);
+})();
+</script>
 <script type="text/plain" class="app">/* @@JS_PRIVADA — o adm chama uma pessoa para uma call só dos dois. */
 (()=>{
 const ADM='spoofzinho';let ligado=null,tela=null,esperando=null,ativa=0;
@@ -4016,8 +4049,8 @@ function recebe(e){const d=e&&e.data;if(e.isMe||!d||d.para!==myPeer())return;con
   tela.append(img,h,bt('Aceitar',()=>{emit(e.peer,{sim:d.convite});entrar(d.convite,u)}),bt('Recusar',()=>{emit(e.peer,{nao:1});fechar()}));document.body.append(tela)}
  else if(esperando&&e.peer==esperando.par){if(d.sim===esperando.id){entrar(esperando.id,u);esperando=null}else if(d.nao){esperando=null;toast('@'+u+' recusou o convite')}}
  if(d.fim&&u===window.PRIV&&INCALL)hang()}
-const fab=bt('🔒 Sala privada',escolher);fab.style.cssText='position:fixed;right:10px;bottom:150px;z-index:40;display:none';document.body.append(fab);
-setInterval(()=>{try{if(RM&&RM.on&&ligado!==RM){ligado=RM;RM.on('privada',recebe)}fab.style.display=RM&&S.p&&S.p.user==ADM&&!INCALL?'':'none';if(ativa&&!INCALL){ativa=0;if(window.ATUALIZANDO)return;window.avisaPriv(window.PRIV);window.PRIV=null;CM='n'}}catch(e){}},500);
+const fab=bt('',escolher);fab.innerHTML=(window.CADEADO||'')+'<span>Sala privada</span>';fab.style.cssText='gap:6px;align-items:center;position:fixed;right:10px;bottom:150px;z-index:40;display:none';document.body.append(fab);
+setInterval(()=>{try{if(RM&&RM.on&&ligado!==RM){ligado=RM;RM.on('privada',recebe)}fab.style.display=RM&&S.p&&S.p.user==ADM&&!INCALL?'flex':'none';if(ativa&&!INCALL){ativa=0;if(window.ATUALIZANDO)return;window.avisaPriv(window.PRIV);window.PRIV=null;CM='n'}}catch(e){}},500);
 })();
 </script>
 <style id="call-verde">

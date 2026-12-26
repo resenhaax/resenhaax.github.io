@@ -19,6 +19,6 @@ function recebe(e){const d=e&&e.data;if(e.isMe||!d||d.para!==myPeer())return;con
   tela.append(img,h,bt('Aceitar',()=>{emit(e.peer,{sim:d.convite});entrar(d.convite,u)}),bt('Recusar',()=>{emit(e.peer,{nao:1});fechar()}));document.body.append(tela)}
  else if(esperando&&e.peer==esperando.par){if(d.sim===esperando.id){entrar(esperando.id,u);esperando=null}else if(d.nao){esperando=null;toast('@'+u+' recusou o convite')}}
  if(d.fim&&u===window.PRIV&&INCALL)hang()}
-const fab=bt('🔒 Sala privada',escolher);fab.style.cssText='position:fixed;right:10px;bottom:150px;z-index:40;display:none';document.body.append(fab);
-setInterval(()=>{try{if(RM&&RM.on&&ligado!==RM){ligado=RM;RM.on('privada',recebe)}fab.style.display=RM&&S.p&&S.p.user==ADM&&!INCALL?'':'none';if(ativa&&!INCALL){ativa=0;if(window.ATUALIZANDO)return;window.avisaPriv(window.PRIV);window.PRIV=null;CM='n'}}catch(e){}},500);
+const fab=bt('',escolher);fab.innerHTML=(window.CADEADO||'')+'<span>Sala privada</span>';fab.style.cssText='gap:6px;align-items:center;position:fixed;right:10px;bottom:150px;z-index:40;display:none';document.body.append(fab);
+setInterval(()=>{try{if(RM&&RM.on&&ligado!==RM){ligado=RM;RM.on('privada',recebe)}fab.style.display=RM&&S.p&&S.p.user==ADM&&!INCALL?'flex':'none';if(ativa&&!INCALL){ativa=0;if(window.ATUALIZANDO)return;window.avisaPriv(window.PRIV);window.PRIV=null;CM='n'}}catch(e){}},500);
 })();

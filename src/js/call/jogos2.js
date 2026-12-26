@@ -30,7 +30,7 @@ const relogioTxt=()=>`⏱ ${Math.floor(restam()/60)}:${String(restam()%60).padSt
 const envia=()=>{const g=s.g,k=JSON.stringify([g.t,g.vez,g.b,g.p,g.r]);if(k!==s.k){s.k=k;s.ate=Date.now()+60000}g.tempo=restam();manda({g});desenha()};
 /* acabou o minuto: passa a vez (na Sintonia, pula a pergunta) */
 function esgotou(){const g=s.g;if(g.t=='sint'){g.r++;g.e=[null,null]}else{g.vez=1-g.vez;if(g.t=='dama'){g.sel=[];if(!DAMA.jogadas(g.b,g.vez+1).length)g.venc=1-g.vez}if(g.t=='ludo')g.d=0}envia()}
-function cronometro(){const g=s.g;if(!g||g.t=='menu'||g.venc!==null||(g.t=='sint'&&g.r>=PARES.length))return;const e=card?.querySelector('.tmp');if(e)e.textContent=relogioTxt();if(s.eu==0&&!restam())esgotou()}
+function cronometro(){const g=s.g;if(!g||g.t=='menu'||g.venc!==null||(g.t=='sint'&&g.r>=PARES.length))return;const e=card?.querySelector('.tmp');if(e)e.textContent=relogioTxt();const r=restam();if(g.vez==s.eu&&r>0&&r<=5&&r!=s.bip){s.bip=r;nota(1200,0,.08)}if(s.eu==0&&!restam())esgotou()}
 const agir=a=>s.eu==0?acao(0,a):manda({a});
 function votar(q,t){if(!NOMES[t])return;const g=s.g;g.votos[q]=t;
  if(!rel){g.seg=15;rel=setInterval(()=>{const g=s.g;if(--g.seg<=0){clearInterval(rel);rel=null;const v=g.votos.filter(Boolean);s.g=novo(v[Math.random()*v.length|0])}envia()},1000)}envia()}
@@ -62,7 +62,18 @@ function acao(q,a){const g=s.g;if(!g||!a)return;
 const RING='61 62 63 64 65 56 46 36 26 16 06 07 08 18 28 38 48 58 69 6a 6b 6c 6d 6e 7e 8e 8d 8c 8b 8a 89 98 a8 b8 c8 d8 e8 e7 e6 d6 c6 b6 a6 96 85 84 83 82 81 80 70 60'.split(' ').map(x=>parseInt(x[0],15)*15+parseInt(x[1],15));
 const RETA=[[106,107,108,109,110],[118,117,116,115,114]],BASE=[[32,34,62,64],[160,162,190,192]];
 const grade=(n,w)=>{const d=el('div','','tb');d.style.gridTemplateColumns=`repeat(${w},1fr)`;for(let i=0;i<n;i++)d.append(el('button','','',()=>{}));return d};
-function desenha(){if(!s||!s.g)return;const g=s.g,eu=s.eu,nk=eu==0?[S.p.user,nome(s.par)]:[nome(s.par),S.p.user],curto=q=>nk[q].slice(0,6);
+/* sons feitos na hora, sem arquivo: compara com o que estava na tela para saber o que aconteceu */
+function nota(f,ini=0,dur=.12,tipo='sine',vol=.18){try{if(!AC)return;const t=AC.currentTime+ini,o=AC.createOscillator(),v=AC.createGain();o.type=tipo;o.frequency.value=f;v.gain.setValueAtTime(vol,t);v.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(v);v.connect(AC.destination);o.start(t);o.stop(t+dur)}catch(e){}}
+function sons(){const g=s.g,a=s.antes,cheias=b=>(b||[]).filter(x=>g.t=='dama'?x:x>=0).length;s.antes=JSON.parse(JSON.stringify(g));if(!a)return;
+ if(g.t!=a.t)return g.t!='menu'&&[392,523,659].forEach((f,i)=>nota(f,i*.09));
+ if(g.t=='menu'){if(String(g.votos)!=String(a.votos))nota(700,0,.07);return}
+ if(g.venc!==null&&a.venc===null)return(g.venc==s.eu?[523,659,784,1047]:g.venc<0?[440,440]:[392,330,262]).forEach((f,i)=>nota(f,i*.14,.2,'triangle'));
+ if(g.t=='sint'){if(String(g.e)!=String(a.e))g.e.includes(null)?nota(600):g.e[0]===g.e[1]?[659,988].forEach((f,i)=>nota(f,i*.1)):nota(300,0,.2);return}
+ if(g.t=='ludo'){if(g.ult!=a.ult||(g.d&&!a.d))for(let i=0;i<5;i++)nota(200+Math.random()*500,i*.05,.04,'square',.08)}
+ if(String(g.b||g.p)!=String(a.b||a.p)){if(g.t=='dama'&&cheias(g.b)<cheias(a.b)){nota(180,0,.15,'square');nota(120,.08,.18,'square')}else nota(g.t=='lig4'?260:420,0,.09,'triangle',.25)}
+ else if(String(g.sel)!=String(a.sel))nota(880,0,.05);
+ if(g.vez!=a.vez&&g.vez==s.eu&&g.venc===null)nota(988,.22,.15)}
+function desenha(){if(!s||!s.g)return;sons();const g=s.g,eu=s.eu,nk=eu==0?[S.p.user,nome(s.par)]:[nome(s.par),S.p.user],curto=q=>nk[q].slice(0,6);
  if(g.t=='menu')return tela(el('h2',g.seg?`Começa em ${g.seg}s`:'Escolham o jogo'),botoes(Object.entries(NOMES).map(([k,n])=>{const v=nk.filter((_,q)=>g.votos[q]==k);return[n+(v.length?' · @'+v.join(' @'):''),()=>agir({voto:k}),g.votos[eu]==k]})));
  const outro=botoes([['Trocar de jogo',()=>agir({menu:1})]]);
  if(g.t=='sint'){if(g.r>=PARES.length)return tela(el('h2',`Vocês combinaram ${g.pts} de ${PARES.length} ✨`),outro);

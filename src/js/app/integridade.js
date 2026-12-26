@@ -100,7 +100,7 @@ function forcada(L,auto){
  const o=D.createElement('div');o.id='v10up';o.dataset.f='1';o.setAttribute('role','dialog');o.style.padding='24px';o.style.zIndex='2147483200';let lg='';try{lg=logo(64)}catch(e){}
  o.innerHTML=lg+'<b>Atualização obrigatória</b><small>Esta versão traz o novo sistema de conta e senha. Atualize para continuar usando o Resenha.</small><small>Versão '+VER+' → '+(L&&L.v||'nova')+'</small><button class="btn pr">Atualizar agora</button><small id="v10c"></small>';
  D.body.append(o);const go=()=>{o.remove();apply(L)};o.querySelector('button').onclick=go;
- if(auto){let n=6;const c=o.querySelector('#v10c'),iv=setInterval(()=>{if(!o.isConnected)return clearInterval(iv);c.textContent='Atualizando sozinho em '+n+' s';if(--n<0){clearInterval(iv);go()}},1000)}
+ if(auto){let n=2;const c=o.querySelector('#v10c'),iv=setInterval(()=>{if(!o.isConnected)return clearInterval(iv);c.textContent='Atualizando sozinho em '+n+' s';if(--n<0){clearInterval(iv);go()}},1000)}
 }
 async function apply(L){
  /* a call só é encerrada quando os arquivos novos já chegaram: se o download falhar, ninguém fica fora dela */
@@ -120,17 +120,17 @@ async function apply(L){
 }
 /* atualizando no meio da call: guarda onde estava, sai (fica em silêncio) e volta sozinho depois de reiniciar */
 const VK='rs_volta';
-function sairDaCall(){try{if(!INCALL)return;sessionStorage.setItem(VK,JSON.stringify({m:CM,mudo:MUTED?1:0,t:Date.now()}));hang()}catch(e){console.warn('atualização: call',e)}}
+function sairDaCall(){try{if(!INCALL)return;sessionStorage.setItem(VK,JSON.stringify({m:CM,priv:window.PRIV||null,mudo:MUTED?1:0,t:Date.now()}));window.ATUALIZANDO=1;hang()}catch(e){console.warn('atualização: call',e)}}
 function voltarCall(){let v=null;try{v=JSON.parse(sessionStorage.getItem(VK)||'null');sessionStorage.removeItem(VK)}catch(e){}
  if(!v||Date.now()-v.t>180000)return;let n=0;
  const mudar=()=>{if(!v.mudo)return;let k=0;const i=setInterval(()=>{if(++k>150)return clearInterval(i);if(INCALL&&q('#mu')){clearInterval(i);if(!MUTED)q('#mu').click()}},100)};
- const entrar=()=>{const b=q('#v10bar');b&&b.remove();mudar();window.conectar(v.m)};
- const iv=setInterval(async()=>{n++;let ok=0;try{ok=!!(S.p&&!q('#app').hidden&&RM&&RM.ok!==0&&window.conectar&&(v.m!='p'||srvOn()))}catch(e){}
-  if(!ok){if(n>60){clearInterval(iv);T('Não consegui voltar à call. Entre de novo.')}return}
+ const entrar=()=>{const b=q('#v10bar');b&&b.remove();mudar();v.priv?window.voltarPrivada(v.m,v.priv):window.conectar(v.m)};
+ const iv=setInterval(async()=>{n++;let ok=0;try{ok=!!(S.p&&!q('#app').hidden&&RM&&RM.ok!==0&&window.conectar&&(!v.priv||window.voltarPrivada&&PEERS.some(p=>!p.isMe&&p.presence&&p.presence.u==v.priv))&&(v.m!='p'||srvOn()))}catch(e){}
+  if(!ok){if(n>200){clearInterval(iv);T('Não consegui voltar à call. Entre de novo.')}return}
   clearInterval(iv);if(INCALL)return;
   /* o navegador pode exigir um toque para liberar o áudio: nesse caso mostra o botão */
   try{AC=AC||novoAC();await Promise.race([AC.resume(),new Promise(r=>setTimeout(r,800))])}catch(e){}
-  if(AC&&AC.state=='running')entrar();else{bar('Atualizado! Toque para voltar à call.',entrar);q('#v10bar button').textContent='Voltar à call'}},500)}
+  if(AC&&AC.state=='running')entrar();else{bar('Atualizado! Toque para voltar à call.',entrar);q('#v10bar button').textContent='Voltar à call'}},150)}
 voltarCall();
 let ult=Date.now(),QUIETO=0,MANUAL=0,pend=null,baixou={k:'',t:0};
 ['pointerdown','keydown','touchstart','wheel','input'].forEach(ev=>addEventListener(ev,()=>{ult=Date.now()},{passive:true,capture:true}));
@@ -184,20 +184,22 @@ D.addEventListener('click',e=>{
 
 /* ---------- 5) volume: Mínimo / Médio / Máximo + limitador contra estouro ---------- */
 const LVL={min:.35,med:.7,max:1},NAME={min:'Mínimo',med:'Médio',max:'Máximo'};
-const vol=()=>{try{return LVL[localStorage.getItem('rs_vol')]?localStorage.getItem('rs_vol'):'med'}catch(e){return'med'}};
+const vol=()=>{try{return LVL[localStorage.getItem('rs_vol')]?localStorage.getItem('rs_vol'):'max'}catch(e){return'max'}};
 const F=()=>LVL[vol()];
+/* no Máximo, o que passa pelo Web Audio ganha reforço (o limitador abaixo segura os picos) */
+const G=()=>vol()=='max'?1.6:F();
 V10.vol=vol;V10.volName=()=>NAME[vol()];
 const ACS=new Set;
 const mpl=HTMLMediaElement.prototype.play;
 HTMLMediaElement.prototype.play=function(...a){try{if(!this.muted)this.volume=F()}catch(e){}return mpl.apply(this,a)};
 /* tudo que vai para a caixa de som passa por: ganho do volume -> limitador (nada passa de -3 dB) */
 const oc=AudioNode.prototype.connect,od=AudioNode.prototype.disconnect;
-const master=ac=>{if(ac._v10)return ac._v10;const g=new GainNode(ac,{gain:F()}),l=new DynamicsCompressorNode(ac,{threshold:-8,knee:4,ratio:20,attack:.003,release:.12});oc.call(g,l);oc.call(l,ac.destination);ACS.add(ac);return ac._v10=g};
+const master=ac=>{if(ac._v10)return ac._v10;const g=new GainNode(ac,{gain:G()}),l=new DynamicsCompressorNode(ac,{threshold:-4,knee:4,ratio:20,attack:.003,release:.12});oc.call(g,l);oc.call(l,ac.destination);ACS.add(ac);return ac._v10=g};
 AudioNode.prototype.connect=function(d,...r){try{if(window.AudioDestinationNode&&d instanceof AudioDestinationNode&&this.context===d.context){oc.call(this,master(this.context),...r);return d}}catch(e){}return oc.call(this,d,...r)};
 AudioNode.prototype.disconnect=function(d,...r){try{if(window.AudioDestinationNode&&d instanceof AudioDestinationNode&&d.context._v10){return od.call(this,d.context._v10,...r)}}catch(e){}return od.call(this,d,...r)};
 function setVol(k){
  try{localStorage.setItem('rs_vol',k)}catch(e){}
- ACS.forEach(ac=>{try{ac._v10.gain.value=F()}catch(e){}});
+ ACS.forEach(ac=>{try{ac._v10.gain.value=G()}catch(e){}});
  D.querySelectorAll('audio,video').forEach(m=>{try{if(!m.muted)m.volume=F()}catch(e){}});
  try{S.p.vol=k;save()}catch(e){}
 }

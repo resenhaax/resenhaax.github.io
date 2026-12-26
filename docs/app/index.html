@@ -7,8 +7,8 @@
 <meta name="claude:search" content="Resenha: chat em tempo real no estilo Discord para jogadores de Minecraft: canal Geral, presença online, calls de voz normal e por proximidade (MineHost), áudio, imagens e arquivos. Uma tag pixelada por usuário feita a partir dos emojis do aparelho e seletor com todos os emojis. Login opcional com usuário e senha para sincronizar entre aparelhos.">
 <meta name="app-version" content="28">
 <meta name="app-min" content="26">
-<meta name="app-key" content="92946035">
-<meta name="app-hash" content="5d25e7b2205b7d153493c11e9efffb1458e214ab016dbe2d8347cd8d616275a0">
+<meta name="app-key" content="23118510">
+<meta name="app-hash" content="e7e60da23af5e8b91138a27028e39f2ef3b898455836f0e5b3bd5262f88870a0">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <script>
 /* @@VIGIA — se o app não abrir 3 vezes seguidas, limpa só o CACHE do navegador (nunca os dados da conta) e recarrega uma vez */
@@ -832,7 +832,7 @@ const end=e=>{clearTimeout(lp);bub.style.transform='';if(pt=='mouse'){const t=e&
 function setReply(m){replyTo=m;$('#rep').hidden=false;$('#repx').textContent='@'+m.u+': '+prev_(m);$('#inp').focus()}
 function clearReply(){replyTo=null;$('#rep').hidden=true;if(window.CHN=='mc'&&window.mcPriv)window.mcPriv('')}
 function send(o){if(BLK||!allow())return;if(o.src&&o.src.length>LM.mb)return toast('Mídia acima de '+LM.mb/1e3+' KB');const p=S.p,m={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),u:p.user,tags:p.tags,t:horaMsg(),rx:{},...o};if(replyTo)m.re=replyTo.id;add(m);
-RM?RM.emit('m',m):ch.postMessage({k:'m',m});DB&&DB.collection('chat').doc(m.id).set({...m,v:(window.V10&&V10.ver)||0}).catch(()=>{});clearReply();if(S.p.teste=='1')setTimeout(()=>{botSay();react(m,['👍','🔥','😂'][Math.random()*3|0],BOTS[0].u)},1300);return m}
+RM?RM.emit('m',m):ch.postMessage({k:'m',m});window.entrega&&entrega(m);clearReply();if(S.p.teste=='1')setTimeout(()=>{botSay();react(m,['👍','🔥','😂'][Math.random()*3|0],BOTS[0].u)},1300);return m}
 function sendText(){if(window.CHN=='mc')return window.mcSend&&window.mcSend();const i=$('#inp'),t=clean(i.value.trim());if(!t)return;if(t.length>LM.txt)return toast('Máximo '+LM.txt+' letras');const m=send({type:'text',x:t});i.value='';ui();if(m){const u=(t.match(/https?:\/\/[^\s<]+/)||[])[0];u&&preview(m,u)}}
 function ui(){ipv();const i=$('#inp'),has=!!i.value.trim(),top=S.p.btn=='acima';i.style.height='auto';i.style.height=Math.min(110,i.scrollHeight)+'px';$('#sendtop').hidden=!(top&&has);if(!R){const snd=has&&!top,sd=$('#side');if(sd.dataset.k!=(snd?'s':'m')){sd.dataset.k=snd?'s':'m';sd.innerHTML=ic(snd?'send':'mic',22);sd.classList.toggle('snd',snd);sd.title=snd?'Enviar':'Gravar áudio';sd.setAttribute('aria-label',sd.title)}}$('#side').hidden=window.CHN=='mc'&&!(has&&!top);typSend(has&&window.CHN!='mc')}
 function incoming(m){if(valid(m)){if(m.lp)m.lp=cleanLp(m.lp)||undefined;if(!m.rx||typeof m.rx!='object')m.rx={};for(const k in m.rx)if(!Array.isArray(m.rx[k]))delete m.rx[k];if(m.t>agora()+12e4)m.t=agora();m.tags=(Array.isArray(m.tags)?m.tags:[]).filter(t=>CFG.tags.some(x=>x.id==t)).slice(0,1);if(m.x&&!String(m.x).startsWith('\u2063'))m.x=clean(String(m.x));add(m)}}
@@ -1122,7 +1122,7 @@ lock();if(BLK)return;if(!S.p&&window.TESTE){S.p={user:'testador',avatar:defAv('t
 
 /* @@JS_CALLS — call normal e por proximidade */
 const pres=pid=>{const p=PEERS.find(x=>x.peer==pid);return p&&p.presence||{}};
-const sameCall=pid=>pres(pid).call==CM&&(!window.PRIV||pid==window.PRIV);
+const sameCall=pid=>pres(pid).call==CM&&(!window.PRIV||pres(pid).u==window.PRIV);
 // cartão aparece enquanto o MineHost manda o par (alcance + 3 blocos de folga); sem dados ou eu fora do jogo: ninguém some
 function near(nick){if(CM!='p'||!PX)return true;return pxPar(PX,PN,nick)!==null}
 function pxInfo(nick){const m=PX&&pxPar(PX,PN,nick);return m?{d:m.d,v:m.v}:null}
@@ -1939,10 +1939,12 @@ document.head.insertAdjacentHTML('beforeend','<style>body.cam-mir #cg .ct[data-k
 const mirror=()=>{const on=!!(VID.cam&&C.mir&&!C.id&&C.facing=='user'||VID.cam&&C.mir&&C.id&&!/back|rear|traseira|environment/i.test(label()));document.body.classList.toggle('cam-mir',on)};
 let H=null;const track=()=>H?H.raw:VID.cam&&VID.cam.getVideoTracks()[0],label=()=>{const t=track();return t?t.label||'':''};
 const refresh=s=>document.querySelectorAll('video').forEach(v=>{if(v.srcObject===s){v.srcObject=null;v.srcObject=s;try{v.play().catch(()=>{})}catch(e){}}});
-async function trocar(extra){
+let trocando=0;
+async function trocar(extra){if(trocando)return 0;trocando=1;try{return await trocar0(extra)}finally{trocando=0}}
+async function trocar0(extra){
  const s=VID.cam;if(!s)return;
  if(Object.keys(extra).join()=='h'){const[W,Y]=DIM[extra.h];hdOff();try{await track().applyConstraints({width:{ideal:W},height:{ideal:Y}});C.h=extra.h;C.set=true;save()}catch(e){toast('Qualidade indisponível nesta câmera')}if(C.hd)hdOn();return 1}hdOff();const old=track(),prev={...C};Object.assign(C,extra);
- const por=async()=>{const ns=await g0({video:vc()}),nt=ns.getVideoTracks()[0];
+ const por=async()=>{const v=vc(),ns=await(v.facingMode?g0({video:{...v,facingMode:{exact:C.facing}}}).catch(()=>g0({video:v})):g0({video:v})),nt=ns.getVideoTracks()[0];
   Object.values(PC).forEach(pc=>pc.getSenders().forEach(se=>{if(se.track===old)se.replaceTrack(nt).catch(()=>{})}));
   if(old)s.removeTrack(old);s.addTrack(nt);try{nt.contentHint='motion'}catch(e){}nt.onended=()=>stopVid('cam');return nt};
  try{if(old)old.stop();await por();C.set=true;save();mirror();refresh(s);try{callUi()}catch(e){}if(C.hd)hdOn();return 1}
@@ -1990,6 +1992,7 @@ async function hdOn(){const s=VID.cam;if(!s||H)return;const raw=s.getVideoTracks
   const medir=src=>{alvo=RUIDO(x,src,W,Y);if(!n)nr=alvo};
   const leve=()=>{if(document.body.classList.contains('q-leve')){if(h.out&&s.getTracks().includes(h.out)){h.pausa=1;usar(s,h.out,raw)}return true}if(h.pausa){h.pausa=0;usar(s,raw,h.out)}return false};
   const pintar=src=>{const t0=performance.now();if(q++%30==0)medir(src);nr+=(alvo-nr)*.05;
+   const lw=src.videoWidth||src.displayWidth,al=src.videoHeight||src.displayHeight;if(lw&&al&&(lw!=W||al!=Y)){tamanho(lw,al);n=0}
    gl.viewport(0,0,W,Y);gl.activeTexture(gl.TEXTURE0);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,src);
    const F=C.forca,ruim=Math.min(1,Math.max(0,(nr-.025)/.035));
    gl.uniform1f(U_('nr'),nr);gl.uniform1f(U_('f'),Math.min(1,.35+F*.8));gl.uniform1f(U_('sh'),(.5+F*1.3)*(1-.4*ruim));gl.uniform1f(U_('fino'),fino);gl.uniform1f(U_('k'),n?1:0);
@@ -2154,6 +2157,25 @@ document.head.insertAdjacentHTML('beforeend','<style>'+`
 .scr::-webkit-scrollbar-thumb,*:hover::-webkit-scrollbar-thumb{background:var(--sbt)}}
 `+'</style>');
 const T=new WeakMap();document.addEventListener('scroll',e=>{const t=e.target;if(!t||t.nodeType!=1)return;t.classList.add('scr');clearTimeout(T.get(t));T.set(t,setTimeout(()=>t.classList.remove('scr'),900))},{capture:true,passive:true});
+})();
+</script>
+<script type="text/plain" class="app">/* @@JS_STATUS — mostra se a minha mensagem saiu: enviando, enviada ou falhou (toque para reenviar). */
+(()=>{
+const K='mc_env',ST=new Map(Object.entries(Guarda.ler(K,{})));
+/* ficou "enviando" quando o app fechou: não há confirmação, então aparece como falhou */
+ST.forEach((v,id)=>{if(v=='indo')ST.set(id,'erro')});
+const gravar=()=>Guarda.gravar(K,JSON.stringify(Object.fromEntries([...ST].slice(-100))));
+function pinta(d,id){const v=ST.get(id),ft=d&&d.querySelector('.ft');if(!ft||!v)return;let b=ft.querySelector('.st');
+ if(!b){b=document.createElement('button');b.type='button';b.className='st';b.style.cssText='border:0;background:none;padding:0;font:inherit;font-size:11px;margin-left:6px';ft.append(b)}
+ b.textContent=v=='ok'?'✓ enviada':v=='indo'?'🕓 enviando':'⚠ não enviada · tocar para reenviar';b.style.color=v=='erro'?'#ff6b6b':'inherit';b.style.opacity=v=='erro'?1:.6;
+ b.onclick=e=>{e.stopPropagation();const m=S.m.find(x=>x.id==id);if(v=='erro'&&m){RM&&RM.emit('m',m);entrega(m)}}}
+function marca(id,v){if(ST.get(id)=='ok')return;ST.set(id,v);gravar();const d=document.querySelector(`#list .row[data-id="${id}"]`);d&&pinta(d,id)}
+window.entrega=m=>{if(!DB)return;const dado={...m,v:(window.V10&&V10.ver)||0};marca(m.id,'indo');
+ /* sem internet o banco não responde nem recusa: depois de 12 s avisa; se confirmar mais tarde, vira "enviada" */
+ const t=setTimeout(()=>marca(m.id,'erro'),12000);
+ DB.collection('chat').doc(m.id).set(dado).then(()=>{clearTimeout(t);marca(m.id,'ok')},()=>{clearTimeout(t);marca(m.id,'erro')})};
+const antes=el;el=(m,p)=>{const d=antes(m,p);pinta(d,m.id);return d};
+try{S.p&&draw()}catch(e){}
 })();
 </script>
 <script type="text/plain" class="app">
@@ -2685,7 +2707,7 @@ function forcada(L,auto){
  const o=D.createElement('div');o.id='v10up';o.dataset.f='1';o.setAttribute('role','dialog');o.style.padding='24px';o.style.zIndex='2147483200';let lg='';try{lg=logo(64)}catch(e){}
  o.innerHTML=lg+'<b>Atualização obrigatória</b><small>Esta versão traz o novo sistema de conta e senha. Atualize para continuar usando o Resenha.</small><small>Versão '+VER+' → '+(L&&L.v||'nova')+'</small><button class="btn pr">Atualizar agora</button><small id="v10c"></small>';
  D.body.append(o);const go=()=>{o.remove();apply(L)};o.querySelector('button').onclick=go;
- if(auto){let n=6;const c=o.querySelector('#v10c'),iv=setInterval(()=>{if(!o.isConnected)return clearInterval(iv);c.textContent='Atualizando sozinho em '+n+' s';if(--n<0){clearInterval(iv);go()}},1000)}
+ if(auto){let n=2;const c=o.querySelector('#v10c'),iv=setInterval(()=>{if(!o.isConnected)return clearInterval(iv);c.textContent='Atualizando sozinho em '+n+' s';if(--n<0){clearInterval(iv);go()}},1000)}
 }
 async function apply(L){
  /* a call só é encerrada quando os arquivos novos já chegaram: se o download falhar, ninguém fica fora dela */
@@ -2705,17 +2727,17 @@ async function apply(L){
 }
 /* atualizando no meio da call: guarda onde estava, sai (fica em silêncio) e volta sozinho depois de reiniciar */
 const VK='rs_volta';
-function sairDaCall(){try{if(!INCALL)return;sessionStorage.setItem(VK,JSON.stringify({m:CM,mudo:MUTED?1:0,t:Date.now()}));hang()}catch(e){console.warn('atualização: call',e)}}
+function sairDaCall(){try{if(!INCALL)return;sessionStorage.setItem(VK,JSON.stringify({m:CM,priv:window.PRIV||null,mudo:MUTED?1:0,t:Date.now()}));window.ATUALIZANDO=1;hang()}catch(e){console.warn('atualização: call',e)}}
 function voltarCall(){let v=null;try{v=JSON.parse(sessionStorage.getItem(VK)||'null');sessionStorage.removeItem(VK)}catch(e){}
  if(!v||Date.now()-v.t>180000)return;let n=0;
  const mudar=()=>{if(!v.mudo)return;let k=0;const i=setInterval(()=>{if(++k>150)return clearInterval(i);if(INCALL&&q('#mu')){clearInterval(i);if(!MUTED)q('#mu').click()}},100)};
- const entrar=()=>{const b=q('#v10bar');b&&b.remove();mudar();window.conectar(v.m)};
- const iv=setInterval(async()=>{n++;let ok=0;try{ok=!!(S.p&&!q('#app').hidden&&RM&&RM.ok!==0&&window.conectar&&(v.m!='p'||srvOn()))}catch(e){}
-  if(!ok){if(n>60){clearInterval(iv);T('Não consegui voltar à call. Entre de novo.')}return}
+ const entrar=()=>{const b=q('#v10bar');b&&b.remove();mudar();v.priv?window.voltarPrivada(v.m,v.priv):window.conectar(v.m)};
+ const iv=setInterval(async()=>{n++;let ok=0;try{ok=!!(S.p&&!q('#app').hidden&&RM&&RM.ok!==0&&window.conectar&&(!v.priv||window.voltarPrivada&&PEERS.some(p=>!p.isMe&&p.presence&&p.presence.u==v.priv))&&(v.m!='p'||srvOn()))}catch(e){}
+  if(!ok){if(n>200){clearInterval(iv);T('Não consegui voltar à call. Entre de novo.')}return}
   clearInterval(iv);if(INCALL)return;
   /* o navegador pode exigir um toque para liberar o áudio: nesse caso mostra o botão */
   try{AC=AC||novoAC();await Promise.race([AC.resume(),new Promise(r=>setTimeout(r,800))])}catch(e){}
-  if(AC&&AC.state=='running')entrar();else{bar('Atualizado! Toque para voltar à call.',entrar);q('#v10bar button').textContent='Voltar à call'}},500)}
+  if(AC&&AC.state=='running')entrar();else{bar('Atualizado! Toque para voltar à call.',entrar);q('#v10bar button').textContent='Voltar à call'}},150)}
 voltarCall();
 let ult=Date.now(),QUIETO=0,MANUAL=0,pend=null,baixou={k:'',t:0};
 ['pointerdown','keydown','touchstart','wheel','input'].forEach(ev=>addEventListener(ev,()=>{ult=Date.now()},{passive:true,capture:true}));
@@ -2769,20 +2791,22 @@ D.addEventListener('click',e=>{
 
 /* ---------- 5) volume: Mínimo / Médio / Máximo + limitador contra estouro ---------- */
 const LVL={min:.35,med:.7,max:1},NAME={min:'Mínimo',med:'Médio',max:'Máximo'};
-const vol=()=>{try{return LVL[localStorage.getItem('rs_vol')]?localStorage.getItem('rs_vol'):'med'}catch(e){return'med'}};
+const vol=()=>{try{return LVL[localStorage.getItem('rs_vol')]?localStorage.getItem('rs_vol'):'max'}catch(e){return'max'}};
 const F=()=>LVL[vol()];
+/* no Máximo, o que passa pelo Web Audio ganha reforço (o limitador abaixo segura os picos) */
+const G=()=>vol()=='max'?1.6:F();
 V10.vol=vol;V10.volName=()=>NAME[vol()];
 const ACS=new Set;
 const mpl=HTMLMediaElement.prototype.play;
 HTMLMediaElement.prototype.play=function(...a){try{if(!this.muted)this.volume=F()}catch(e){}return mpl.apply(this,a)};
 /* tudo que vai para a caixa de som passa por: ganho do volume -> limitador (nada passa de -3 dB) */
 const oc=AudioNode.prototype.connect,od=AudioNode.prototype.disconnect;
-const master=ac=>{if(ac._v10)return ac._v10;const g=new GainNode(ac,{gain:F()}),l=new DynamicsCompressorNode(ac,{threshold:-8,knee:4,ratio:20,attack:.003,release:.12});oc.call(g,l);oc.call(l,ac.destination);ACS.add(ac);return ac._v10=g};
+const master=ac=>{if(ac._v10)return ac._v10;const g=new GainNode(ac,{gain:G()}),l=new DynamicsCompressorNode(ac,{threshold:-4,knee:4,ratio:20,attack:.003,release:.12});oc.call(g,l);oc.call(l,ac.destination);ACS.add(ac);return ac._v10=g};
 AudioNode.prototype.connect=function(d,...r){try{if(window.AudioDestinationNode&&d instanceof AudioDestinationNode&&this.context===d.context){oc.call(this,master(this.context),...r);return d}}catch(e){}return oc.call(this,d,...r)};
 AudioNode.prototype.disconnect=function(d,...r){try{if(window.AudioDestinationNode&&d instanceof AudioDestinationNode&&d.context._v10){return od.call(this,d.context._v10,...r)}}catch(e){}return od.call(this,d,...r)};
 function setVol(k){
  try{localStorage.setItem('rs_vol',k)}catch(e){}
- ACS.forEach(ac=>{try{ac._v10.gain.value=F()}catch(e){}});
+ ACS.forEach(ac=>{try{ac._v10.gain.value=G()}catch(e){}});
  D.querySelectorAll('audio,video').forEach(m=>{try{if(!m.muted)m.volume=F()}catch(e){}});
  try{S.p.vol=k;save()}catch(e){}
 }
@@ -3977,7 +4001,10 @@ const ADM='spoofzinho';let ligado=null,tela=null,esperando=null,ativa=0;
 const fechar=()=>{tela?.remove();tela=null};
 const emit=(para,d)=>RM&&RM.emit('privada',{para,...d});
 const bt=(t,fn)=>{const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=t;b.onclick=fn;return b};
-async function entrar(id,par){fechar();if(INCALL)hang();window.PRIV=par;CM=id;await startCall();if(!INCALL){window.PRIV=null;CM='n';emit(par,{fim:1})}else ativa=1}
+async function entrar(id,par){fechar();if(INCALL)hang();window.PRIV=par;window.ATUALIZANDO=0;CM=id;await startCall();if(!INCALL){window.PRIV=null;CM='n';window.avisaPriv(par)}else ativa=1}
+const peerDe=u=>(PEERS.find(p=>!p.isMe&&p.presence&&p.presence.u==u)||{}).peer;
+window.avisaPriv=u=>emit(peerDe(u),{fim:1});
+window.voltarPrivada=(id,u)=>entrar(id,u);
 function escolher(){const w=document.createElement('div');w.className='cpk';
  PEERS.filter(p=>!p.isMe&&p.presence&&p.presence.u).forEach(p=>w.append(bt('@'+p.presence.u,()=>{document.querySelector('#sheet').hidden=true;esperando={par:p.peer,id:'x'+crypto.randomUUID()};emit(p.peer,{convite:esperando.id});toast('Convite enviado para @'+p.presence.u)})));
  if(!w.children.length)return toast('Ninguém online agora');sheet('Sala privada com quem?',w)}
@@ -3986,11 +4013,11 @@ function recebe(e){const d=e&&e.data;if(e.isMe||!d||d.para!==myPeer())return;con
   tela=document.createElement('div');tela.style.cssText='position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;background:#17131ff5;color:#fff;font-family:inherit';
   const img=document.createElement('img');img.src=av(u);img.alt='';img.style.cssText='width:120px;height:120px;border-radius:50%;object-fit:cover';
   const h=document.createElement('h2');h.textContent='@'+u+' quer conversar com você numa sala privada. Aceita?';
-  tela.append(img,h,bt('Aceitar',()=>{emit(e.peer,{sim:d.convite});entrar(d.convite,e.peer)}),bt('Recusar',()=>{emit(e.peer,{nao:1});fechar()}));document.body.append(tela)}
- else if(esperando&&e.peer==esperando.par){if(d.sim===esperando.id){entrar(esperando.id,e.peer);esperando=null}else if(d.nao){esperando=null;toast('@'+u+' recusou o convite')}}
- if(d.fim&&e.peer===window.PRIV&&INCALL)hang()}
+  tela.append(img,h,bt('Aceitar',()=>{emit(e.peer,{sim:d.convite});entrar(d.convite,u)}),bt('Recusar',()=>{emit(e.peer,{nao:1});fechar()}));document.body.append(tela)}
+ else if(esperando&&e.peer==esperando.par){if(d.sim===esperando.id){entrar(esperando.id,u);esperando=null}else if(d.nao){esperando=null;toast('@'+u+' recusou o convite')}}
+ if(d.fim&&u===window.PRIV&&INCALL)hang()}
 const fab=bt('🔒 Sala privada',escolher);fab.style.cssText='position:fixed;right:10px;bottom:150px;z-index:40;display:none';document.body.append(fab);
-setInterval(()=>{try{if(RM&&RM.on&&ligado!==RM){ligado=RM;RM.on('privada',recebe)}fab.style.display=RM&&S.p&&S.p.user==ADM&&!INCALL?'':'none';if(ativa&&!INCALL){ativa=0;emit(window.PRIV,{fim:1});window.PRIV=null;CM='n'}}catch(e){}},500);
+setInterval(()=>{try{if(RM&&RM.on&&ligado!==RM){ligado=RM;RM.on('privada',recebe)}fab.style.display=RM&&S.p&&S.p.user==ADM&&!INCALL?'':'none';if(ativa&&!INCALL){ativa=0;if(window.ATUALIZANDO)return;window.avisaPriv(window.PRIV);window.PRIV=null;CM='n'}}catch(e){}},500);
 })();
 </script>
 <style id="call-verde">

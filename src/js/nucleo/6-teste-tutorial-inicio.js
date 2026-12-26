@@ -30,7 +30,7 @@ lock();if(BLK)return;if(!S.p&&window.TESTE){S.p={user:'testador',avatar:defAv('t
 
 /* @@JS_CALLS — call normal e por proximidade */
 const pres=pid=>{const p=PEERS.find(x=>x.peer==pid);return p&&p.presence||{}};
-const sameCall=pid=>pres(pid).call==CM&&(!window.PRIV||pid==window.PRIV);
+const sameCall=pid=>pres(pid).call==CM&&(!window.PRIV||pres(pid).u==window.PRIV);
 // cartão aparece enquanto o MineHost manda o par (alcance + 3 blocos de folga); sem dados ou eu fora do jogo: ninguém some
 function near(nick){if(CM!='p'||!PX)return true;return pxPar(PX,PN,nick)!==null}
 function pxInfo(nick){const m=PX&&pxPar(PX,PN,nick);return m?{d:m.d,v:m.v}:null}

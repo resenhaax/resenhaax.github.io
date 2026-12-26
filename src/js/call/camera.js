@@ -13,10 +13,12 @@ document.head.insertAdjacentHTML('beforeend','<style>body.cam-mir #cg .ct[data-k
 const mirror=()=>{const on=!!(VID.cam&&C.mir&&!C.id&&C.facing=='user'||VID.cam&&C.mir&&C.id&&!/back|rear|traseira|environment/i.test(label()));document.body.classList.toggle('cam-mir',on)};
 let H=null;const track=()=>H?H.raw:VID.cam&&VID.cam.getVideoTracks()[0],label=()=>{const t=track();return t?t.label||'':''};
 const refresh=s=>document.querySelectorAll('video').forEach(v=>{if(v.srcObject===s){v.srcObject=null;v.srcObject=s;try{v.play().catch(()=>{})}catch(e){}}});
-async function trocar(extra){
+let trocando=0;
+async function trocar(extra){if(trocando)return 0;trocando=1;try{return await trocar0(extra)}finally{trocando=0}}
+async function trocar0(extra){
  const s=VID.cam;if(!s)return;
  if(Object.keys(extra).join()=='h'){const[W,Y]=DIM[extra.h];hdOff();try{await track().applyConstraints({width:{ideal:W},height:{ideal:Y}});C.h=extra.h;C.set=true;save()}catch(e){toast('Qualidade indisponível nesta câmera')}if(C.hd)hdOn();return 1}hdOff();const old=track(),prev={...C};Object.assign(C,extra);
- const por=async()=>{const ns=await g0({video:vc()}),nt=ns.getVideoTracks()[0];
+ const por=async()=>{const v=vc(),ns=await(v.facingMode?g0({video:{...v,facingMode:{exact:C.facing}}}).catch(()=>g0({video:v})):g0({video:v})),nt=ns.getVideoTracks()[0];
   Object.values(PC).forEach(pc=>pc.getSenders().forEach(se=>{if(se.track===old)se.replaceTrack(nt).catch(()=>{})}));
   if(old)s.removeTrack(old);s.addTrack(nt);try{nt.contentHint='motion'}catch(e){}nt.onended=()=>stopVid('cam');return nt};
  try{if(old)old.stop();await por();C.set=true;save();mirror();refresh(s);try{callUi()}catch(e){}if(C.hd)hdOn();return 1}
@@ -64,6 +66,7 @@ async function hdOn(){const s=VID.cam;if(!s||H)return;const raw=s.getVideoTracks
   const medir=src=>{alvo=RUIDO(x,src,W,Y);if(!n)nr=alvo};
   const leve=()=>{if(document.body.classList.contains('q-leve')){if(h.out&&s.getTracks().includes(h.out)){h.pausa=1;usar(s,h.out,raw)}return true}if(h.pausa){h.pausa=0;usar(s,raw,h.out)}return false};
   const pintar=src=>{const t0=performance.now();if(q++%30==0)medir(src);nr+=(alvo-nr)*.05;
+   const lw=src.videoWidth||src.displayWidth,al=src.videoHeight||src.displayHeight;if(lw&&al&&(lw!=W||al!=Y)){tamanho(lw,al);n=0}
    gl.viewport(0,0,W,Y);gl.activeTexture(gl.TEXTURE0);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,src);
    const F=C.forca,ruim=Math.min(1,Math.max(0,(nr-.025)/.035));
    gl.uniform1f(U_('nr'),nr);gl.uniform1f(U_('f'),Math.min(1,.35+F*.8));gl.uniform1f(U_('sh'),(.5+F*1.3)*(1-.4*ruim));gl.uniform1f(U_('fino'),fino);gl.uniform1f(U_('k'),n?1:0);

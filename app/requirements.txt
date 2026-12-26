@@ -1,0 +1,10 @@
+aiohttp
+qrcode[pil]
+mss
+opencv-python
+numpy
+dxcam
+
+PyAudioWPatch
+aiortc
+imageio-ffmpeg

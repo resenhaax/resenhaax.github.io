@@ -1,0 +1,16 @@
+NEXO PAD
+1. PC e celular no mesmo Wi-Fi.
+2. Dê dois cliques em iniciar.bat (1ª vez precisa de internet). No aviso do Firewall, permita em "Redes privadas".
+3. Aponte a câmera do celular para o QR code. Use o celular deitado.
+- Jogo rodando como administrador exige abrir o iniciar.bat como administrador.
+- Minecraft: se o olhar ficar estranho, desligue "Entrada bruta" (Opções > Controles > Mouse).
+- Use só no Wi-Fi de casa. O PC pede aprovação antes de criar cada conta nova.
+
+v14: para testar o vídeo, aperte T quando o iniciar.bat perguntar (gera diagnostico.txt).
+O envio de video usa nexo-video.exe (codigo em app\nativo\). No aviso do Firewall, permita em "Redes privadas".
+
+Pastas: app = programa; dados = contas e configurações (faça backup dela).
+Imagem proporcional é o padrão; o botão Esticar fica no topo da tela do jogo (menu ☰).
+Menus dos jogos: toque em Menu / Rolar; arraste para rolar, toque para clicar.
+Painel do Windows: Iniciar, janelas, abas, edicao, midia, Lupa e modo Toque/Mouse.
+No Windows: dois dedos rolam a página; toque com dois dedos = clique direito.

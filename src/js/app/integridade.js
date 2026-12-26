@@ -166,7 +166,7 @@ window.__otaPronta=V10.otaPronta=()=>{OTA=1;if(FORCED)return apply(V10.latest);c
   if(ocupado){otaT=setTimeout(tenta,3000);return}
   try{save()}catch(e){}otaT=setTimeout(()=>apply(V10.latest),700)})()};
 setTimeout(()=>check(1),2000);setTimeout(measure,2500);
-setInterval(()=>{if(!D.hidden)check(1)},30000);
+setInterval(()=>{if(!D.hidden)check(1)},30000);D.addEventListener('visibilitychange',()=>{if(!D.hidden)check(1)});addEventListener('online',()=>check(1));
 D.addEventListener('visibilitychange',()=>{if(!D.hidden)check(1)});addEventListener('online',()=>check(1));
 
 /* ---------- 4) PC: a call é uma PÁGINA (não uma camada por cima). Tocar em canal/menu troca na hora ---------- */

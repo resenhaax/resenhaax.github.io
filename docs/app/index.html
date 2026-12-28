@@ -5,11 +5,11 @@
 <script>/* anti-embutir: se outra página puser o Resenha dentro de um quadro (clickjacking), some e sai do quadro */try{if(top!==self){document.documentElement.style.display='none';top.location.replace(self.location.href)}}catch(e){document.documentElement.style.display='none'}</script>
 <title>Resenha</title>
 <meta name="claude:search" content="Resenha: chat em tempo real no estilo Discord para jogadores de Minecraft: canal Geral, presença online, calls de voz normal e por proximidade (MineHost), áudio, imagens e arquivos. Uma tag pixelada por usuário feita a partir dos emojis do aparelho e seletor com todos os emojis. Login opcional com usuário e senha para sincronizar entre aparelhos.">
-<meta name="app-version" content="29">
+<meta name="app-version" content="30">
 <meta name="app-min" content="26">
-<meta name="app-force" content="29">
-<meta name="app-key" content="64413028">
-<meta name="app-hash" content="68291e4154d0ebd88332dc0d8ac6b91cdd3433ef98bc7b632fd56921382b9f20">
+<meta name="app-force" content="30">
+<meta name="app-key" content="82152583">
+<meta name="app-hash" content="49125f5151248085ebdf4402620232f05c5eae3c9f0c95dd751314e990883c55">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <script>
 /* @@VIGIA — se o app não abrir 3 vezes seguidas, limpa só o CACHE do navegador (nunca os dados da conta) e recarrega uma vez */
@@ -418,18 +418,20 @@ async function criarMicrofone(ac) {
   let bruto = (window._preMic && window._preMic.getAudioTracks().some(t => t.readyState == 'live')) ? window._preMic : await navigator.mediaDevices.getUserMedia(vozCons()); window._preMic = null; vozTipo(bruto); let mm = false, fim = false;
   // microfone direto na conexão: só o eco/ruído/ganho nativos do aparelho (sem filtros, compressor ou efeitos)
   const stream = new MediaStream(bruto.getAudioTracks()); mm = false; fim = false; let rel = false;
+  const guarda = t => { if (t) t.onended = () => setTimeout(() => religar(), 500) };
   const vivo = () => stream.getAudioTracks().some(t => t.readyState == 'live');
   const religar = async () => { if (rel || fim || vivo()) return; rel = true; try {
     const n = vozTipo(await navigator.mediaDevices.getUserMedia(vozCons())).getAudioTracks()[0]; if (fim) return n.stop(); n.enabled = !mm;
     const velho = stream.getAudioTracks()[0];
     for (const pc of Object.values(PC)) for (const s of pc.getSenders()) if (velho && s.track === velho) await s.replaceTrack(n).catch(() => {});
-    if (velho) { stream.removeTrack(velho); velho.stop() } stream.addTrack(n) } catch (e) { console.warn('microfone', e && e.name) } finally { rel = false } };
+    if (velho) { stream.removeTrack(velho); velho.stop() } stream.addTrack(n); guarda(n) } catch (e) { console.warn('microfone', e && e.name) } finally { rel = false } };
   /* mudou uma preferência no meio da call: abre o microfone de novo e troca a faixa sem derrubar ninguém */
   /* o navegador reaproveita a captura aberta (com o tratamento antigo): por isso fecha a faixa velha ANTES de abrir a nova */
   const trocar = async () => { if (fim || rel) return; rel = true; try { const velho = stream.getAudioTracks()[0]; if (velho) velho.stop();
     const n = vozTipo(await navigator.mediaDevices.getUserMedia(vozCons())).getAudioTracks()[0]; if (fim) return n.stop(); n.enabled = !mm;
     for (const pc of Object.values(PC)) for (const s of pc.getSenders()) if (velho && s.track === velho) await s.replaceTrack(n).catch(() => {});
-    if (velho) stream.removeTrack(velho); stream.addTrack(n) } finally { rel = false } };
+    if (velho) stream.removeTrack(velho); stream.addTrack(n); guarda(n) } finally { rel = false } };
+  guarda(stream.getAudioTracks()[0]);
   return { stream, filtro: null, vivo, religar, trocar, mudo: m => { mm = !!m; stream.getAudioTracks().forEach(t => t.enabled = !m) }, parar: () => { fim = true; stream.getAudioTracks().forEach(t => t.stop()) } };
 }
 
@@ -817,7 +819,7 @@ d.innerHTML=`<img class="av" data-u="${esc(m.u)}" src="${esc(av(m.u))}"><div cla
 const g=d.querySelector('.tgs');if(g)(m.tags||(U[m.u]||{}).tags||[]).slice(0,1).forEach(t=>{const x=tagCv(t);x&&g.append(x)});rx(d,m);gestures(d,m);if(window.estaBloqueado&&estaBloqueado(m.u)||window.repetida&&repetida(m))d.style.display='none';return d}
 function draw(){if(window.CHN=='mc')return;const L=$('#list'),f=document.createDocumentFragment(),a=S.m.slice(-shown);a.forEach((m,i)=>{const p=a[i-1];if(!p||new Date(p.t).toDateString()!=new Date(m.t).toDateString())f.append(sep(m.t));f.append(el(m,p))});L.innerHTML='';L.append(f);L.scrollTop=1e9}
 let dq;const sched=()=>{cancelAnimationFrame(dq);dq=requestAnimationFrame(draw)};
-function add(m){if(S.m.some(x=>x.id==m.id))return;const last=S.m[S.m.length-1];S.m.push(m);shown++;if(TYP[m.u]){delete TYP[m.u];typShow()}
+function add(m){const ja=S.m.find(x=>x.id==m.id);if(ja){if(!ja.src&&m.src&&ja.u==m.u){ja.src=m.src;const d=document.querySelector(`[data-id="${m.id}"]`);d&&d.replaceWith(el(ja));save()}return}const last=S.m[S.m.length-1];S.m.push(m);shown++;if(TYP[m.u]){delete TYP[m.u];typShow()}
 if(window.CHN=='mc'){if(m.u!=S.p.user&&window.mcGUn)window.mcGUn();save();return}
 if(last&&m.t<last.t){S.m.sort((a,b)=>a.t-b.t);sched()}else{const L=$('#list'),near=L.scrollHeight-L.scrollTop-L.clientHeight<140||m.u==S.p.user;if(!last||new Date(last.t).toDateString()!=new Date(m.t).toDateString())L.append(sep(m.t));L.append(el(m,last));if(near)L.scrollTop=1e9}if(document.hidden&&m.u!=S.p.user)document.title='('+(++UN)+') Resenha';save()}
 function rx(d,m){const r=d.querySelector('.rx');if(!r)return;r.innerHTML='';Object.entries(m.rx||{}).forEach(([e,u])=>{if(u&&u.length){const b=document.createElement('b');b.textContent=e+' '+u.length;b.onclick=()=>react(m,e);r.append(b)}})}
@@ -867,7 +869,7 @@ const malha=()=>{if(host||!me||!v2||!peer||!peer.open)return;Object.entries(dx).
 setInterval(malha,4000);
 const X={p2p:1,ok:0,fails:0,err:'',st:'',diretos:()=>Object.keys(dx).filter(pronto).length,on(t,f){(H[t]=H[t]||[]).push(f)},onPeers(f){PL.push(f)},peers:()=>limpa(),
 async presence(p){let mud=0;Object.entries(p).forEach(([k,v])=>{if(JSON.stringify(pres[k]??null)===JSON.stringify(v))return;mud=1;v===null?delete pres[k]:pres[k]=v});if(!me||!mud)return;if(host){tb[me]={peer:me,presence:{...pres},isMe:true};pub()}else if(hc&&hc.open)hc.send({t:'pres',p:pres})},
-async emit(t,d){if(host)Object.entries(cn).forEach(([id,c])=>snd((t=='px'||t=='px3')&&cx[id]&&cx[id].open?cx[id]:c,{t:'ev',topic:t,data:d,from:me}));else if(hc&&hc.open){const ja=v2&&DIR.has(t)?Object.keys(dx).filter(pronto):[];ja.forEach(id=>snd(dx[id].c,{t:'ev',topic:t,data:d}));hc.send({t:'ev',topic:t,data:d,skip:ja})}else if((t=='m'||t=='r')&&!host){fila.push([t,d]);if(fila.length>50)fila.shift()}}};
+async emit(t,d){if(host)Object.entries(cn).forEach(([id,c])=>snd((t=='px'||t=='px3')&&cx[id]&&cx[id].open?cx[id]:c,{t:'ev',topic:t,data:d,from:me}));else if(hc&&hc.open){const ja=v2&&DIR.has(t)?Object.keys(dx).filter(pronto):[];ja.forEach(id=>snd(dx[id].c,{t:'ev',topic:t,data:d}));hc.send({t:'ev',topic:t,data:d,skip:ja})}else if((t=='m'||t=='r'||t=='rtc')&&!host){fila.push([t,d]);if(fila.length>50)fila.shift()}}};
 pres.dx=1;
 /* e = erro do PeerJS. "Normais" (sem centro na sala, centro caiu, id já ocupado) são eleição e não contam como falha */
 function retry(e){const ty=e&&e.type||'erro',norm=ty=='peer-unavailable'||ty=='unavailable-id'||ty=='close';X.ok=0;X.err=norm?'':ty;if(!norm)X.fails++;drop();tb={};cn={};clearTimeout(rt);
@@ -923,7 +925,7 @@ let KNOWN={},live=0;
 function histPack(){const L=S.m.slice(-20),ix=f=>{for(let i=S.m.length-1;i>=0;i--){const x=S.m[i];if(f(x))return i}return -1},tx=(x,k)=>x&&x.type=='text'&&typeof x.x=='string'&&x.x.startsWith(k);
 const c=ix(x=>tx(x,'\u2063SRV:')),o=ix(x=>tx(x,'\u2063SRVOFF:')),mo=ix(x=>x.type=='file'&&x.mod),pin=[];
 [c,o>c?o:-1,mo].forEach(i=>{const x=i>=0&&S.m[i];if(x&&!L.includes(x))pin.push(x)});
-return pin.concat(L).map(m=>m.src&&m.src.length>3e4?{...m,src:null}:m)}
+let v=6e5;return pin.concat(L).reverse().map(m=>{if(!m.src||m.src.length<=3e4)return m;if(m.src.length<=v){v-=m.src.length;return m}return{...m,src:null}}).reverse()}
 function avPack(){const o={};let n=0,z=0;for(let i=S.m.length-1;i>=0&&n<12;i--){const u=S.m[i].u;if(o[u]||!S.p||u==S.p.user)continue;const a=U[u]&&U[u].av;if(avOk(a)&&a.length<16000&&z+a.length<120000){o[u]=a;n++;z+=a.length}}return o}
 function avRx(e){if(e.isMe||!e.data||typeof e.data!='object')return;let c=0;Object.entries(e.data).slice(0,12).forEach(([u,a])=>{if(/^[a-z0-9_.]{2,20}$/.test(u)&&avOk(a)&&a.length<16000&&!(U[u]&&U[u].av)){U[u]={...(U[u]||{}),av:a};c=1}});if(c){document.querySelectorAll('img.av[data-u]').forEach(i=>{const a=av(i.dataset.u);if(i.getAttribute('src')!=a)i.src=a});save()}}
 /* ESTADO DO SERVIDOR: uma fonte só (SRVST.on). SRV_ON é apenas um espelho de leitura. */
@@ -952,7 +954,7 @@ await RM.presence({u:S.p.user,uid,t:Date.now(),tags:S.p.tags,mc:S.p.mc,ed:S.p.ed
 
 /* @@JS_MEDIA */
 function pick(e){const f=e.target.files[0];if(!f)return;if(f.type.startsWith('image/')&&e.target.dataset.k=='img')shrink(f,600,s=>s.length>LM.mb?shrink(f,360,x=>send({type:'img',src:x}),.6):send({type:'img',src:s}));else{if(f.size>LM.mb*.74)return toast('Arquivo acima de '+LM.mb/1e3+' KB');const r=new FileReader();r.onload=()=>send({type:'file',fn:f.name.slice(0,60),sz:Math.ceil(f.size/1e3)+' KB',src:r.result});r.readAsDataURL(f)}}
-async function rec(){if(window.CHN=='mc')return;const b=$('#side');if(R){R.stop();return}let s;try{s=await navigator.mediaDevices.getUserMedia(vozCons())}catch(e){return toast('Microfone indisponível')}
+async function rec(){if(window.CHN=='mc')return;const b=$('#side');if(R){R.stop();return}if(window._abrindo)return;window._abrindo=1;let s;try{s=await navigator.mediaDevices.getUserMedia(vozCons())}catch(e){return toast('Microfone indisponível')}finally{window._abrindo=0}
 const c=[];R=new MediaRecorder(s,{audioBitsPerSecond:24000});R.ondataavailable=e=>c.push(e.data);R.onstop=()=>{const no=R&&R._no;s.getTracks().forEach(t=>t.stop());const bl=new Blob(c,{type:R.mimeType});R=null;b.classList.remove('rec');ui();if(no)return;const r=new FileReader();r.onload=()=>send({type:'audio',src:r.result});r.readAsDataURL(bl)};R.start();const atual=R;setTimeout(()=>{if(R===atual&&R.state=='recording'){toast('Limite do áudio atingido');R.stop()}},Math.max(10,Math.floor(LM.mb/4300))*1000);b.classList.add('rec');b.innerHTML=ic('stop',22)}
 
 /* @@JS_CALL */
@@ -968,20 +970,22 @@ const nivelRx=r=>()=>Math.min(1,((r.getSynchronizationSources()[0]||{}).audioLev
 function level(s){if(LEVE)return()=>window._meuNivel||0;try{AC=AC||novoAC();const an=AC.createAnalyser();an.fftSize=256;const so=AC.createMediaStreamSource(s);so.connect(an);const b=new Uint8Array(an.fftSize),f=()=>{an.getByteTimeDomainData(b);let m=0;for(const v of b)m+=(v-128)**2;return Math.min(1,Math.sqrt(m/b.length)/30)};f.stop=()=>{try{so.disconnect()}catch(e){}};return f}catch(e){return()=>0}}
 /* anti-corte: RED manda uma cópia do áudio anterior junto (cobre pacote perdido); 160 ms de folga no receptor cobre a oscilação da rede */
 function usaRed(pc){try{const c=RTCRtpReceiver.getCapabilities('audio').codecs,red=c.filter(x=>/\/red$/i.test(x.mimeType));if(!red.length)return;const ord=[...red,...c.filter(x=>!red.includes(x))];pc.getTransceivers().forEach(t=>{if(t.sender.track&&t.sender.track.kind=='audio'&&t.setCodecPreferences)t.setCodecPreferences(ord)})}catch(e){}}
-function folga(r,ms=120){try{if(r._ms===ms)return;r._ms=ms;if('jitterBufferTarget'in r)r.jitterBufferTarget=ms;else r.playoutDelayHint=ms/1000}catch(e){}}
+function folga(r,ms=160){try{if(r._ms===ms)return;r._ms=ms;if('jitterBufferTarget'in r)r.jitterBufferTarget=ms;else r.playoutDelayHint=ms/1000}catch(e){}}
 /* rota DIRETA primeiro: a ligação nasce só com STUN; o servidor de retransmissão (TURN) só entra se em 6 s não conectar direto */
 const semRelay=()=>({...ICE,iceServers:ICE.iceServers.filter(s=>![].concat(s.urls).some(u=>/^turns?:/i.test(u)))});
 function liberaRelay(pc){if(pc._tr||pc.connectionState=='connected'||pc.signalingState=='closed')return;pc._tr=1;try{pc.setConfiguration(ICE);if(pc._i)pc.restartIce()}catch(e){console.warn('relay',e)}}
-async function mkpc(pid,init){if(PC[pid]&&PC[pid].signalingState!='closed')return PC[pid];const pc=new RTCPeerConnection(semRelay());PC[pid]=pc;setTimeout(()=>{if(PC[pid]===pc)liberaRelay(pc)},6000);pc._i=init;pc._q=[];pc._mk=0;pc._pol=String(myPeer()||'')>String(pid);window.pongDC&&pongDC(pc,pid);LS.getTracks().forEach(t=>pc.addTrack(t,LS));XS.forEach(s=>s.getTracks().forEach(t=>pc.addTrack(t,s)));usaRed(pc);
+async function mkpc(pid,init){if(PC[pid]&&PC[pid].signalingState!='closed')return PC[pid];const pc=new RTCPeerConnection(semRelay());PC[pid]=pc;setTimeout(()=>{if(PC[pid]===pc)liberaRelay(pc)},6000);pc._i=init;pc._q=(CEDO[pid]||[]).splice(0);pc._mk=0;pc._pol=String(myPeer()||'')>String(pid);window.pongDC&&pongDC(pc,pid);LS.getTracks().forEach(t=>pc.addTrack(t,LS));XS.forEach(s=>s.getTracks().forEach(t=>pc.addTrack(t,s)));usaRed(pc);
 pc.onicecandidate=e=>e.candidate&&sig(pid,'ice',e.candidate);
 pc.onnegotiationneeded=async()=>{if(!(pc._i||pc._d))return;try{pc._mk=1;const o=await pc.createOffer();if(pc.signalingState!='stable')return;o.sdp=OPUS(o.sdp);await pc.setLocalDescription(o);sig(pid,'offer',pc.localDescription)}catch(e){console.warn('offer',e)}finally{pc._mk=0}};
 pc.oniceconnectionstatechange=()=>{const st=pc.iceConnectionState;clearTimeout(pc._rt);if(/connected|failed|disconnected/.test(st))rlog('voz com '+(pres(pid).u||'amigo')+': '+({connected:'conectada',failed:'falhou',disconnected:'caiu'}[st]),st=='failed');if(st=='failed'){liberaRelay(pc);try{pc.restartIce()}catch(x){}}else if(st=='disconnected')pc._rt=setTimeout(()=>{if(pc.iceConnectionState=='disconnected'){try{pc.restartIce()}catch(x){}}},3000)};
 pc.ontrack=e=>{const s=e.streams[0];if(!s)return;if(e.track.kind=='audio')folga(e.receiver);if(e.track.kind=='video'){VS[pid]=s;const off=()=>{delete VS[pid];callUi()};e.track.onended=off;e.track.onmute=off;e.track.onunmute=()=>{VS[pid]=s;callUi()};callUi()}else if(CM=='p'){try{podeLigar()&&AC&&AC.resume()}catch(x){}VR[pid]&&VR[pid].parar();VR[pid]=criarVozRemota(AC,s);LV[pid]&&LV[pid].stop&&LV[pid].stop();LV[pid]=LEVE?nivelRx(e.receiver):level(s);proxTick()}else{let a=document.getElementById('a'+pid);if(!a){a=document.createElement('audio');a.id='a'+pid;a.autoplay=true;a.playsInline=true;document.body.append(a)}a.srcObject=s;a.play&&a.play().catch(()=>{});LV[pid]=LEVE?nivelRx(e.receiver):level(s)}};return pc}
-const RQ={},PC0={},flush=async pc=>{const q=pc._q.splice(0);for(const c of q)await pc.addIceCandidate(c).catch(()=>{})};
+const CEDO={},RQ={},PC0={},flush=async pc=>{const q=pc._q.splice(0);for(const c of q)await pc.addIceCandidate(c).catch(()=>{})};
 function dropPC(k){VR[k]&&(VR[k].parar(),delete VR[k]);try{PC[k]&&PC[k].close()}catch(e){}delete PC[k];delete VS[k];LV[k]&&LV[k].stop&&LV[k].stop();delete LV[k];const e=document.getElementById('a'+k);e&&e.remove()}
 /* some da sala (troca de host, queda curta): espera 8 s antes de derrubar; saiu da call de verdade: derruba na hora */
 function cleanPC(){Object.keys(PC).forEach(k=>{if(sameCall(k)){PC[k]._gone=0;return}if(!PEERS.some(p=>p.peer==k&&!p.isMe)){const pc=PC[k];pc._gone=pc._gone||Date.now();if(Date.now()-pc._gone<8000)return}dropPC(k)})}
-function watch(){if(!INCALL)return;try{if(podeLigar()&&AC&&AC.state!='running')AC.resume().catch(()=>{})}catch(e){}cleanPC();document.querySelectorAll('audio[id^=a]').forEach(a=>{if(a.srcObject&&a.paused)a.play().catch(()=>{})});PEERS.forEach(p=>{if(p.isMe||!sameCall(p.peer))return;const k=p.peer,pc=PC[k];if(!pc){PC0[k]=PC0[k]||Date.now();if(Date.now()-PC0[k]>4000){delete PC0[k];mkpc(k,true).catch(()=>{})}return}delete PC0[k];if(pc.connectionState=='failed'){pc._f=pc._f||Date.now();if(Date.now()-pc._f>6000){dropPC(k);mkpc(k,true).catch(()=>{})}}vigia(k,pc)})}
+function retomaAudio(){document.querySelectorAll('audio').forEach(a=>{if(a.srcObject&&a.paused)a.play().catch(()=>{})})}
+['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{if(!INCALL)return;retomaAudio();try{podeLigar()&&AC&&AC.state!='running'&&AC.resume().catch(()=>{})}catch(e){}},true));
+function watch(){if(!INCALL)return;try{if(podeLigar()&&AC&&AC.state!='running')AC.resume().catch(()=>{})}catch(e){}cleanPC();retomaAudio();MIC&&MIC.religar&&MIC.religar();PEERS.forEach(p=>{if(p.isMe||!sameCall(p.peer))return;const k=p.peer,pc=PC[k];if(!pc){PC0[k]=PC0[k]||Date.now();if(Date.now()-PC0[k]>4000){delete PC0[k];mkpc(k,true).catch(()=>{})}return}delete PC0[k];if(pc.connectionState=='failed'){pc._f=pc._f||Date.now();if(Date.now()-pc._f>6000){dropPC(k);mkpc(k,true).catch(()=>{})}}vigia(k,pc)})}
 /* v5.2.13 — VIGIA DA VOZ: antes, se a rota ficava lenta (relay) ou a conexão travava, só sair e entrar na call resolvia.
    Agora, a cada 2 s, cada ligação é conferida (estado, pacotes chegando, atraso do buffer, ida e volta). Problema por ~6 s =
    1º tenta renegociar a rota (restartIce); se voltar, recria a ligação sozinha (o outro lado é avisado por 'reset'). Tudo vai para o Log do MineHost. */
@@ -1005,7 +1009,7 @@ function medeSinal(pc,q,s){let perda=s.ol||0;
  /* entra no modo leve após 2 medições ruins e só sai após 5 boas, para não ficar alternando */
  if((s.ol||0)>.06||rtt>.4){q.boa=0;if((q.ruim=(q.ruim||0)+1)>=2)pc._fraca=1}else{q.ruim=0;if((q.boa=(q.boa||0)+1)>=5)pc._fraca=0}
  /* rede boa = pouco atraso; perdendo pacote = mais folga (sobe na hora, desce aos poucos) */
- const quer=pc._fraca?200:perda>.03?150:100;q.alvo=quer>=(q.alvo||100)?quer:Math.max(quer,q.alvo-10);
+ const quer=pc._fraca?300:perda>.03?220:140;q.alvo=quer>=(q.alvo||140)?quer:Math.max(quer,q.alvo-10);
  pc.getReceivers().forEach(r=>{if(r.track&&r.track.kind=='audio')folga(r,q.alvo)})}
 function pintaSinal(){if(!INCALL||document.hidden)return;
  const vivas=Object.values(PC).filter(p=>p.connectionState=='connected'&&p._ms!=null).sort((x,y)=>x._ms-y._ms),meio=vivas[vivas.length>>1];
@@ -1046,7 +1050,7 @@ async function rtcDo(p,k,d){if(!INCALL)return;const pp=pres(p);if(pp.call&&pp.ca
 if(k=='offer'){let pc=PC[p];if(pc&&(pc.signalingState=='closed'||pc.connectionState=='failed')){dropPC(p);pc=null}pc=pc||await mkpc(p,false);const col=pc._mk||pc.signalingState!='stable';if(col&&!pc._pol)return;if(col)await pc.setLocalDescription({type:'rollback'});await pc.setRemoteDescription({type:'offer',sdp:d.sdp});await flush(pc);const w=await pc.createAnswer();w.sdp=OPUS(w.sdp);await pc.setLocalDescription(w);pc._d=1;sig(p,'answer',pc.localDescription)}
 else if(k=='answer'){const pc=PC[p];if(!pc||pc.signalingState!='have-local-offer')return;await pc.setRemoteDescription({type:'answer',sdp:d.sdp});await flush(pc)}
 else if(k=='reset'){dropPC(p);PC0[p]=Date.now()-3000}
-else if(k=='ice'){const pc=PC[p];if(!pc)return;if(pc.remoteDescription)await pc.addIceCandidate(d).catch(()=>{});else pc._q.push(d)}}
+else if(k=='ice'){const pc=PC[p];if(!pc){const q=CEDO[p]=CEDO[p]||[];if(q.length<40)q.push(d);return}if(pc.remoteDescription)await pc.addIceCandidate(d).catch(()=>{});else pc._q.push(d)}}
 function parts(){const a=[{k:'me',u:S.p.user,me:1,mute:MUTED}];PEERS.forEach(p=>{if(!p.isMe&&sameCall(p.peer)&&near(p.presence.pn))a.push({k:p.peer,pid:p.peer,u:p.presence.u||'?',mute:p.presence.mute})});if(S.p.teste=='1')BOTS.forEach(b=>a.push({k:b.u,u:b.u}));return a}
 function callUi(){const g=$('#cg');if(!g)return;const a=parts();cleanPC();
 g.className='cg n'+Math.min(a.length,4);
@@ -2817,7 +2821,7 @@ function tune(){
    const tr=se.track;if(!tr)return;
    const p=se.getParameters(),video=tr.kind=='video',fraca=!!pc._fraca;
    if(!video){ /* voz: prioridade máxima; teto menor na economia ou com a rede ruim */
-    const e=p.encodings&&p.encodings[0],teto=eco?32000:fraca||pc._nivel==1?56000:128000; /* o teto inclui a cópia anti-corte (RED), que dobra o tamanho */if(!e||(se._voz&&e.maxBitrate==teto))return;se._voz=1;e.priority=e.networkPriority='high';
+    const e=p.encodings&&p.encodings[0],teto=eco?56000:fraca||pc._nivel==1?72000:128000; /* o teto inclui a cópia anti-corte (RED), que dobra o tamanho */if(!e||(se._voz&&e.maxBitrate==teto))return;se._voz=1;e.priority=e.networkPriority='high';
     if(teto)e.maxBitrate=teto;else delete e.maxBitrate;se.setParameters(p).catch(()=>{});return}
    if(!XS.some(s=>s.getTracks().includes(tr)))return;
    const cam=!!(VID.cam&&VID.cam.getTracks().includes(tr)); /* câmera: movimento fluido; tela: texto nítido */

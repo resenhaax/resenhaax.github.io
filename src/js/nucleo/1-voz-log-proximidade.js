@@ -58,18 +58,20 @@ async function criarMicrofone(ac) {
   let bruto = (window._preMic && window._preMic.getAudioTracks().some(t => t.readyState == 'live')) ? window._preMic : await navigator.mediaDevices.getUserMedia(vozCons()); window._preMic = null; vozTipo(bruto); let mm = false, fim = false;
   // microfone direto na conexão: só o eco/ruído/ganho nativos do aparelho (sem filtros, compressor ou efeitos)
   const stream = new MediaStream(bruto.getAudioTracks()); mm = false; fim = false; let rel = false;
+  const guarda = t => { if (t) t.onended = () => setTimeout(() => religar(), 500) };
   const vivo = () => stream.getAudioTracks().some(t => t.readyState == 'live');
   const religar = async () => { if (rel || fim || vivo()) return; rel = true; try {
     const n = vozTipo(await navigator.mediaDevices.getUserMedia(vozCons())).getAudioTracks()[0]; if (fim) return n.stop(); n.enabled = !mm;
     const velho = stream.getAudioTracks()[0];
     for (const pc of Object.values(PC)) for (const s of pc.getSenders()) if (velho && s.track === velho) await s.replaceTrack(n).catch(() => {});
-    if (velho) { stream.removeTrack(velho); velho.stop() } stream.addTrack(n) } catch (e) { console.warn('microfone', e && e.name) } finally { rel = false } };
+    if (velho) { stream.removeTrack(velho); velho.stop() } stream.addTrack(n); guarda(n) } catch (e) { console.warn('microfone', e && e.name) } finally { rel = false } };
   /* mudou uma preferência no meio da call: abre o microfone de novo e troca a faixa sem derrubar ninguém */
   /* o navegador reaproveita a captura aberta (com o tratamento antigo): por isso fecha a faixa velha ANTES de abrir a nova */
   const trocar = async () => { if (fim || rel) return; rel = true; try { const velho = stream.getAudioTracks()[0]; if (velho) velho.stop();
     const n = vozTipo(await navigator.mediaDevices.getUserMedia(vozCons())).getAudioTracks()[0]; if (fim) return n.stop(); n.enabled = !mm;
     for (const pc of Object.values(PC)) for (const s of pc.getSenders()) if (velho && s.track === velho) await s.replaceTrack(n).catch(() => {});
-    if (velho) stream.removeTrack(velho); stream.addTrack(n) } finally { rel = false } };
+    if (velho) stream.removeTrack(velho); stream.addTrack(n); guarda(n) } finally { rel = false } };
+  guarda(stream.getAudioTracks()[0]);
   return { stream, filtro: null, vivo, religar, trocar, mudo: m => { mm = !!m; stream.getAudioTracks().forEach(t => t.enabled = !m) }, parar: () => { fim = true; stream.getAudioTracks().forEach(t => t.stop()) } };
 }
 

@@ -25,7 +25,7 @@ const malha=()=>{if(host||!me||!v2||!peer||!peer.open)return;Object.entries(dx).
 setInterval(malha,4000);
 const X={p2p:1,ok:0,fails:0,err:'',st:'',diretos:()=>Object.keys(dx).filter(pronto).length,on(t,f){(H[t]=H[t]||[]).push(f)},onPeers(f){PL.push(f)},peers:()=>limpa(),
 async presence(p){let mud=0;Object.entries(p).forEach(([k,v])=>{if(JSON.stringify(pres[k]??null)===JSON.stringify(v))return;mud=1;v===null?delete pres[k]:pres[k]=v});if(!me||!mud)return;if(host){tb[me]={peer:me,presence:{...pres},isMe:true};pub()}else if(hc&&hc.open)hc.send({t:'pres',p:pres})},
-async emit(t,d){if(host)Object.entries(cn).forEach(([id,c])=>snd((t=='px'||t=='px3')&&cx[id]&&cx[id].open?cx[id]:c,{t:'ev',topic:t,data:d,from:me}));else if(hc&&hc.open){const ja=v2&&DIR.has(t)?Object.keys(dx).filter(pronto):[];ja.forEach(id=>snd(dx[id].c,{t:'ev',topic:t,data:d}));hc.send({t:'ev',topic:t,data:d,skip:ja})}else if((t=='m'||t=='r')&&!host){fila.push([t,d]);if(fila.length>50)fila.shift()}}};
+async emit(t,d){if(host)Object.entries(cn).forEach(([id,c])=>snd((t=='px'||t=='px3')&&cx[id]&&cx[id].open?cx[id]:c,{t:'ev',topic:t,data:d,from:me}));else if(hc&&hc.open){const ja=v2&&DIR.has(t)?Object.keys(dx).filter(pronto):[];ja.forEach(id=>snd(dx[id].c,{t:'ev',topic:t,data:d}));hc.send({t:'ev',topic:t,data:d,skip:ja})}else if((t=='m'||t=='r'||t=='rtc')&&!host){fila.push([t,d]);if(fila.length>50)fila.shift()}}};
 pres.dx=1;
 /* e = erro do PeerJS. "Normais" (sem centro na sala, centro caiu, id já ocupado) são eleição e não contam como falha */
 function retry(e){const ty=e&&e.type||'erro',norm=ty=='peer-unavailable'||ty=='unavailable-id'||ty=='close';X.ok=0;X.err=norm?'':ty;if(!norm)X.fails++;drop();tb={};cn={};clearTimeout(rt);
@@ -81,7 +81,7 @@ let KNOWN={},live=0;
 function histPack(){const L=S.m.slice(-20),ix=f=>{for(let i=S.m.length-1;i>=0;i--){const x=S.m[i];if(f(x))return i}return -1},tx=(x,k)=>x&&x.type=='text'&&typeof x.x=='string'&&x.x.startsWith(k);
 const c=ix(x=>tx(x,'\u2063SRV:')),o=ix(x=>tx(x,'\u2063SRVOFF:')),mo=ix(x=>x.type=='file'&&x.mod),pin=[];
 [c,o>c?o:-1,mo].forEach(i=>{const x=i>=0&&S.m[i];if(x&&!L.includes(x))pin.push(x)});
-return pin.concat(L).map(m=>m.src&&m.src.length>3e4?{...m,src:null}:m)}
+let v=6e5;return pin.concat(L).reverse().map(m=>{if(!m.src||m.src.length<=3e4)return m;if(m.src.length<=v){v-=m.src.length;return m}return{...m,src:null}}).reverse()}
 function avPack(){const o={};let n=0,z=0;for(let i=S.m.length-1;i>=0&&n<12;i--){const u=S.m[i].u;if(o[u]||!S.p||u==S.p.user)continue;const a=U[u]&&U[u].av;if(avOk(a)&&a.length<16000&&z+a.length<120000){o[u]=a;n++;z+=a.length}}return o}
 function avRx(e){if(e.isMe||!e.data||typeof e.data!='object')return;let c=0;Object.entries(e.data).slice(0,12).forEach(([u,a])=>{if(/^[a-z0-9_.]{2,20}$/.test(u)&&avOk(a)&&a.length<16000&&!(U[u]&&U[u].av)){U[u]={...(U[u]||{}),av:a};c=1}});if(c){document.querySelectorAll('img.av[data-u]').forEach(i=>{const a=av(i.dataset.u);if(i.getAttribute('src')!=a)i.src=a});save()}}
 /* ESTADO DO SERVIDOR: uma fonte só (SRVST.on). SRV_ON é apenas um espelho de leitura. */
